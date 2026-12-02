@@ -373,6 +373,11 @@ def test_worker_da_varredura_usa_uma_thread_e_prioridade_baixa():
     pool = scanner._abrir_pool(2)
     if pool is None:
         pytest.skip("pool de processos indisponível nesta máquina")
+    nice_pai = (
+        os.getpriority(os.PRIO_PROCESS, 0)
+        if hasattr(os, "getpriority") and hasattr(os, "PRIO_PROCESS")
+        else 0
+    )
     try:
         prioridade = (
             pool.submit(os.getpriority, os.PRIO_PROCESS, 0).result(timeout=120)
@@ -395,7 +400,11 @@ def test_worker_da_varredura_usa_uma_thread_e_prioridade_baixa():
         )
     else:
         assert threads == 1, f"worker abriu {threads} threads de OpenCV, devia ser 1"
-    assert prioridade >= 10, (
-        f"worker rodando com prioridade {prioridade} — devia ceder passagem "
-        "pro que o Rafael estiver fazendo"
+    # O worker soma +10 ao nice do processo pai (teto 19). Comparar com um
+    # valor absoluto falha em distros que iniciam a sessão com nice negativo
+    # (ex.: CachyOS usa -8, o filho fica em 2).
+    esperado = min(19, nice_pai + 10) if hasattr(os, "getpriority") else 10
+    assert prioridade >= esperado, (
+        f"worker rodando com prioridade {prioridade} (esperado >= {esperado}) — "
+        "devia ceder passagem pro que o Rafael estiver fazendo"
     )
