@@ -9,6 +9,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
+### Corrigido
+- Sessões Wayland: o app abre pelo XWayland (`xcb;wayland`) quando `WAYLAND_DISPLAY` e `DISPLAY` existem, para a janela aparecer. `QT_QPA_PLATFORM` definido pelo usuário continua valendo.
+- Pasta de rede da biblioteca que não responde não trava mais a abertura; a checagem espera no máximo 30 s e mostra o diálogo de "não encontrada".
+- Previews idênticos passam a ocupar um único arquivo em disco.
+- O teste de prioridade da varredura não falha mais em sistemas cuja sessão começa com nice negativo (ex.: CachyOS).
+
+### Alterado
+- Dependências atualizadas: opencv-python-headless 5.1.0.95, numpy 2.5.5, OpenEXR 3.5.5.
+- As releases de Linux passam a incluir também um AppImage.
+
 ## [0.1.0] - 2026-10-31
 
 ### Adicionado
