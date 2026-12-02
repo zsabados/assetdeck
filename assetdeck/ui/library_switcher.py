@@ -20,7 +20,6 @@ from pathlib import Path
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QAction, QFontMetrics
 from PySide6.QtWidgets import (
-    QFileDialog,
     QHBoxLayout,
     QLabel,
     QMenu,
@@ -33,6 +32,7 @@ from PySide6.QtWidgets import (
 from assetdeck.db.repos import assets as assets_repo
 from assetdeck.db.repos import libraries as libraries_repo
 from assetdeck.ui import icons, theme
+from assetdeck.ui.escolher_pasta import escolher_pasta
 
 
 class _LinhaBiblioteca(QWidget):
@@ -155,7 +155,7 @@ class LibrarySwitcher(QToolButton):
             self.switch_requested.emit(root_path)
 
     def _adicionar(self, conn: sqlite3.Connection) -> None:
-        escolhido = QFileDialog.getExistingDirectory(
+        escolhido = escolher_pasta(
             self, self.tr("Adicionar biblioteca"), str(Path.home()))
         if not escolhido:
             return

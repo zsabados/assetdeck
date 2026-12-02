@@ -142,8 +142,7 @@ def test_adicionar_biblioteca_registra_e_repopula_o_menu(qapp, duas_bibliotecas,
     nova = tmp_path / "lib_c"
     nova.mkdir()
     monkeypatch.setattr(
-        library_switcher_mod.QFileDialog, "getExistingDirectory",
-        staticmethod(lambda *a, **k: str(nova)),
+        library_switcher_mod, "escolher_pasta", lambda *a, **k: str(nova),
     )
     botao = LibrarySwitcher(conn, lib_a)
 
@@ -160,8 +159,8 @@ def test_adicionar_biblioteca_registra_e_repopula_o_menu(qapp, duas_bibliotecas,
 def test_adicionar_biblioteca_cancelada_nao_muda_nada(qapp, duas_bibliotecas, monkeypatch):
     conn, lib_a, _lib_b, _root_a, _root_b = duas_bibliotecas
     monkeypatch.setattr(
-        library_switcher_mod.QFileDialog, "getExistingDirectory",
-        staticmethod(lambda *a, **k: ""),  # usuário cancelou o seletor
+        library_switcher_mod, "escolher_pasta",
+        lambda *a, **k: "",  # usuário cancelou o seletor
     )
     botao = LibrarySwitcher(conn, lib_a)
     antes = len(libraries_repo.list_all(conn))
