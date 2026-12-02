@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-02
+
+### Fixed
+- The folder picker now lists `/mnt`, `/media` and `/run/media/<user>` in its sidebar on Linux, so NAS shares and disks that mount on demand (fstab `x-systemd.automount`) can be chosen.
+
 ## [0.1.1] - 2026-12-02
 
 ### Fixed

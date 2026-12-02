@@ -1064,9 +1064,9 @@ class MainWindow(QMainWindow):
         return w
 
     def _escolher_pasta_biblioteca(self) -> None:
-        from PySide6.QtWidgets import QFileDialog
+        from assetdeck.ui.escolher_pasta import escolher_pasta
 
-        escolhido = QFileDialog.getExistingDirectory(
+        escolhido = escolher_pasta(
             self, self.tr("Onde está a biblioteca?"), str(Path.home())
         )
         if not escolhido:

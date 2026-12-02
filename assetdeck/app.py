@@ -126,9 +126,10 @@ def _confirmar_biblioteca(conn, cfg: dict, silencioso: bool) -> str:
     Devolve o caminho da biblioteca a usar nesta sessão.
     """
     from PySide6.QtCore import QCoreApplication
-    from PySide6.QtWidgets import QFileDialog, QMessageBox
+    from PySide6.QtWidgets import QMessageBox
 
     from assetdeck import library_root
+    from assetdeck.ui.escolher_pasta import escolher_pasta
 
     raw_root = cfg.get("library_root", "")
     if not raw_root or not str(raw_root).strip() or str(raw_root).strip() == ".":
@@ -182,7 +183,7 @@ def _confirmar_biblioteca(conn, cfg: dict, silencioso: bool) -> str:
                 "aparece, mas nada que leia os arquivos vai funcionar).",
             ).arg(configurado),
         )
-        escolhido = QFileDialog.getExistingDirectory(
+        escolhido = escolher_pasta(
             None,
             QCoreApplication.translate("App", "Onde está a biblioteca?"),
             str(Path.home()),
