@@ -17,7 +17,7 @@ source=("AssetDeck-$pkgver-x86_64.AppImage::$url/releases/download/v$pkgver/Asse
         "LICENSE-$pkgver::$url/raw/v$pkgver/LICENSE")
 noextract=("AssetDeck-$pkgver-x86_64.AppImage")
 
-sha256sums=('58cc556e80848aed926069054acb72cac051eea8f036e2eb207230758cd9d439'
+sha256sums=('084506d0aab28ebef91240cd1c2caa12adfe27ab1a0f1699bda1871cac1c5d01'
             '53d0e04d49f2060263f4e2c45e41d61f97583df546486dd85bde82148a6aedcc'
             '20788b6dd7fae0ec3cc44ded22d4952827e9f65a6cb0fce6872b62f29d7466ee'
             '6b790f649902c35a72660a1a6137793583730352fc12f4c1d026d9e1ac2c19a2')
