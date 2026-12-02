@@ -1,0 +1,32 @@
+# Maintainer: Rafael <andreassa.rafael@gmail.com>
+# Reempacota o AppImage oficial da release. Para novas versoes: mude pkgver e rode updpkgsums.
+pkgname=assetdeck-bin
+pkgver=0.1.1
+pkgrel=1
+pkgdesc='Gerenciador de assets 2D/3D 100% offline com integracao ao Blender'
+arch=('x86_64')
+url='https://github.com/zsabados3523/AssetDeck'
+license=('MIT')
+depends=('fuse2')
+provides=('assetdeck')
+conflicts=('assetdeck')
+options=('!strip')
+source=("AssetDeck-$pkgver-x86_64.AppImage::$url/releases/download/v$pkgver/AssetDeck-x86_64.AppImage"
+        "assetdeck.desktop::$url/raw/v$pkgver/packaging/appimage/AssetDeck.desktop"
+        "assetdeck.png::$url/raw/v$pkgver/assetdeck/ui/icons/app-icon.png"
+        "LICENSE-$pkgver::$url/raw/v$pkgver/LICENSE")
+noextract=("AssetDeck-$pkgver-x86_64.AppImage")
+
+sha256sums=('58cc556e80848aed926069054acb72cac051eea8f036e2eb207230758cd9d439'
+            '53d0e04d49f2060263f4e2c45e41d61f97583df546486dd85bde82148a6aedcc'
+            '20788b6dd7fae0ec3cc44ded22d4952827e9f65a6cb0fce6872b62f29d7466ee'
+            '6b790f649902c35a72660a1a6137793583730352fc12f4c1d026d9e1ac2c19a2')
+
+package() {
+  install -Dm755 "AssetDeck-$pkgver-x86_64.AppImage" "$pkgdir/opt/assetdeck/AssetDeck.AppImage"
+  install -d "$pkgdir/usr/bin"
+  ln -s /opt/assetdeck/AssetDeck.AppImage "$pkgdir/usr/bin/assetdeck"
+  install -Dm644 assetdeck.desktop "$pkgdir/usr/share/applications/assetdeck.desktop"
+  install -Dm644 assetdeck.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/assetdeck.png"
+  install -Dm644 "LICENSE-$pkgver" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
