@@ -1,5 +1,5 @@
 ; Inno Setup 6 script do instalador do AssetDeck para Windows.
-; Uso: iscc /DMyAppVersion=0.1.1 packaging\assetdeck.iss
+; Uso: iscc /DMyAppVersion=0.1.2 packaging\assetdeck.iss
 ; Entrada: dist\assetdeck (saida do PyInstaller). Saida: installer-out\AssetDeck-windows-setup.exe
 
 #ifndef MyAppVersion

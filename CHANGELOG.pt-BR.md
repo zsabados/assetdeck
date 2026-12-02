@@ -9,6 +9,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-02
+
+### Corrigido
+- O seletor de pasta lista `/mnt`, `/media` e `/run/media/<usuário>` na lateral, no Linux, para dar para escolher NAS e discos montados sob demanda (fstab `x-systemd.automount`).
+
 ## [0.1.1] - 2026-12-02
 
 ### Corrigido
