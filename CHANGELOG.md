@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-02
+
+### Fixed
+- Wayland sessions: the app now opens through XWayland (`xcb;wayland`) when both `WAYLAND_DISPLAY` and `DISPLAY` are set, so the window shows up. A user-set `QT_QPA_PLATFORM` still wins.
+- An unresponsive network library folder no longer freezes startup; the check waits at most 30 s and shows the usual "not found" dialog.
+- Identical previews now share a single file on disk.
+- Scanner priority test no longer fails on systems whose session starts at a negative nice value (for example CachyOS).
+
+### Changed
+- Updated dependencies: opencv-python-headless 5.1.0.95, numpy 2.5.5, OpenEXR 3.5.5.
+- Linux releases now also ship an AppImage.
+
 ## [0.1.0] - 2026-10-31
 
 ### Added
