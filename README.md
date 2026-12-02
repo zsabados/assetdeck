@@ -86,6 +86,7 @@ Pre-compiled binaries for Windows, macOS, and Linux are available on the officia
 > - **Windows:** Windows SmartScreen may show the alert *"Windows protected your PC"*. Click **More info** and then **Run anyway**. Windows releases ship both an installer (`AssetDeck-windows-setup.exe`, with Start menu shortcut and uninstaller) and a portable `.zip`.
 > - **macOS:** Gatekeeper may block the initial launch. **Right-click** the application and select **Open**, or go to **System Settings → Privacy & Security** and click **Open Anyway**.
 > - **Linux:** Download the `.tar.gz` archive, extract the contents, make the binary executable with `chmod +x assetdeck`, and run `./assetdeck`. Alternatively, download `AssetDeck-x86_64.AppImage`, run `chmod +x AssetDeck-x86_64.AppImage` and launch it directly.
+> - **Arch Linux:** `packaging/arch/PKGBUILD` repackages the AppImage. Run `cd packaging/arch && makepkg -si`.
 
 ---
 
