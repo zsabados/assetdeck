@@ -235,6 +235,22 @@ def test_erro_ao_listar_subpasta_nao_marca_assets_dela_como_sumidos(
     assert row["missing_since"] is None
 
 
+def test_raiz_vazia_com_banco_cheio_nao_marca_nada_como_sumido(conn, lib):
+    """Ponto de montagem vazio (disco não montou) existe, mas não tem arquivo:
+    não pode virar 'tudo sumiu' no banco."""
+    lib_id = libraries_repo.get_or_create(conn, lib)
+    scan_library(conn, lib_id, lib)
+    vazia = lib.parent / "montagem-vazia"
+    vazia.mkdir()
+
+    stats = scan_library(conn, lib_id, vazia)  # mesma biblioteca, raiz vazia
+
+    assert stats.missing == 0
+    assert conn.execute(
+        "SELECT COUNT(*) c FROM files WHERE missing_since IS NOT NULL"
+    ).fetchone()["c"] == 0
+
+
 def test_raiz_inexistente_da_erro_legivel(conn, tmp_path):
     lib_id = libraries_repo.get_or_create(conn, tmp_path / "nao-existe")
     with pytest.raises(RuntimeError, match="library_root"):

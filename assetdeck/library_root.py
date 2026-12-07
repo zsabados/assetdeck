@@ -81,10 +81,12 @@ def _subdirs(base: Path) -> list[Path]:
     OSError no `iterdir` — isso é informação, não motivo para derrubar o app.
     """
     try:
-        return [p for p in base.iterdir() if p.is_dir()]
+        entradas = list(base.iterdir())
     except OSError as exc:
         log.info("Não consegui listar %s ao procurar a biblioteca: %s", base, exc)
         return []
+    # is_dir() sem limite pode travar num NAS fora do ar; _is_dir tem teto
+    return [p for p in entradas if _is_dir(p, "a busca por pontos de montagem")]
 
 
 @dataclass(frozen=True)

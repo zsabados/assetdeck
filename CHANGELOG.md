@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- The window now opens right away even when the library folder is on an unreachable network share. The library check runs in the background; the "library moved" or "not found" dialogs appear over the window once it finishes, and scans only start after the library is confirmed.
+- Scanning an empty mount point no longer marks every asset as missing.
+
 ## [0.1.2] - 2026-12-02
 
 ### Fixed

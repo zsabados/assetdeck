@@ -11,7 +11,7 @@ import pytest
 from PySide6.QtWidgets import QMessageBox
 
 from assetdeck import config, library_root
-from assetdeck.app import _confirmar_biblioteca
+from assetdeck.app import _iniciar_checagem_biblioteca
 from assetdeck.db.connection import connect
 from assetdeck.db.migrate import apply_migrations
 from assetdeck.db.repos import assets as assets_repo
@@ -74,14 +74,15 @@ def test_scan_controller_recusa_raiz_vazia(tmp_path):
     assert not ctrl.running
 
 
-def test_confirmar_biblioteca_sem_library_root_retorna_vazio_sem_dialogo(tmp_path):
+def test_checagem_sem_library_root_nao_consulta_disco(tmp_path, monkeypatch):
     conn = connect(tmp_path / "test.db")
     apply_migrations(conn)
 
-    cfg = {"library_root": ""}
-    # silencioso=False para garantir que não tenta abrir QMessageBox
-    resultado = _confirmar_biblioteca(conn, cfg, silencioso=False)
-    assert resultado == ""
+    def _nao_deveria_chamar(*_a, **_k):
+        raise AssertionError("sem biblioteca configurada não há o que checar")
+
+    monkeypatch.setattr(library_root, "resolve", _nao_deveria_chamar)
+    _iniciar_checagem_biblioteca(None, conn, {"library_root": ""}, silencioso=False)
     conn.close()
 
 

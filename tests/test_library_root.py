@@ -116,30 +116,54 @@ def test_repoint_sem_linha_correspondente_nao_mexe_em_nada(conn, tmp_path):
     assert raizes == [str(tmp_path / "outra")]
 
 
-# ---- _confirmar_biblioteca() na abertura do app ----
+# ---- checagem da biblioteca na abertura do app ----
 
 
-def test_abertura_com_biblioteca_no_lugar_nao_abre_dialogo(conn, tmp_path, qapp):
+def test_abertura_com_biblioteca_no_lugar_nao_abre_dialogo(conn, tmp_path, qapp, monkeypatch):
     """Caminho feliz: nada de diálogo modal atrapalhando a abertura."""
-    from assetdeck.app import _confirmar_biblioteca
+    from types import SimpleNamespace
+
+    from PySide6.QtWidgets import QMessageBox
+
+    from assetdeck import app as app_mod
 
     raiz = tmp_path / "lib"
     raiz.mkdir()
-    cfg = {"library_root": str(raiz)}
+    varreduras = []
+    win = SimpleNamespace(start_scan=lambda: varreduras.append(1))
 
-    assert _confirmar_biblioteca(conn, cfg, silencioso=False) == str(raiz)
-    assert cfg["library_root"] == str(raiz)
+    def _dialogo(*_a, **_k):
+        raise AssertionError("biblioteca no lugar não abre diálogo")
+
+    monkeypatch.setattr(QMessageBox, "warning", _dialogo)
+    monkeypatch.setattr(QMessageBox, "question", _dialogo)
+    res = library_root.resolve(raiz)
+    app_mod._ao_checar_biblioteca(win, conn, {"scan_on_startup": False}, raiz, res)
+
+    assert res.ok
+    assert varreduras == []
 
 
-def test_modo_screenshot_nao_trava_num_dialogo(conn, tmp_path, qapp):
-    """`--screenshot` roda sem ninguém na frente da tela; um QMessageBox
-    modal travaria a captura para sempre."""
-    from assetdeck.app import _confirmar_biblioteca
+def test_modo_screenshot_nao_checa_nem_abre_dialogo(conn, tmp_path, qapp, monkeypatch):
+    """`--screenshot` roda sem ninguém na frente da tela: sem checagem de
+    disco (que pode travar num NAS) e sem diálogo modal (que travaria a
+    captura para sempre)."""
+    from types import SimpleNamespace
 
+    from assetdeck import app as app_mod
+
+    def _nao_deveria(*_a, **_k):
+        raise AssertionError("screenshot não consulta o disco")
+
+    monkeypatch.setattr(library_root, "resolve", _nao_deveria)
+    varreduras = []
+    win = SimpleNamespace(start_scan=lambda: varreduras.append(1))
     sumida = tmp_path / "disco-desconectado" / "lib"
-    cfg = {"library_root": str(sumida)}
 
-    assert _confirmar_biblioteca(conn, cfg, silencioso=True) == str(sumida)
+    app_mod._iniciar_checagem_biblioteca(win, conn, {"library_root": str(sumida)},
+                                         silencioso=True)
+
+    assert varreduras == []
 
 
 def test_caminho_que_nao_responde_nao_trava_a_busca(tmp_path, monkeypatch):
