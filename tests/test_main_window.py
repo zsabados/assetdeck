@@ -61,13 +61,30 @@ def test_breadcrumb_acompanha_a_pasta_selecionada(janela):
     (testado à parte, na FolderTree). Chamar direto evita depender de uma
     subpasta existir na biblioteca mínima do fixture `janela`.
     """
-    assert janela._breadcrumb_full == janela._library_root.name == "lib"
+    assert janela._breadcrumb_full == "Toda a biblioteca"
 
     janela._on_dir_selected("Modelos/Cadeiras")
-    assert janela._breadcrumb_full == "lib › Modelos › Cadeiras"
+    assert janela._breadcrumb_full == "Modelos › Cadeiras"
 
     janela._on_dir_selected("")
-    assert janela._breadcrumb_full == "lib"
+    assert janela._breadcrumb_full == "Toda a biblioteca"
+
+
+def test_breadcrumb_nao_repete_o_nome_da_biblioteca(janela):
+    """D4: o nome da biblioteca já está no título da página. A faixa de
+    navegação mostra só o caminho; o nome completo fica na dica de
+    ferramenta, para não se perder."""
+    nome = janela._library_root.name
+    assert janela.page_title.text() == nome
+
+    janela._on_dir_selected("Modelos/Cadeiras")
+    assert nome not in janela.breadcrumb.text()
+    assert janela.breadcrumb.toolTip() == f"{nome} › Modelos › Cadeiras"
+
+    janela._on_dir_selected("")
+    assert nome not in janela.breadcrumb.text()
+    assert janela._breadcrumb_full == "Toda a biblioteca"
+    assert janela.breadcrumb.toolTip() == nome
 
 
 def test_nome_da_biblioteca_usa_a_pasta_raiz(janela):

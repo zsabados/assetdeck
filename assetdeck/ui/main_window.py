@@ -688,12 +688,19 @@ class MainWindow(QMainWindow):
         self.refresh_count()
 
     def _update_breadcrumb(self, dir_prefix: str) -> None:
-        """"" -> biblioteca inteira; "A/B" -> "Biblioteca › A › B"."""
-        if not dir_prefix:
-            self._breadcrumb_full = self._library_display_name
+        """"" -> "Toda a biblioteca"; "A/B" -> "A › B". O nome da biblioteca
+        não aparece aqui (D4): ele já está no título da página. A dica de
+        ferramenta guarda o caminho completo, com o nome."""
+        if not self._has_library:
+            self._breadcrumb_full = self._library_display_name  # "Sem biblioteca"
+            self._breadcrumb_tooltip = self._breadcrumb_full
+        elif not dir_prefix:
+            self._breadcrumb_full = self.tr("Toda a biblioteca")
+            self._breadcrumb_tooltip = self._library_display_name
         else:
             trilha = " › ".join(dir_prefix.split("/"))
-            self._breadcrumb_full = f"{self._library_display_name} › {trilha}"
+            self._breadcrumb_full = trilha
+            self._breadcrumb_tooltip = f"{self._library_display_name} › {trilha}"
         self._elide_breadcrumb()
         # Escopo da faixa 3 (Fatia 46). O caminho na faixa 1 responde "onde
         # estou"; este responde "o que esta lista contém", que é diferente
@@ -711,7 +718,7 @@ class MainWindow(QMainWindow):
         largura = max(self.breadcrumb.width(), 80)
         self.breadcrumb.setText(
             fm.elidedText(self._breadcrumb_full, Qt.TextElideMode.ElideLeft, largura))
-        self.breadcrumb.setToolTip(self._breadcrumb_full)
+        self.breadcrumb.setToolTip(self._breadcrumb_tooltip)
 
     def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
