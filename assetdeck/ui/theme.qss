@@ -652,12 +652,17 @@ QLabel:disabled {
 
 QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QDateEdit {
     background-color: $field;
-    border: 1px solid $border;
+    border: 1px solid $border_control;
     border-radius: $radius_control;
     padding: $pad_m;
     color: $text;
     selection-background-color: $accent;
     selection-color: $on_accent;
+}
+
+QLineEdit:hover, QPlainTextEdit:hover, QTextEdit:hover,
+QSpinBox:hover, QDoubleSpinBox:hover, QDateEdit:hover {
+    border: 1px solid $border_strong;
 }
 
 QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus,
@@ -673,7 +678,7 @@ QLineEdit:disabled, QPlainTextEdit:disabled, QTextEdit:disabled {
 
 QPushButton, QToolButton {
     background-color: $surface;
-    border: 1px solid $border;
+    border: 1px solid $border_control;
     border-radius: $radius_control;
     padding: $pad_m $pad_l;
     color: $text;
@@ -695,7 +700,7 @@ QPushButton, QToolButton {
  * num screenshot normal nenhum botão está em hover. */
 QPushButton:hover, QToolButton:hover {
     background-color: $surface_raised;
-    border: 1px solid $border;
+    border: 1px solid $border_strong;
 }
 
 /* Pressionado (transitório) segue monocromático: é um flash de meio segundo,
@@ -705,7 +710,7 @@ QPushButton:hover, QToolButton:hover {
  * na tela se reposiciona ao clicar. */
 QPushButton:pressed, QToolButton:pressed {
     background-color: $surface_sunken;
-    border: 1px solid $border;
+    border: 1px solid $border_strong;
     color: $text;
     padding-top: 9px;
     padding-bottom: 7px;
@@ -718,12 +723,6 @@ QPushButton:checked, QToolButton:checked {
     border: 1px solid transparent;
     color: $accent_text;
     font-weight: 600;
-}
-
-QPushButton:focus, QToolButton:focus,
-QPushButton#primary:focus, QToolButton#pill:focus,
-QToolButton#pillMini:focus {
-    border-color: $focus;
 }
 
 QPushButton:disabled, QToolButton:disabled {
@@ -784,13 +783,13 @@ QToolButton#pill, QToolButton#pillMini {
 
 QToolButton#pill:hover, QToolButton#pillMini:hover {
     background-color: $surface_raised;
-    border: 1px solid $border;
+    border: 1px solid $border_strong;
     border-radius: $radius_pill;
 }
 
 QToolButton#pill:pressed, QToolButton#pillMini:pressed {
     background-color: $surface_sunken;
-    border: 1px solid $border;
+    border: 1px solid $border_strong;
     border-radius: $radius_pill;
     padding-top: 9px;
     padding-bottom: 7px;
@@ -807,7 +806,7 @@ QToolButton#pill:checked, QToolButton#pillMini:checked {
 /* Categorias e filtros finos compartilham geometria, altura e estados. */
 QToolButton#toolbarFilter, QToolButton#toolbarCategory {
     padding: 2px 10px;
-    border: 1px solid $border;
+    border: 1px solid $border_control;
     border-radius: $radius_control;
     background-color: $surface;
     color: $text_muted;
@@ -833,10 +832,6 @@ QToolButton#toolbarFilter:checked, QToolButton#toolbarCategory:checked {
     border-radius: $radius_control;
     color: $accent_text;
     font-weight: 600;
-}
-
-QToolButton#toolbarFilter:focus, QToolButton#toolbarCategory:focus {
-    border-color: $focus;
 }
 
 QToolButton#toolbarFilter::menu-indicator {
@@ -919,7 +914,7 @@ QToolButton#pill::menu-indicator {
  * compartilha raio, fundo e estados com os demais botões. */
 QToolButton#libSwitch {
     background-color: $surface;
-    border: 1px solid $border;
+    border: 1px solid $border_control;
     border-radius: $radius_control;
     padding: 4px 12px;
     color: $text_muted;
@@ -928,13 +923,13 @@ QToolButton#libSwitch {
 
 QToolButton#libSwitch:hover {
     background-color: $surface_raised;
-    border: 1px solid $border;
+    border: 1px solid $border_strong;
     color: $text;
 }
 
 QToolButton#libSwitch:pressed {
     background-color: $surface_sunken;
-    border: 1px solid $border;
+    border: 1px solid $border_strong;
     padding-top: 5px;
     padding-bottom: 3px;
 }
@@ -997,7 +992,7 @@ QPushButton#ghost, QToolButton#ghost {
 
 QPushButton#ghost:hover, QToolButton#ghost:hover {
     background-color: $surface_raised;
-    border: 1px solid $border;
+    border: 1px solid $border_strong;
 }
 
 /* Precisa existir mesmo repetindo o `QPushButton:pressed` genérico: `#ghost` é
@@ -1006,9 +1001,29 @@ QPushButton#ghost:hover, QToolButton#ghost:hover {
  * hover parado durante o clique — nenhum sinal de que apertou. */
 QPushButton#ghost:pressed, QToolButton#ghost:pressed {
     background-color: $surface_sunken;
-    border: 1px solid $border;
+    border: 1px solid $border_strong;
     padding-top: 9px;
     padding-bottom: 7px;
+}
+
+/* Foco de teclado: anel de 1 px na cor de destaque (DECISOES item 1). Fica
+ * AQUI, depois de todas as regras de botão: as regras por #id (pill, filtro,
+ * seletor, ghost) têm especificidade igual à de :focus, e as de :hover e
+ * :checked, se viessem depois, apagariam o anel. Largura 2 px (PROPOSTA D2)
+ * fica para depois: mudar a largura muda a caixa do botão e pede compensar
+ * o padding em cada seletor. */
+QPushButton:focus, QToolButton:focus,
+QPushButton#danger:focus, QPushButton#ghost:focus, QToolButton#ghost:focus,
+QToolButton#pill:focus, QToolButton#pillMini:focus,
+QToolButton#toolbarFilter:focus, QToolButton#toolbarCategory:focus,
+QToolButton#libSwitch:focus {
+    border-color: $focus;
+}
+
+/* Botão principal é azul: anel azul ficaria invisível sobre ele. Aqui o anel
+ * é escuro (on_accent), o único desvio da cor de foco única. */
+QPushButton#primary:focus {
+    border-color: $on_accent;
 }
 
 QCheckBox, QRadioButton {
@@ -1116,7 +1131,7 @@ QTreeView::indicator:disabled, QListView::indicator:disabled, QTableView::indica
 
 QComboBox {
     background-color: $surface;
-    border: 1px solid $border;
+    border: 1px solid $border_control;
     border-radius: $radius_control;
     padding: $pad_m $pad_l;
     color: $text;
@@ -1124,6 +1139,7 @@ QComboBox {
 
 QComboBox:hover {
     background-color: $surface_raised;
+    border: 1px solid $border_strong;
 }
 
 QComboBox:focus {
