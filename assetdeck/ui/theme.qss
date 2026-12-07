@@ -363,7 +363,7 @@ QToolButton#sidebarNavItem, QToolButton#sidebarSettings {
     min-height: 34px;
     padding: 0 9px;
     border: 1px solid transparent;
-    border-radius: $radius_control;
+    border-radius: $radius_item;
     background: transparent;
     text-align: left;
     color: $text_muted;
@@ -421,7 +421,7 @@ QToolButton#railButton:checked {
 /* Cabeçalho de seção: a linha inteira é clicável (recolhe/expande). */
 QWidget#sidebarHeader {
     background: transparent;
-    border-radius: $radius_control;
+    border-radius: $radius_item;
 }
 
 QWidget#sidebarHeader:hover {
@@ -434,18 +434,20 @@ QWidget#sidebarHeader:focus {
     border: 1px solid $focus;
 }
 
+/* Título de grupo: 11/600 em cinza secundário (ref 04 e 07). */
 QLabel#sidebarSectionTitle {
-    color: $text;
+    color: $text_muted;
     font-size: $font_size_small;
     font-weight: 600;
 }
 
 /* Contador: mais apagado que o título de propósito. É informação de apoio —
- * se competir com o nome da seção, a lateral vira uma tabela de números. */
+ * se competir com o nome da seção, a lateral vira uma tabela de números.
+ * Peso normal (400): negrito aqui competia com o título. */
 QLabel#sidebarCount {
     color: $text_disabled;
     font-size: $font_size_small;
-    font-weight: 600;
+    font-weight: 400;
 }
 
 /* QScrollArea em si (moldura/fundo do viewport é responsabilidade do Python
@@ -1238,7 +1240,13 @@ QTreeWidget#inspectorTagsTree::item {
     min-height: 22px;
     padding: 2px 5px;
     border: 1px solid transparent;
-    border-radius: $radius_control;
+    border-radius: $radius_item;
+}
+
+/* Coleções e smart collections: mesmo raio de item das pastas e tags. */
+QTreeWidget#collectionTree::item,
+QListWidget#smartCollectionPanel::item {
+    border-radius: $radius_item;
 }
 
 QTreeWidget#folderTree::item:hover,

@@ -15,6 +15,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Redesign visual, barra superior (D3): a barra superior tem 42 px de altura (antes 58 px). A marca e o seletor de biblioteca continuam centralizados nela.
 - Redesign visual, cabeçalho da página (D4): a linha de navegação acima da grade não repete mais o nome da biblioteca. Ela mostra só o caminho ("Toda a biblioteca" na raiz, depois "Modelos › Cadeiras" dentro de pastas). O nome continua no título da página, e o caminho completo fica na dica de ferramenta.
 - Redesign visual, cabeçalho da grade: na raiz da biblioteca, o título "Toda a biblioteca" acima da grade fica oculto. O controle de tamanho continua na mesma linha. Dentro de uma pasta, ainda aparece "Nesta pasta". Sem biblioteca, a linha de navegação fica vazia.
+- Redesign visual, lateral (D5): os títulos de grupo (Pastas, Tags, Coleções, Smart Collections) são cinza secundário, 11 px, peso 600, e os contadores têm peso normal. As linhas de pastas, tags, coleções e smart collections e os botões de navegação da lateral têm raio de 5 px. O item selecionado continua em pastilha cinza.
 
 ### Corrigido
 - A janela agora abre na hora mesmo quando a pasta da biblioteca está num compartilhamento de rede fora do ar. A checagem da biblioteca roda em segundo plano; os diálogos de "biblioteca mudou de lugar" ou "não encontrada" aparecem sobre a janela quando ela termina, e a varredura automática só começa depois que a biblioteca é confirmada.
