@@ -372,6 +372,13 @@ def iter_library_files(root: Path, on_error: Callable[[OSError], None] | None = 
                 log.warning("Não consegui listar a pasta %s", pasta, exc_info=True)
 
 
+def _pasta_sem_entradas(root: Path) -> bool:
+    """True só se a pasta não tem NENHUMA entrada (nem arquivo, nem pasta,
+    nem oculto). Erro de leitura sobe: não há o que decidir sem saber."""
+    with os.scandir(root) as entradas:
+        return next(entradas, None) is None
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -543,9 +550,9 @@ def scan_library(
     log.info("Varredura de %s: %d arquivos encontrados, %d já no banco.",
              root, discovered, len(known))
 
-    if not stats.aborted and not walk_had_errors and discovered == 0 and known:
-        # Raiz existe mas está vazia (ponto de montagem sem disco): não é
-        # prova de que tudo sumiu, então não marca nada.
+    if not stats.aborted and not walk_had_errors and discovered == 0 and known and _pasta_sem_entradas(root):
+        # Raiz existe mas está totalmente vazia (ponto de montagem sem disco):
+        # não é prova de que tudo sumiu, então não marca nada.
         log.warning("Varredura de %s não achou arquivo nenhum, mas o banco tem %d: "
                     "nada foi marcado como sumido.", root, len(known))
     elif not stats.aborted and not walk_had_errors:

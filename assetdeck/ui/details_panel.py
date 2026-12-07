@@ -203,6 +203,9 @@ class DetailsPanel(QWidget):
         self._current: Path | None = None
         self._current_asset_id: int | None = None
         self._loaded_notes: str = ""
+        # Desligado enquanto a biblioteca não foi confirmada (NAS fora do ar):
+        # ler o original aqui travaria a janela no GUI.
+        self._ler_originais = True
         self._preview_source = QPixmap()
 
         # Subclasse de QWidget filha IGNORA o `background` do QSS sem isto
@@ -548,9 +551,12 @@ class DetailsPanel(QWidget):
         super().resizeEvent(event)
         self._refresh_preview_pixmap()
 
+    def definir_leitura_de_originais(self, ligada: bool) -> None:
+        self._ler_originais = ligada
+
     def _read_dims(self, path: Path) -> str:
         """Resolução lida na hora (só formatos raster; os demais mostram —)."""
-        if not can_thumbnail(path) or not path.exists():
+        if not self._ler_originais or not can_thumbnail(path) or not path.exists():
             return "—"
         try:
             from assetdeck.thumbs.raster import open_image

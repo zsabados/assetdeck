@@ -128,6 +128,9 @@ class MainWindow(QMainWindow):
         self._db_path = db_path
         self._scan = ScanController(db_path, self._library_root, parent=self)
         self._closing_after_scan = False
+        # "ok" | "checando" | "indisponivel". app.py muda isto depois de conferir
+        # a biblioteca em segundo plano; só "ok" libera a varredura.
+        self._estado_biblioteca = "ok"
         self._scan_calc_total = 0
         self._pipeline = ThumbnailPipeline(thumbs_dir, parent=self)
 
@@ -2457,9 +2460,25 @@ class MainWindow(QMainWindow):
 
     # ---- varredura ----
 
+    def definir_estado_biblioteca(self, estado: str) -> None:
+        """Resultado da checagem de disco (`app.py`). Só "ok" libera a varredura
+        e a leitura de originais no painel de detalhes."""
+        self._estado_biblioteca = estado
+        self.details.definir_leitura_de_originais(estado == "ok")
+        if estado == "checando":
+            self.statusBar().showMessage(self.tr("Conferindo a biblioteca… a varredura começa depois."))
+        elif estado == "indisponivel":
+            self.statusBar().showMessage(self.tr("Biblioteca indisponível: varredura bloqueada até ela voltar."))
+        else:
+            self.statusBar().clearMessage()
+
     def start_scan(self) -> None:
         if not self._has_library:
             self.statusBar().showMessage(self.tr("Nenhuma biblioteca configurada para indexar."))
+            return
+        if self._estado_biblioteca != "ok":
+            # Ctrl+R, botão e pedido do Blender passam todos por aqui
+            self.definir_estado_biblioteca(self._estado_biblioteca)
             return
         if self._scan.running:
             return
