@@ -692,8 +692,8 @@ class MainWindow(QMainWindow):
         não aparece aqui (D4): ele já está no título da página. A dica de
         ferramenta guarda o caminho completo, com o nome."""
         if not self._has_library:
-            self._breadcrumb_full = self._library_display_name  # "Sem biblioteca"
-            self._breadcrumb_tooltip = self._breadcrumb_full
+            self._breadcrumb_full = ""  # sem biblioteca, a linha fica vazia
+            self._breadcrumb_tooltip = ""
         elif not dir_prefix:
             self._breadcrumb_full = self.tr("Toda a biblioteca")
             self._breadcrumb_tooltip = self._library_display_name
@@ -707,6 +707,9 @@ class MainWindow(QMainWindow):
         # assim que um filtro entra.
         self.list_scope.setText(
             self.tr("Toda a biblioteca") if not dir_prefix else self.tr("Nesta pasta"))
+        # Na raiz da biblioteca o escopo some (D5): o controle de tamanho
+        # segue na mesma linha. Em pasta, ou sem biblioteca, ele aparece.
+        self.list_scope.setVisible(not (self._has_library and not dir_prefix))
 
     def _elide_breadcrumb(self) -> None:
         """A linha divide espaço com 3 botões de navegação, 6 de categoria,
@@ -1093,6 +1096,7 @@ class MainWindow(QMainWindow):
             self.grid.hide()
             self.rescan_btn.setEnabled(False)
             self.list_scope.setText(self.tr("Nenhuma pasta selecionada"))
+            self.list_scope.setVisible(True)
             self.list_count.setText(self.tr("0 assets"))
             self.footer_count.setText(self.tr("0 assets"))
             self.footer_size.setText("0 B")

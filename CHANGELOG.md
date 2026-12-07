@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Visual redesign, controls and focus (D2): buttons, filter pills and fields have a softer border at rest and a stronger one on hover. The keyboard focus ring is blue in both modes. The primary (blue) button uses a dark focus ring, since a blue ring would not show on it.
 - Visual redesign, top bar (D3): the top bar is 42 px tall (was 58 px). The brand and the library selector stay centered in it.
 - Visual redesign, page header (D4): the navigation line above the grid no longer repeats the library name. It shows only the path ("Toda a biblioteca" at the root, then "Modelos › Cadeiras" in folders). The name stays in the page title, and the full path is in the tooltip.
+- Visual redesign, grid header: at the library root, the "Toda a biblioteca" heading above the grid is hidden. The size control stays on the same line. Inside a folder it still shows "Nesta pasta". With no library, the navigation line is empty.
 
 ### Fixed
 - The window now opens right away even when the library folder is on an unreachable network share. The library check runs in the background; the "library moved" or "not found" dialogs appear over the window once it finishes, and scans only start after the library is confirmed.

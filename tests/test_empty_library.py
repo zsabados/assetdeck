@@ -116,7 +116,8 @@ def test_main_window_abre_sem_biblioteca(qapp, tmp_path, monkeypatch):
         # Seletor exibe "Sem biblioteca"
         assert win.library_switcher.text() == "Sem biblioteca"
         # D4: a faixa de navegação também diz onde está (sem biblioteca)
-        assert win._breadcrumb_full == "Sem biblioteca"
+        assert win._breadcrumb_full == ""  # D5: sem biblioteca, a linha fica vazia
+        assert win.list_scope.isHidden() is False
 
         # start_scan não faz nada e não varre cwd
         win.start_scan()

@@ -14,6 +14,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Redesign visual, controles e foco (D2): botões, pílulas de filtro e campos têm contorno mais suave em repouso e mais forte no hover. O anel de foco do teclado é azul nos dois modos. No botão principal (azul) o anel de foco é escuro, porque um anel azul não apareceria sobre ele.
 - Redesign visual, barra superior (D3): a barra superior tem 42 px de altura (antes 58 px). A marca e o seletor de biblioteca continuam centralizados nela.
 - Redesign visual, cabeçalho da página (D4): a linha de navegação acima da grade não repete mais o nome da biblioteca. Ela mostra só o caminho ("Toda a biblioteca" na raiz, depois "Modelos › Cadeiras" dentro de pastas). O nome continua no título da página, e o caminho completo fica na dica de ferramenta.
+- Redesign visual, cabeçalho da grade: na raiz da biblioteca, o título "Toda a biblioteca" acima da grade fica oculto. O controle de tamanho continua na mesma linha. Dentro de uma pasta, ainda aparece "Nesta pasta". Sem biblioteca, a linha de navegação fica vazia.
 
 ### Corrigido
 - A janela agora abre na hora mesmo quando a pasta da biblioteca está num compartilhamento de rede fora do ar. A checagem da biblioteca roda em segundo plano; os diálogos de "biblioteca mudou de lugar" ou "não encontrada" aparecem sobre a janela quando ela termina, e a varredura automática só começa depois que a biblioteca é confirmada.
