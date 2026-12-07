@@ -248,7 +248,7 @@ QLabel#secTitulo {
  * contar. */
 QLabel#secContador {
     background-color: $accent_soft;
-    color: $accent;
+    color: $accent_text;
     border-radius: 8px;
     padding: 0 7px;
     font-size: $font_size_small;
@@ -716,7 +716,7 @@ QPushButton:pressed, QToolButton:pressed {
 QPushButton:checked, QToolButton:checked {
     background-color: $accent_soft;
     border: 1px solid transparent;
-    color: $accent;
+    color: $accent_text;
     font-weight: 600;
 }
 
@@ -800,7 +800,7 @@ QToolButton#pill:checked, QToolButton#pillMini:checked {
     background-color: $accent_soft;
     border: 1px solid transparent;
     border-radius: $radius_pill;
-    color: $accent;
+    color: $accent_text;
     font-weight: 600;
 }
 
@@ -831,7 +831,7 @@ QToolButton#toolbarFilter:checked, QToolButton#toolbarCategory:checked {
     background-color: $accent_soft;
     border: 1px solid transparent;
     border-radius: $radius_control;
-    color: $accent;
+    color: $accent_text;
     font-weight: 600;
 }
 
@@ -975,7 +975,7 @@ QLabel#libDotOff {
 }
 
 QLabel#libName {
-    color: $accent;
+    color: $accent_text;
     font-weight: 600;
 }
 
@@ -1205,7 +1205,7 @@ QTreeView::item:hover, QListWidget::item:hover, QTableView::item:hover {
  * filtros ativos — e o contraste está travado em `test_theme.py`. */
 QTreeView::item:selected, QListWidget::item:selected, QTableView::item:selected {
     background-color: $accent_soft;
-    color: $accent;
+    color: $accent_text;
     border: 1px solid transparent;
     font-weight: 600;
 }
@@ -1236,7 +1236,7 @@ QTreeWidget#folderTree::item:selected,
 QTreeWidget#tagTree::item:selected,
 QTreeWidget#inspectorTagsTree::item:selected {
     background-color: $accent_soft;
-    color: $accent;
+    color: $accent_text;
     border: 1px solid transparent;
     font-weight: 600;
 }
