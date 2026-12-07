@@ -49,7 +49,7 @@ def test_comeca_sem_para_onde_navegar(janela):
 def test_entrar_numa_pasta_habilita_voltar_e_subir(janela):
     janela._go_to_dir("Modelos")
 
-    assert janela._breadcrumb_full == f"{janela._library_display_name} › Modelos"
+    assert janela._breadcrumb_full == "Modelos"
     assert janela.back_btn.isEnabled() is True
     assert janela.up_btn.isEnabled() is True
     assert janela.fwd_btn.isEnabled() is False  # nada no futuro ainda
@@ -60,15 +60,15 @@ def test_voltar_e_avancar_refazem_o_caminho(janela):
     janela._go_to_dir("Modelos/Cadeiras")
 
     janela._go_back()
-    assert janela._breadcrumb_full == f"{janela._library_display_name} › Modelos"
+    assert janela._breadcrumb_full == "Modelos"
     assert janela.fwd_btn.isEnabled() is True
 
     janela._go_back()
-    assert janela._breadcrumb_full == janela._library_display_name
+    assert janela._breadcrumb_full == "Toda a biblioteca"
     assert janela.back_btn.isEnabled() is False
 
     janela._go_forward()
-    assert janela._breadcrumb_full == f"{janela._library_display_name} › Modelos"
+    assert janela._breadcrumb_full == "Modelos"
 
 
 def test_voltar_refiltra_a_grade_de_verdade(janela):
@@ -84,10 +84,10 @@ def test_subir_um_nivel(janela):
     janela._go_to_dir("Modelos/Cadeiras")
 
     janela._go_up()
-    assert janela._breadcrumb_full == f"{janela._library_display_name} › Modelos"
+    assert janela._breadcrumb_full == "Modelos"
 
     janela._go_up()
-    assert janela._breadcrumb_full == janela._library_display_name
+    assert janela._breadcrumb_full == "Toda a biblioteca"
     assert janela.up_btn.isEnabled() is False
 
 
@@ -108,7 +108,7 @@ def test_navegar_do_meio_descarta_o_futuro(janela):
 
     assert janela.fwd_btn.isEnabled() is False
     janela._go_back()
-    assert janela._breadcrumb_full == f"{janela._library_display_name} › Modelos"
+    assert janela._breadcrumb_full == "Modelos"
 
 
 def test_reindexar_mantem_a_pasta_atual(janela):
@@ -119,7 +119,7 @@ def test_reindexar_mantem_a_pasta_atual(janela):
     janela._reload_all()
 
     assert janela._breadcrumb_full == (
-        f"{janela._library_display_name} › Modelos › Cadeiras"
+        "Modelos › Cadeiras"
     )
     assert janela.folders.currentItem().data(0, 32) == "Modelos/Cadeiras"
     assert janela.model.rowCount() == 1
@@ -131,7 +131,7 @@ def test_pasta_que_sumiu_cai_na_raiz(janela):
     janela._go_to_dir("Modelos")
     janela._go_to_dir("Pasta/Que/Sumiu")
 
-    assert janela._breadcrumb_full == janela._library_display_name
+    assert janela._breadcrumb_full == "Toda a biblioteca"
     assert janela.folders.currentItem().data(0, 32) == ""
 
 
@@ -139,15 +139,18 @@ def test_caminho_longo_corta_pela_esquerda_mantendo_a_pasta_atual(janela):
     """A linha divide espaço com 3 botões de navegação, 6 de categoria,
     nota, resolução e slider. Cortar pela direita esconderia justamente a
     pasta em que o Rafael está."""
+    # Caminho fundo de propósito: sem o nome da biblioteca na faixa (D4), um
+    # caminho curto já cabe nos 120 px e nada seria cortado.
     janela.breadcrumb.setFixedWidth(120)
-    janela._go_to_dir("Modelos/Cadeiras")
+    fundo = "Modelos/Cadeiras/Parte A/Parte B/Parte C/Parte D/Final"
+    janela._update_breadcrumb(fundo)
 
     texto = janela.breadcrumb.text()
     assert texto != janela._breadcrumb_full  # encurtou mesmo
-    assert texto.endswith("Cadeiras")        # a pasta atual sobreviveu
+    assert texto.endswith("Final")           # a pasta atual sobreviveu
     assert texto.startswith("…")
     assert janela.breadcrumb.toolTip() == (
-        f"{janela._library_display_name} › Modelos › Cadeiras"
+        f"{janela._library_display_name} › " + fundo.replace("/", " › ")
     )
 
 
@@ -157,6 +160,6 @@ def test_smart_collection_entra_no_historico(janela):
     janela._go_to_dir("Modelos")
     janela._restore_filters({"dir_prefix": "Texturas"})
 
-    assert janela._breadcrumb_full == f"{janela._library_display_name} › Texturas"
+    assert janela._breadcrumb_full == "Texturas"
     janela._go_back()
-    assert janela._breadcrumb_full == f"{janela._library_display_name} › Modelos"
+    assert janela._breadcrumb_full == "Modelos"
