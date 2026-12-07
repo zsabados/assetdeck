@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Visual redesign, first step (D1): the accent is now blue (light and dark). Text on blue is dark to keep AA contrast. The active sidebar item stays a grey pill with dark text. Warnings switch from amber to grey. New theme tokens for control border and item, menu and dialog radii (not used on screen yet).
+
 ### Fixed
 - The window now opens right away even when the library folder is on an unreachable network share. The library check runs in the background; the "library moved" or "not found" dialogs appear over the window once it finishes, and scans only start after the library is confirmed.
 - Scanning an empty mount point no longer marks every asset as missing.

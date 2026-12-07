@@ -78,7 +78,7 @@ class CategoryButton(QToolButton):
         glifo cinza ao lado, parecendo desligado pela metade.
         """
         pal = theme.current_colors()
-        cor = pal["accent"] if self.isChecked() else pal["text_muted"]
+        cor = pal["accent_text"] if self.isChecked() else pal["text_muted"]
         self.setIcon(icons.icon(self.categoria.icon, cor))
 
     def reload(self, ext_counts: dict[str, int], total: int) -> None:

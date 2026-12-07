@@ -57,10 +57,15 @@ SURFACE = "#FFFFFF"     # painel/card/lateral: branco flutuando sobre o fundo
 BG_TINT = "#EDEDF1"     # variação do fundo (trilho de barra de rolagem, cabeçalho)
 FIELD = "#F2F2F6"       # campo de entrada: afunda em vez de sumir no branco
 
-ACCENT = "#202124"
-ACCENT_HOVER = "#38393D"
-ACCENT_PRESS = "#111214"
-ON_ACCENT = "#FFFFFF"
+# Destaque AZUL (decisão do Rafael, design/DECISOES.md item 1). Texto sobre o
+# azul é escuro, não branco: branco sobre #0D99FF dá 2,99 (reprova AA).
+ACCENT = "#0D99FF"
+ACCENT_HOVER = "#2AA6FF"
+ACCENT_PRESS = "#0B8DEB"
+ON_ACCENT = "#17181B"
+# Texto que usa a cor de destaque em fundo NEUTRO (pastilha ativa, contador).
+# Azul sobre cinza não passa AA, então o texto ativo é tinta escura.
+ACCENT_TEXT = "#202124"
 # Pastilha suave do estado ativo: cinza claro com texto quase preto.
 ACCENT_SOFT = "#E8E8EA"
 
@@ -69,12 +74,13 @@ TEXT = "#1F2024"
 TEXT_MUTED = "#6B6C74"
 TEXT_DISABLED = "#A9AAB2"
 
-WARNING = "#8A5A12"     # substitui o "#b07d2b" que estava inline no details_panel
+WARNING = "#5C5D64"     # aviso em cinza, sem âmbar (DECISOES item 5). Era #8A5A12
 DANGER = "#A32D2D"
 OK = "#1F8A53"          # LED do Blender conectado no rodapé (Fatia 46)
 
 POPOVER = "#FFFFFF"     # menus e popups são JANELAS separadas: sempre opacos
 BORDER = (0, 0, 0, 0.09)         # contorno de campo/botão
+BORDER_CONTROL = (0, 0, 0, 0.14)  # contorno de controle em repouso (ref border-control #DCDCDC)
 BORDER_STRONG = (0, 0, 0, 0.28)  # contorno de controle (caixa de checkbox)
 FOCUS = ACCENT                   # anel de foco segue a identidade monocromática
 
@@ -148,10 +154,11 @@ BG_TINT_DARK = "#232429"
 # é o branco — por isso `field` é token próprio e não um apelido de `bg`.
 FIELD_DARK = "#131417"
 
-ACCENT_DARK = "#F0F0F2"
-ACCENT_HOVER_DARK = "#FFFFFF"
-ACCENT_PRESS_DARK = "#D5D5D8"
+ACCENT_DARK = "#3DA9FF"
+ACCENT_HOVER_DARK = "#5BBBFF"
+ACCENT_PRESS_DARK = "#2A9BEB"
 ON_ACCENT_DARK = "#17181B"
+ACCENT_TEXT_DARK = "#F0F0F2"  # tinta clara para texto ativo em fundo escuro
 ACCENT_SOFT_DARK = "#38393D"
 
 TITLE_DARK = "#FFFFFF"
@@ -159,12 +166,13 @@ TEXT_DARK = "#DEDEE3"
 TEXT_MUTED_DARK = "#8C8D95"
 TEXT_DISABLED_DARK = "#5C5C62"
 
-WARNING_DARK = "#E3B15C"
+WARNING_DARK = "#B4B5BC"  # aviso em cinza claro, sem âmbar (DECISOES item 5)
 DANGER_DARK = "#E2726F"
 OK_DARK = "#4EC98A"
 
 POPOVER_DARK = "#1F2024"
 BORDER_DARK = (255, 255, 255, 0.10)
+BORDER_CONTROL_DARK = (255, 255, 255, 0.16)  # derivação própria: a referência não tem escuro
 BORDER_STRONG_DARK = (255, 255, 255, 0.26)
 FOCUS_DARK = ACCENT_DARK
 
@@ -191,10 +199,11 @@ ON_TYPE_TINT_DARK = "#DEDEE3"
 _PALETA_CLARA = {
     "bg": BG, "surface": SURFACE, "bg_tint": BG_TINT, "field": FIELD,
     "accent": ACCENT, "accent_hover": ACCENT_HOVER, "accent_press": ACCENT_PRESS,
-    "on_accent": ON_ACCENT, "accent_soft": ACCENT_SOFT,
+    "on_accent": ON_ACCENT, "accent_text": ACCENT_TEXT, "accent_soft": ACCENT_SOFT,
     "title": TITLE, "text": TEXT, "text_muted": TEXT_MUTED, "text_disabled": TEXT_DISABLED,
     "warning": WARNING, "danger": DANGER, "ok": OK,
-    "popover": POPOVER, "border": BORDER, "border_strong": BORDER_STRONG, "focus": FOCUS,
+    "popover": POPOVER, "border": BORDER, "border_control": BORDER_CONTROL,
+    "border_strong": BORDER_STRONG, "focus": FOCUS,
     "selection": SELECTION, "hover": HOVER,
     "surface_raised": SURFACE_RAISED, "surface_sunken": SURFACE_SUNKEN,
     "type_tint": TYPE_TINT, "on_type_tint": ON_TYPE_TINT,
@@ -202,11 +211,12 @@ _PALETA_CLARA = {
 _PALETA_ESCURA = {
     "bg": BG_DARK, "surface": SURFACE_DARK, "bg_tint": BG_TINT_DARK, "field": FIELD_DARK,
     "accent": ACCENT_DARK, "accent_hover": ACCENT_HOVER_DARK, "accent_press": ACCENT_PRESS_DARK,
-    "on_accent": ON_ACCENT_DARK, "accent_soft": ACCENT_SOFT_DARK,
+    "on_accent": ON_ACCENT_DARK, "accent_text": ACCENT_TEXT_DARK, "accent_soft": ACCENT_SOFT_DARK,
     "title": TITLE_DARK, "text": TEXT_DARK, "text_muted": TEXT_MUTED_DARK,
     "text_disabled": TEXT_DISABLED_DARK,
     "warning": WARNING_DARK, "danger": DANGER_DARK, "ok": OK_DARK,
-    "popover": POPOVER_DARK, "border": BORDER_DARK, "border_strong": BORDER_STRONG_DARK,
+    "popover": POPOVER_DARK, "border": BORDER_DARK, "border_control": BORDER_CONTROL_DARK,
+    "border_strong": BORDER_STRONG_DARK,
     "focus": FOCUS_DARK,
     "selection": SELECTION_DARK, "hover": HOVER_DARK,
     "surface_raised": SURFACE_RAISED_DARK, "surface_sunken": SURFACE_SUNKEN_DARK,
@@ -488,6 +498,7 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
         "popover": pal["popover"],
 
         "border": rgba_css(pal["border"]),
+        "border_control": rgba_css(pal["border_control"]),
         "border_strong": rgba_css(pal["border_strong"]),
         "hairline": rgba_css((*base_hairline, separation_alpha(variant))),
         "focus": pal["focus"],
@@ -497,6 +508,7 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
         "accent_press": pal["accent_press"],
         "on_accent": pal["on_accent"],
         "accent_soft": pal["accent_soft"],
+        "accent_text": pal["accent_text"],
 
         "title": pal["title"],
         "text": pal["text"],
@@ -509,6 +521,12 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
         "radius_panel": f"{raio_painel}px",
         "radius_card": f"{raio_card}px",
         "radius_control": f"{raio_controle}px",
+        # Raios concêntricos da referência (design/PROPOSTA.md, seção 1):
+        # item 5, controle 6 (acima), menu 9, diálogo 12. Fixos, não variam
+        # com a variante "discreto"/"marcante".
+        "radius_item": "5px",
+        "radius_menu": "9px",
+        "radius_dialog": "12px",
         # Pastilha (Fatia 76): pontas em semicírculo nos botões de categoria e
         # de filtro. O valor tem de ser CONCRETO e no máximo METADE da altura
         # do botão — descoberto na marra: o Qt não aceita `50%`, e quando o

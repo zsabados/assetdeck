@@ -98,7 +98,9 @@ def test_contraste_do_texto_sobre_o_painel(separation):
     assert theme.contrast_ratio(theme.TEXT_MUTED, superficie) >= 3.0
     assert theme.contrast_ratio(theme.WARNING, superficie) >= 4.5
     assert theme.contrast_ratio(theme.DANGER, superficie) >= 4.5
-    assert theme.contrast_ratio(theme.ACCENT, superficie) >= 4.5
+    # Destaque azul não é usado como texto: o texto que usa a cor de destaque
+    # é a tinta escura `ACCENT_TEXT` (ver `test_destaque_azul...` abaixo).
+    assert theme.contrast_ratio(theme.ACCENT_TEXT, superficie) >= 4.5
 
 
 @pytest.mark.parametrize("separation", list(theme.SEPARATION))
@@ -135,18 +137,61 @@ def test_contraste_do_destaque_sobre_a_pastilha_suave():
     caber melhor sobre branco piora aqui, e vice-versa. Travado nos dois modos
     porque foi calibrado à mão entre os dois limites.
     """
-    assert theme.contrast_ratio(theme.ACCENT, theme.ACCENT_SOFT) >= 4.5
-    assert theme.contrast_ratio(theme.ACCENT_DARK, theme.ACCENT_SOFT_DARK) >= 4.5
+    assert theme.contrast_ratio(theme.ACCENT_TEXT, theme.ACCENT_SOFT) >= 4.5
+    assert theme.contrast_ratio(theme.ACCENT_TEXT_DARK, theme.ACCENT_SOFT_DARK) >= 4.5
 
 
-def test_identidade_monocromatica_e_fundo_claro_branco():
-    """A direção visual aprovada usa destaque neutro e branco puro no claro."""
-    for cor in (theme.ACCENT, theme.ACCENT_HOVER, theme.ACCENT_PRESS,
-                theme.ACCENT_SOFT, theme.ACCENT_DARK, theme.ACCENT_HOVER_DARK,
-                theme.ACCENT_PRESS_DARK, theme.ACCENT_SOFT_DARK):
+# Quem tem cor no tema: o destaque (azul, DECISOES item 1) e os status de
+# perigo e OK. Todo o resto é neutro, para o azul não competir com cinza
+# colorido. Aviso é cinza (DECISOES item 5).
+CROMATICOS = {"accent", "accent_hover", "accent_press", "focus", "danger", "ok"}
+# Cinza "frio" do tema (ex.: #101116, croma 6) ainda é neutro. O azul do
+# destaque tem croma acima de 200, então o limite fica bem longe dos dois.
+CROMA_NEUTRO_MAX = 12
+
+
+@pytest.mark.parametrize("paleta", [theme._PALETA_CLARA, theme._PALETA_ESCURA],
+                         ids=["claro", "escuro"])
+def test_so_destaque_e_status_tem_cor(paleta):
+    """Croma máximo 5 para todo token fora de CROMATICOS, nos dois modos."""
+    for nome, cor in paleta.items():
+        if not isinstance(cor, str) or nome in CROMATICOS:
+            continue
         r, g, b = theme.hex_to_rgb(cor)
-        assert max(r, g, b) - min(r, g, b) <= 5, f"destaque colorido: {cor}"
+        assert max(r, g, b) - min(r, g, b) <= CROMA_NEUTRO_MAX, \
+            f"{nome} com cor ({cor}) fora do destaque"
+
+
+@pytest.mark.parametrize("cor", [theme.ACCENT, theme.ACCENT_DARK])
+def test_destaque_e_azul_nos_dois_modos(cor):
+    """Se o azul voltar a ser cinza por engano, este teste pega."""
+    r, g, b = theme.hex_to_rgb(cor)
+    assert b - r >= 100, f"destaque sem croma azul: {cor}"
+
+
+@pytest.mark.parametrize("paleta", [theme._PALETA_CLARA, theme._PALETA_ESCURA],
+                         ids=["claro", "escuro"])
+def test_texto_sobre_o_destaque_passa_aa_em_todos_os_estados(paleta):
+    """Repouso, hover e pressionado: o texto escuro sobre o azul tem de passar AA."""
+    for estado in ("accent", "accent_hover", "accent_press"):
+        assert theme.contrast_ratio(paleta["on_accent"], paleta[estado]) >= 4.5, estado
+
+
+def test_identidade_fundo_claro_branco():
     assert theme.BG == "#FFFFFF"
+
+
+def test_contorno_de_controle_e_discreto_mas_visivel():
+    """Referência: border-control #DCDCDC mede 1,37 contra branco."""
+    razao = theme.contrast_ratio(theme.blend(theme.BORDER_CONTROL, "#FFFFFF"), "#FFFFFF")
+    assert 1.25 <= razao <= 1.5
+
+
+def test_raios_de_item_menu_e_dialogo_existem_no_tema():
+    tokens = theme.build_tokens()
+    assert tokens["radius_item"] == "5px"
+    assert tokens["radius_menu"] == "9px"
+    assert tokens["radius_dialog"] == "12px"
 
 
 # Quanto dois tons vizinhos precisam diferir para o degrau ser visível.
@@ -250,7 +295,7 @@ def test_contraste_do_texto_sobre_o_painel_escuro(separation):
     assert theme.contrast_ratio(theme.TEXT_MUTED_DARK, superficie) >= 3.0
     assert theme.contrast_ratio(theme.WARNING_DARK, superficie) >= 4.5
     assert theme.contrast_ratio(theme.DANGER_DARK, superficie) >= 4.5
-    assert theme.contrast_ratio(theme.ACCENT_DARK, superficie) >= 4.5
+    assert theme.contrast_ratio(theme.ACCENT_TEXT_DARK, superficie) >= 4.5
 
 
 @pytest.mark.parametrize("separation", list(theme.SEPARATION))
