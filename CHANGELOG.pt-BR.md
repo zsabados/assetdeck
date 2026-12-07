@@ -12,6 +12,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ### Alterado
 - Redesign visual, primeira etapa (D1): o destaque passa a ser azul (claro e escuro). Texto sobre o azul é escuro, para manter contraste AA. A pastilha de item ativo continua cinza, com texto escuro. Avisos passam de âmbar para cinza. Novos tokens de tema para contorno de controle e raios de item, menu e diálogo (ainda sem uso na tela).
 - Redesign visual, controles e foco (D2): botões, pílulas de filtro e campos têm contorno mais suave em repouso e mais forte no hover. O anel de foco do teclado é azul nos dois modos. No botão principal (azul) o anel de foco é escuro, porque um anel azul não apareceria sobre ele.
+- Redesign visual, barra superior (D3): a barra superior tem 42 px de altura (antes 58 px). A marca e o seletor de biblioteca continuam centralizados nela.
 
 ### Corrigido
 - A janela agora abre na hora mesmo quando a pasta da biblioteca está num compartilhamento de rede fora do ar. A checagem da biblioteca roda em segundo plano; os diálogos de "biblioteca mudou de lugar" ou "não encontrada" aparecem sobre a janela quando ela termina, e a varredura automática só começa depois que a biblioteca é confirmada.

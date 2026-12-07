@@ -75,7 +75,7 @@ log = logging.getLogger(__name__)
 # Altura da faixa de cima (marca à esquerda, biblioteca e modo à direita).
 # É a faixa INTEIRA que aparece na tela: desde a Fatia 95 o layout central
 # não tem mais margem em cima, então não existe "meio espaço" fora dela.
-ALTURA_FAIXA_TOPO = 58
+ALTURA_FAIXA_TOPO = 42
 
 # Paleta fixa do filtro de busca por cor (Fatia 39) — decisão do Rafael:
 # botões de cor pré-definidos em vez de um seletor livre. Um hex
