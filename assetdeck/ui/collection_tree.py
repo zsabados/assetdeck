@@ -34,6 +34,7 @@ class CollectionTree(QTreeWidget):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self._conn: sqlite3.Connection | None = None
+        self.setObjectName("collectionTree")  # seletor do QSS (raio de item da lateral)
         self.setHeaderHidden(True)
         self.setAcceptDrops(True)
         self.currentItemChanged.connect(self._on_current)

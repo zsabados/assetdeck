@@ -194,6 +194,42 @@ def test_raios_de_item_menu_e_dialogo_existem_no_tema():
     assert tokens["radius_dialog"] == "12px"
 
 
+def _regra_qss(qss: str, seletor: str) -> str:
+    """Corpo da primeira regra do QSS que começa com `seletor`."""
+    inicio = qss.index(seletor)
+    abre = qss.index("{", inicio)
+    return qss[abre:qss.index("}", abre)]
+
+
+def test_itens_da_lateral_usam_raio_de_item_nos_dois_modos():
+    """D5: pastas, tags, coleções, smart collections e os botões de seção da
+    lateral usam o raio de item (5px), não o de controle (6px)."""
+    seletores = (
+        "QTreeWidget#folderTree::item",
+        "QTreeWidget#tagTree::item",
+        "QTreeWidget#collectionTree::item",
+        "QListWidget#smartCollectionPanel::item",
+        "QToolButton#sidebarNavItem",
+        "QWidget#sidebarHeader {",
+    )
+    for modo in ("claro", "escuro"):
+        qss = theme.build_qss(theme.Variant(mode=modo))
+        for seletor in seletores:
+            assert "border-radius: 5px" in _regra_qss(qss, seletor), (modo, seletor)
+
+
+def test_titulos_de_grupo_da_lateral_sao_11_600_em_cinza_secundario():
+    """D5: título de grupo 11/600 em cinza secundário; contador apagado com
+    peso normal, para não competir com o título."""
+    tokens = theme.build_tokens()
+    qss = theme.build_qss()
+    titulo = _regra_qss(qss, "QLabel#sidebarSectionTitle")
+    assert f"color: {tokens['text_muted']}" in titulo
+    assert "font-size: 11px" in titulo
+    assert "font-weight: 600" in titulo
+    assert "font-weight: 400" in _regra_qss(qss, "QLabel#sidebarCount")
+
+
 # Quanto dois tons vizinhos precisam diferir para o degrau ser visível.
 # Medido em RAZÃO DE CONTRASTE, não em luminância crua: a luminância relativa
 # satura perto do preto (o degrau #101114 → #1A1B1F dá 0,003 nela, contra

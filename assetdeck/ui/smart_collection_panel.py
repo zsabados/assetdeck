@@ -31,6 +31,7 @@ class SmartCollectionPanel(QListWidget):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
         self._conn: sqlite3.Connection | None = None
+        self.setObjectName("smartCollectionPanel")  # seletor do QSS (raio de item da lateral)
         self.currentItemChanged.connect(self._on_current)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._menu)
