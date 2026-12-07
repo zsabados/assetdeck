@@ -6,9 +6,12 @@ import argparse
 import logging
 import os
 import sys
+import threading
 from pathlib import Path
 
-from assetdeck import __version__, config
+from PySide6.QtCore import QObject, Qt, Signal
+
+from assetdeck import __version__, config, library_root
 from assetdeck.backup.rotate import daily_backup
 from assetdeck.db.connection import connect
 from assetdeck.db.migrate import apply_migrations
@@ -113,45 +116,28 @@ def _run_theme_preview(args) -> int:
     return app.exec()
 
 
-def _confirmar_biblioteca(conn, cfg: dict, silencioso: bool) -> str:
-    """Confere se a biblioteca está onde o config diz — e resolve se não estiver.
+class _ResultadoChecagem(QObject):
+    """Leva o resultado da checagem da thread de fundo até a thread da UI."""
 
-    Bug real (2026-08-09): o SSD do Rafael montou em `/mnt/<uuid>` em vez do
-    `/media/rafael/SSD` gravado no config. O app abria como se nada fosse (as
-    miniaturas vêm do cache), mas qualquer operação que precisasse LER o
-    arquivo original falhava só no log — arrastar imagem para virar preview
-    de um modelo "não fazia nada" na tela. Agora o app fala na cara, na
-    abertura, antes de o usuário perder tempo.
+    pronto = Signal(object)
 
-    Devolve o caminho da biblioteca a usar nesta sessão.
+
+def _resolver_biblioteca_fora_do_lugar(win, conn, configurado: Path, res) -> bool:
+    """Diálogos da biblioteca que não está no caminho gravado, com a janela
+    como pai. Devolve True se o caminho foi trocado.
+
+    A `MainWindow` já foi montada sobre a raiz antiga, então quem chama fecha
+    a janela: só reabrir aplica a troca (mesmo caminho de
+    `MainWindow._on_switch_library`).
     """
     from PySide6.QtCore import QCoreApplication
     from PySide6.QtWidgets import QMessageBox
 
-    from assetdeck import library_root
     from assetdeck.ui.escolher_pasta import escolher_pasta
-
-    raw_root = cfg.get("library_root", "")
-    if not raw_root or not str(raw_root).strip() or str(raw_root).strip() == ".":
-        log.info("Nenhuma biblioteca configurada.")
-        return ""
-
-    configurado = Path(raw_root)
-    res = library_root.resolve(configurado)
-
-    if res.ok:
-        return str(res.found)
-
-    # --screenshot roda sem ninguém na frente da tela: um diálogo modal
-    # travaria a captura para sempre. Loga e segue.
-    if silencioso:
-        log.error("Biblioteca fora do lugar (%s) — seguindo assim mesmo (modo silencioso).",
-                  configurado)
-        return str(configurado)
 
     if res.moved:
         escolha = QMessageBox.question(
-            None,
+            win,
             QCoreApplication.translate("App", "A biblioteca mudou de lugar"),
             QCoreApplication.translate(
                 "App",
@@ -167,11 +153,11 @@ def _confirmar_biblioteca(conn, cfg: dict, silencioso: bool) -> str:
         )
         if escolha != QMessageBox.StandardButton.Yes:
             log.warning("Usuário recusou repontar a biblioteca para %s", res.found)
-            return str(configurado)
+            return False
         novo = res.found
     else:
         QMessageBox.warning(
-            None,
+            win,
             QCoreApplication.translate("App", "Biblioteca não encontrada"),
             QCoreApplication.translate(
                 "App",
@@ -184,21 +170,78 @@ def _confirmar_biblioteca(conn, cfg: dict, silencioso: bool) -> str:
             ).arg(configurado),
         )
         escolhido = escolher_pasta(
-            None,
+            win,
             QCoreApplication.translate("App", "Onde está a biblioteca?"),
             str(Path.home()),
         )
         if not escolhido:
-            log.warning("Usuário cancelou a escolha da biblioteca — abrindo com %s",
+            log.warning("Usuário cancelou a escolha da biblioteca — seguindo com %s",
                         configurado)
-            return str(configurado)
+            return False
         novo = Path(escolhido)
 
     linhas = library_root.repoint(conn, configurado, novo)
+    # Relê o config: o usuário pode ter mudado outra coisa enquanto o diálogo estava aberto
+    cfg = config.load_config()
     cfg["library_root"] = str(novo)
     config.save_config(cfg)
     log.info("Biblioteca repontada para %s (%d linha(s) no banco)", novo, linhas)
-    return str(novo)
+    return True
+
+
+def _varrer_se_pedido(win, cfg: dict) -> None:
+    if varrer_na_abertura(cfg):
+        win.start_scan()
+    else:
+        log.info("Varredura automática desligada — a biblioteca só é varrida "
+                 "quando o usuário pedir (botão Reindexar).")
+
+
+def _ao_checar_biblioteca(win, conn, cfg: dict, configurado: Path, res) -> None:
+    """Resultado da checagem, já na thread da UI. Só varre se a biblioteca
+    estiver no lugar: biblioteca fora do lugar não é varrida nem marca nada."""
+    if res.ok:
+        _varrer_se_pedido(win, cfg)
+        return
+    if _resolver_biblioteca_fora_do_lugar(win, conn, configurado, res):
+        win.close()
+
+
+def _iniciar_checagem_biblioteca(win, conn, cfg: dict, silencioso: bool) -> None:
+    """Confere a biblioteca sem segurar a janela, que já está na tela.
+
+    Motivo: o NAS pode estar fora do ar e um `stat` nele trava por dezenas de
+    segundos. A checagem roda em thread de fundo; o resultado volta à thread
+    da UI por sinal, e o sqlite e os diálogos ficam todos nela.
+
+    `silencioso` (--screenshot): sem checagem nem diálogo, segue com o caminho
+    gravado, como antes.
+    """
+    raw = str(cfg.get("library_root") or "").strip()
+    if not raw or raw == ".":
+        log.info("Nenhuma biblioteca configurada.")
+        return
+    if silencioso:
+        _varrer_se_pedido(win, cfg)
+        return
+
+    configurado = Path(raw)
+    sinal = _ResultadoChecagem(win)
+    sinal.pronto.connect(
+        lambda res: _ao_checar_biblioteca(win, conn, cfg, configurado, res),
+        Qt.ConnectionType.QueuedConnection,
+    )
+
+    def _trabalho() -> None:
+        try:
+            res = library_root.resolve(configurado)
+        except Exception:
+            log.exception("Checagem da biblioteca falhou em %s — seguindo sem confirmar.",
+                          configurado)
+            return
+        sinal.pronto.emit(res)
+
+    threading.Thread(target=_trabalho, name="checagem-biblioteca", daemon=True).start()
 
 
 def varrer_na_abertura(cfg: dict) -> bool:
@@ -273,25 +316,15 @@ def run(argv: list[str]) -> int:
     theme.apply_theme(app, theme.Variant(mode=cfg.get("theme_mode", "claro")))
     _set_app_icon(app)
 
-    # Depois do QApplication (precisa dele para abrir diálogo) e ANTES da
-    # janela — a MainWindow recebe a raiz já conferida.
-    raiz = _confirmar_biblioteca(conn, cfg, silencioso=bool(args.screenshot))
-
-    win = MainWindow(conn=conn, library_root=raiz,
+    win = MainWindow(conn=conn, library_root=str(cfg.get("library_root") or ""),
                      db_path=config.db_path(), thumbs_dir=config.thumbs_dir())
     win.show()
     if not args.screenshot:
         # Fora do modo --screenshot: evita a janelinha de pré-aquecimento
         # (mesmo que fora da tela) interferir na captura determinística.
         win.prewarm_gl_viewers()
-    if varrer_na_abertura(cfg):
-        if raiz:
-            win.start_scan()
-        else:
-            log.info("Varredura automática ignorada: nenhuma biblioteca configurada.")
-    else:
-        log.info("Varredura automática desligada — a biblioteca só é varrida "
-                 "quando o usuário pedir (botão Reindexar).")
+    # Depois de mostrar a janela: a biblioteca pode estar num NAS fora do ar.
+    _iniciar_checagem_biblioteca(win, conn, cfg, silencioso=bool(args.screenshot))
 
     _schedule_screenshot(app, win, args)
 

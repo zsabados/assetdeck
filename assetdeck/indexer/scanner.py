@@ -543,7 +543,12 @@ def scan_library(
     log.info("Varredura de %s: %d arquivos encontrados, %d já no banco.",
              root, discovered, len(known))
 
-    if not stats.aborted and not walk_had_errors:
+    if not stats.aborted and not walk_had_errors and discovered == 0 and known:
+        # Raiz existe mas está vazia (ponto de montagem sem disco): não é
+        # prova de que tudo sumiu, então não marca nada.
+        log.warning("Varredura de %s não achou arquivo nenhum, mas o banco tem %d: "
+                    "nada foi marcado como sumido.", root, len(known))
+    elif not stats.aborted and not walk_had_errors:
         # Quem está no banco mas não no disco: marca sumido (nunca apaga)
         for rel_path, row in known.items():
             if rel_path not in seen and row["missing_since"] is None:
