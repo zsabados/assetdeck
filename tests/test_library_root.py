@@ -130,7 +130,8 @@ def test_abertura_com_biblioteca_no_lugar_nao_abre_dialogo(conn, tmp_path, qapp,
     raiz = tmp_path / "lib"
     raiz.mkdir()
     varreduras = []
-    win = SimpleNamespace(start_scan=lambda: varreduras.append(1))
+    win = SimpleNamespace(start_scan=lambda: varreduras.append(1),
+                          definir_estado_biblioteca=lambda estado: None)
 
     def _dialogo(*_a, **_k):
         raise AssertionError("biblioteca no lugar não abre diálogo")

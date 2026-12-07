@@ -9,6 +9,7 @@ import sys
 import threading
 from pathlib import Path
 
+import shiboken6
 from PySide6.QtCore import QObject, Qt, Signal
 
 from assetdeck import __version__, config, library_root
@@ -145,7 +146,8 @@ def _resolver_biblioteca_fora_do_lugar(win, conn, configurado: Path, res) -> boo
                 "Ela não está lá, mas eu encontrei em:\n%2\n\n"
                 "Isso costuma acontecer quando o disco externo é montado num "
                 "caminho diferente do da última vez.\n\n"
-                "Quer que eu passe a usar o caminho novo? "
+                "Quer que eu passe a usar o caminho novo? Se sim, o AssetDeck "
+                "fecha e precisa ser aberto de novo. "
                 "(nada é movido nem renomeado no disco)",
             ).arg(configurado).arg(res.found),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
@@ -165,8 +167,9 @@ def _resolver_biblioteca_fora_do_lugar(win, conn, configurado: Path, res) -> boo
                 "Procurei também nos discos montados e não estava em nenhum.\n\n"
                 "Se o disco externo estiver desconectado, feche o app, conecte "
                 "e abra de novo. Se ela mudou de pasta, escolha a nova pasta na "
-                "próxima tela (ou cancele para abrir mesmo assim — a grade "
-                "aparece, mas nada que leia os arquivos vai funcionar).",
+                "próxima tela: ao escolher, o AssetDeck fecha e precisa ser "
+                "aberto de novo. Se cancelar, a janela continua aberta, mas nada "
+                "que leia os arquivos vai funcionar até a biblioteca voltar.",
             ).arg(configurado),
         )
         escolhido = escolher_pasta(
@@ -199,12 +202,31 @@ def _varrer_se_pedido(win, cfg: dict) -> None:
 
 def _ao_checar_biblioteca(win, conn, cfg: dict, configurado: Path, res) -> None:
     """Resultado da checagem, já na thread da UI. Só varre se a biblioteca
-    estiver no lugar: biblioteca fora do lugar não é varrida nem marca nada."""
+    estiver no lugar: biblioteca fora do lugar não é varrida nem marca nada.
+
+    Não age enquanto há diálogo modal ou menu aberto: repontar fecha o app,
+    e um `Preferências` aberto salvaria um config antigo por cima do novo.
+    """
+    from PySide6.QtWidgets import QApplication, QMessageBox
+    from PySide6.QtCore import QTimer
+
+    if not shiboken6.isValid(win):
+        log.warning("Checagem da biblioteca chegou depois de a janela fechar: %s", configurado)
+        return
+    if res is None:  # a checagem falhou (logada na thread de fundo)
+        win.definir_estado_biblioteca("indisponivel")
+        return
+    if QApplication.activeModalWidget() or QApplication.activePopupWidget():
+        QTimer.singleShot(500, lambda: _ao_checar_biblioteca(win, conn, cfg, configurado, res))
+        return
     if res.ok:
+        win.definir_estado_biblioteca("ok")
         _varrer_se_pedido(win, cfg)
         return
     if _resolver_biblioteca_fora_do_lugar(win, conn, configurado, res):
         win.close()
+    else:
+        win.definir_estado_biblioteca("indisponivel")
 
 
 def _iniciar_checagem_biblioteca(win, conn, cfg: dict, silencioso: bool) -> None:
@@ -226,6 +248,7 @@ def _iniciar_checagem_biblioteca(win, conn, cfg: dict, silencioso: bool) -> None
         return
 
     configurado = Path(raw)
+    win.definir_estado_biblioteca("checando")
     sinal = _ResultadoChecagem(win)
     sinal.pronto.connect(
         lambda res: _ao_checar_biblioteca(win, conn, cfg, configurado, res),
@@ -236,10 +259,14 @@ def _iniciar_checagem_biblioteca(win, conn, cfg: dict, silencioso: bool) -> None
         try:
             res = library_root.resolve(configurado)
         except Exception:
-            log.exception("Checagem da biblioteca falhou em %s — seguindo sem confirmar.",
+            log.exception("Checagem da biblioteca falhou em %s — biblioteca fica indisponível.",
                           configurado)
-            return
-        sinal.pronto.emit(res)
+            res = None
+        try:
+            sinal.pronto.emit(res)
+        except Exception:
+            log.exception("Não consegui entregar o resultado da checagem de %s à janela.",
+                          configurado)
 
     threading.Thread(target=_trabalho, name="checagem-biblioteca", daemon=True).start()
 
