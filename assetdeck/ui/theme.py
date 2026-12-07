@@ -81,8 +81,8 @@ OK = "#1F8A53"          # LED do Blender conectado no rodapé (Fatia 46)
 POPOVER = "#FFFFFF"     # menus e popups são JANELAS separadas: sempre opacos
 BORDER = (0, 0, 0, 0.09)         # contorno de campo/botão
 BORDER_CONTROL = (0, 0, 0, 0.14)  # contorno de controle em repouso (ref border-control #DCDCDC)
-BORDER_STRONG = (0, 0, 0, 0.28)  # contorno de controle (caixa de checkbox)
-FOCUS = ACCENT                   # anel de foco segue a identidade monocromática
+BORDER_STRONG = (0, 0, 0, 0.28)  # contorno de controle em hover e caixa de checkbox
+FOCUS = ACCENT                   # anel de foco na cor de destaque (DECISOES item 1)
 
 # Seleção monocromática: pastilha de cinza claro com o texto normal por cima.
 # Continua sem cor de propósito — a seleção da GRADE compete com a miniatura,
