@@ -557,7 +557,9 @@ def test_as_quatro_faixas_da_biblioteca_ficam_separadas_e_alinhadas(janela, qapp
         y_titulo = linha_do(janela.page_title)
         y_caminho = linha_do(janela.breadcrumb)
         y_categorias = linha_do(janela.categories)
-        y_grade = linha_do(janela.list_scope)
+        # D5: na raiz o escopo da lista está oculto; a linha da grade é
+        # medida pelo rótulo "Tamanho", que segue visível na mesma faixa.
+        y_grade = linha_do(janela.grid_size_label)
 
         assert y_titulo < y_caminho < y_categorias < y_grade
         assert abs(linha_do(janela.list_count) - y_titulo) < 5
@@ -616,13 +618,18 @@ def test_alca_do_slider_e_circular_e_cabe_no_widget(janela, qapp):
 
 
 def test_o_escopo_da_lista_acompanha_a_pasta(janela, qapp):
+    """D5: na raiz o escopo fica oculto (o texto continua definido, para o
+    caso de voltar a aparecer). Em pasta ele mostra "Nesta pasta"."""
     assert janela.list_scope.text() == "Toda a biblioteca"
+    assert janela.list_scope.isHidden() is True
 
     janela._update_breadcrumb("01 - MODELOS")
     assert janela.list_scope.text() == "Nesta pasta"
+    assert janela.list_scope.isHidden() is False
 
     janela._update_breadcrumb("")
     assert janela.list_scope.text() == "Toda a biblioteca"
+    assert janela.list_scope.isHidden() is True
 
 
 def test_a_contagem_do_cabecalho_acompanha_o_filtro(janela, qapp):
