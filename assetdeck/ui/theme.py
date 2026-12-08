@@ -499,6 +499,10 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
 
         "border": rgba_css(pal["border"]),
         "border_control": rgba_css(pal["border_control"]),
+        # Fundo do campo do painel de detalhes em repouso. No escuro o `field`
+        # (#131417) fica em 1,03 contra o painel e some; o `surface` (#1A1B1F)
+        # passa de 1,07, o mínimo do projeto.
+        "field_painel": SURFACE_DARK if variant.mode == "escuro" else pal["field"],
         "border_strong": rgba_css(pal["border_strong"]),
         "hairline": rgba_css((*base_hairline, separation_alpha(variant))),
         "focus": pal["focus"],
