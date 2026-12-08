@@ -103,6 +103,13 @@ def _linha(titulo: str, descricao: str, controle: QWidget) -> QWidget:
     return linha
 
 
+def _indice_idioma(cfg: dict) -> int:
+    """Índice do seletor de idioma para o idioma realmente em uso (config vazio = sistema)."""
+    from assetdeck.i18n import get_effective_language
+
+    return 1 if get_effective_language(cfg) == "en" else 0
+
+
 def _grupo(texto: str) -> QLabel:
     rot = QLabel(texto.upper())
     rot.setObjectName("cfgGrupo")
@@ -205,8 +212,7 @@ class SettingsWindow(QDialog):
             if idx_origem >= 0:
                 self.hide_preview_source.setCurrentIndex(idx_origem)
 
-            lang = str(cfg.get("language") or "").lower()
-            self.language_combo.setCurrentIndex(1 if lang.startswith("en") else 0)
+            self.language_combo.setCurrentIndex(_indice_idioma(cfg))
             self.backup_keep.setValue(int(cfg.get("backup_keep", 14)))
         finally:
             for w in widgets:
@@ -619,8 +625,7 @@ class SettingsWindow(QDialog):
         self.language_combo = QComboBox()
         self.language_combo.addItem("Português", "pt_BR")
         self.language_combo.addItem("English", "en")
-        current_lang = str(cfg.get("language") or "").lower()
-        self.language_combo.setCurrentIndex(1 if current_lang.startswith("en") else 0)
+        self.language_combo.setCurrentIndex(_indice_idioma(cfg))
         self.language_combo.currentIndexChanged.connect(
             lambda i: self._salvar("language", self.language_combo.itemData(i)))
 

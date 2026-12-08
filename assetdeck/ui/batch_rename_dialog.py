@@ -77,10 +77,7 @@ class BatchRenameDialog(QDialog):
             self.tr("Renomear"), QDialogButtonBox.ButtonRole.AcceptRole
         )
         self.renomear_btn.setObjectName("primary")
-        self.renomear_btn.setAutoDefault(False)
-        self.renomear_btn.setDefault(False)
-        cancelar_btn = self.botoes.addButton(QDialogButtonBox.StandardButton.Cancel)
-        cancelar_btn.setDefault(True)
+        self.botoes.addButton(QDialogButtonBox.StandardButton.Cancel)
         self.renomear_btn.clicked.connect(self.accept)
         self.botoes.rejected.connect(self.reject)
         self.renomear_btn.setEnabled(False)

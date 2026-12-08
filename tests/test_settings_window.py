@@ -252,9 +252,25 @@ def test_cancelar_o_seletor_de_cor_nao_muda_nada(janela, monkeypatch):
 
     monkeypatch.setattr(QColorDialog, "getColor",
                         staticmethod(lambda *a, **k: QColor()))  # inválida = cancelou
+    antes = dict(config.load_config())
     sw._escolher_cor_luz_ambiente()
 
     assert sw._render_bg_color == original
+    assert config.load_config() == antes
+
+
+def test_idioma_vazio_com_sistema_ingles_mostra_english(janela, monkeypatch):
+    from assetdeck import i18n
+
+    monkeypatch.setattr(i18n, "get_system_language", lambda: "en")
+    externo = config.load_config()
+    externo["language"] = ""
+    config.save_config(externo)
+
+    sw = janela.settings_window
+    sw.sync_from_config()
+
+    assert sw.language_combo.currentData() == "en"
 
 
 def test_salvar_cena_de_render_na_hora_sem_sobrescrever_outras_chaves(janela):

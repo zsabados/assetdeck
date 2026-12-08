@@ -101,3 +101,39 @@ def test_confirmacoes_destrutivas_usam_verbo_e_cancelar_como_padrao(qapp):
     rotulos_info = {b.text() for b in info_box.buttons()}
     assert rotulos_info == {"Fechar"}
     assert not (rotulos_info & {"OK", "Sim", "Não"})
+
+
+def test_enter_no_renomear_habilitado_confirma_a_renomeacao(
+        qapp, tmp_path, monkeypatch, conn_dialogos):
+    from PySide6.QtCore import QTimer, Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QDialog
+
+    monkeypatch.setenv("ASSETDECK_CONFIG_DIR", str(tmp_path / "cfg"))
+    monkeypatch.setenv("ASSETDECK_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("ASSETDECK_CACHE_DIR", str(tmp_path / "cache"))
+    config.ensure_dirs()
+    dlg = BatchRenameDialog(conn_dialogos, 1, [])
+    dlg.renomear_btn.setEnabled(True)
+    QTimer.singleShot(0, lambda: QTest.keyClick(dlg, Qt.Key.Key_Return))
+    try:
+        assert dlg.exec() == QDialog.DialogCode.Accepted
+    finally:
+        dlg.deleteLater()
+
+
+def test_esc_e_fechar_a_confirmacao_retornam_false(qapp, monkeypatch):
+    from PySide6.QtCore import QTimer, Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+
+    def esc():
+        QTest.keyClick(QApplication.activeModalWidget(), Qt.Key.Key_Escape)
+
+    def fechar():
+        QApplication.activeModalWidget().close()
+
+    for acao in (esc, fechar):
+        QTimer.singleShot(0, acao)
+        assert dialog_chrome.confirm(None, "Excluir", "Tem certeza?", "Excluir",
+                                     destructive=True) is False
