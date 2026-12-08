@@ -566,6 +566,9 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
 
         "check_icon": str(icon_asset_path("check", pal["on_accent"], 12)),
         "chevron_icon": str(icon_asset_path("chevron-down", pal["text_muted"], 12)),
+        # Seta para cima dos campos numéricos (QSpinBox): sem ela o Fusion
+        # desenha o bloco branco com borda escura (regra 2 do theme.qss).
+        "chevron_up_icon": str(icon_asset_path("chevron-up", pal["text_muted"], 12)),
         # Setas da árvore (Fatia 78). Existem porque zerar o fundo do
         # `QTreeView::branch` — necessário pra pastilha do item não ganhar um
         # bloco quadrado ao lado — APAGA as setas que o Fusion desenhava (a

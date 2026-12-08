@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Visual redesign, details panel: content no longer gets cut at the right edge when property fields are open. Long property names are cut with an ellipsis (the full name is in the tooltip), and the property field moves under its label when it does not fit. This holds at the default width and at the 224 px minimum.
 
 ### Fixed
+- The arrows of date and number fields (details panel and settings) are drawn in the theme colors. They were a white block with a dark edge. A number property field no longer forces the panel wider: a very long value is cut at the edge of a narrow panel.
 - The window now opens right away even when the library folder is on an unreachable network share. The library check runs in the background; the "library moved" or "not found" dialogs appear over the window once it finishes, and scans only start after the library is confirmed.
 - Scanning an empty mount point no longer marks every asset as missing.
 
