@@ -1523,6 +1523,7 @@ QTreeWidget#collectionTree::item:focus,
 QListWidget#smartCollectionPanel::item:focus {
     background: transparent;
     border: none;
+    border-radius: $radius_item;
     padding: 0;
 }
 
