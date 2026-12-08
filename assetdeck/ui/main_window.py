@@ -77,6 +77,12 @@ log = logging.getLogger(__name__)
 # não tem mais margem em cima, então não existe "meio espaço" fora dela.
 ALTURA_FAIXA_TOPO = 42
 
+# Largura padrão do painel de detalhes (redesign D6, ref 07). Era 244.
+PAINEL_DETALHES_LARGURA = 264
+# Padrão antigo: só uma sessão salva com ele é migrada para o novo (ver
+# `_restore_ui_state`). Largura que o Rafael arrastou para outro valor fica.
+PAINEL_DETALHES_LARGURA_ANTIGA = 244
+
 # Paleta fixa do filtro de busca por cor (Fatia 39) — decisão do Rafael:
 # botões de cor pré-definidos em vez de um seletor livre. Um hex
 # representativo por balde; a tolerância de "quão perto conta" mora em
@@ -496,7 +502,7 @@ class MainWindow(QMainWindow):
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
         splitter.setStretchFactor(2, 0)
-        self._main_default_sizes = [self.sidebar.minimumWidth(), 820, 244]
+        self._main_default_sizes = [self.sidebar.minimumWidth(), 820, PAINEL_DETALHES_LARGURA]
         splitter.setSizes(self._main_default_sizes)
         self._main_splitter = splitter
 
@@ -2729,6 +2735,10 @@ class MainWindow(QMainWindow):
         self.sidebar.schedule_rebalance_sections()
         tam_main = estado.get("main_splitter_sizes")
         if tam_main:
+            # Sessão salva no padrão antigo (244) ganha o novo (264). Largura
+            # que o Rafael arrastou para outro valor não é mexida.
+            if len(tam_main) == 3 and tam_main[2] == PAINEL_DETALHES_LARGURA_ANTIGA:
+                tam_main = [tam_main[0], tam_main[1], PAINEL_DETALHES_LARGURA]
             self._main_splitter.setSizes(tam_main)
 
         icon_size = estado.get("icon_size")

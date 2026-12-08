@@ -24,6 +24,9 @@ from assetdeck.ui import categories, tag_icons, theme
 
 log = logging.getLogger(__name__)
 
+# Largura da coluna de rótulos da ficha técnica (redesign D6, ref 07).
+KV_LABEL_WIDTH = 88
+
 
 def human_size(n: int) -> str:
     for unit in ("B", "KB", "MB", "GB"):
@@ -476,6 +479,8 @@ class DetailsPanel(QWidget):
 
         rot = QLabel(rotulo)
         rot.setObjectName("kvLabel")
+        # Coluna fixa (D6): valores ficam todos na mesma linha vertical.
+        rot.setFixedWidth(KV_LABEL_WIDTH)
         campo.setObjectName("kvValue")
         campo.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter

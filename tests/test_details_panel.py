@@ -282,3 +282,17 @@ def test_abrir_arquivo_que_existe_continua_abrindo(qapp, tmp_path, monkeypatch):
 
     assert len(abertos) == 1
     assert avisos == []
+
+
+def test_rotulos_da_ficha_tem_coluna_fixa_de_88(painel):
+    """Rótulos da ficha técnica ficam numa coluna de largura fixa (D6):
+    valores alinhados na mesma linha vertical, qualquer que seja o rótulo."""
+    from PySide6.QtWidgets import QLabel
+
+    from assetdeck.ui.details_panel import KV_LABEL_WIDTH
+
+    assert KV_LABEL_WIDTH == 88
+    for rotulo in ("Formato", "Resolução", "Tamanho", "Caminho"):
+        linha = painel._kv_row(rotulo, QLabel("valor"))
+        rot = linha.findChild(QLabel, "kvLabel")
+        assert rot.minimumWidth() == rot.maximumWidth() == 88
