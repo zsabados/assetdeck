@@ -130,16 +130,28 @@ class LibrarySwitcher(QToolButton):
 
     def sizeHint(self) -> QSize:  # noqa: N802
         base = super().sizeHint()
-        if self._count_badge.isVisible():
-            return QSize(base.width() + self._count_badge.sizeHint().width() + 10, 24)
-        return QSize(base.width(), 24)
+        fm = QFontMetrics(theme.sans_font(12, weight=600))
+        text_w = max(self.fontMetrics().horizontalAdvance(self.text()), fm.horizontalAdvance(self.text()))
+        bw = max(self._count_badge.sizeHint().width(), 18) if self._count_badge.isVisible() else 0
+        min_w = 9 + 13 + 8 + text_w + (bw + 12 if bw else 0) + 22
+        extra = max(0, bw - 22) if bw else 0
+        return QSize(max(base.width() + extra, min_w), 24)
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802
         return self.sizeHint()
 
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        self._position_badge()
+
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
         self._position_badge()
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        if self._count_badge.isVisible():
+            self._position_badge()
+        super().paintEvent(event)
 
     def _position_badge(self) -> None:
         if not self._count_badge.isVisible():
@@ -149,7 +161,9 @@ class LibrarySwitcher(QToolButton):
         bh = 16
         x = max(0, self.width() - 20 - bw)
         y = (self.height() - bh) // 2
-        self._count_badge.setGeometry(x, y, bw, bh)
+        if (self._count_badge.x(), self._count_badge.y(),
+                self._count_badge.width(), self._count_badge.height()) != (x, y, bw, bh):
+            self._count_badge.setGeometry(x, y, bw, bh)
 
     def refresh_theme(self) -> None:
         """Reaplica o ícone na cor do modo atual (mesmo padrão dos outros

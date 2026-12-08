@@ -67,19 +67,23 @@ class SidebarItemDelegate(QStyledItemDelegate):
         if not hovered and view is not None and hasattr(view, "_hover_index"):
             hovered = view._hover_index == index
 
-        if self._paint_row_bg and (selected or hovered):
-            bg_rect = QRectF(option.rect.adjusted(2, 1, -2, -1))
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(self._col_bg_selected if selected else self._col_bg_hover)
-            painter.drawRoundedRect(bg_rect, _ROW_RADIUS, _ROW_RADIUS)
-
-        rect = option.rect.adjusted(4, 0, -6, 0)
-        x = rect.x()
-
         count_val = index.data(COUNT_ROLE)
         count_text = str(count_val) if count_val is not None else ""
         is_zero = count_val == 0
         is_synthetic = bool(index.data(SYNTHETIC_ROLE))
+        accent_active = selected and not is_synthetic
+
+        if self._paint_row_bg and (accent_active or hovered):
+            bg_rect = QRectF(option.rect.adjusted(2, 1, -2, -1))
+            painter.setPen(Qt.PenStyle.NoPen)
+            if accent_active:
+                painter.setBrush(self._col_bg_selected)
+            else:
+                painter.setBrush(self._col_bg_hover)
+            painter.drawRoundedRect(bg_rect, _ROW_RADIUS, _ROW_RADIUS)
+
+        rect = option.rect.adjusted(4, 0, -6, 0)
+        x = rect.x()
 
         # Ícone (monocromático recolorido ou ícone próprio colorido de tag)
         icon_name = index.data(ICON_NAME_ROLE)
@@ -88,7 +92,7 @@ class SidebarItemDelegate(QStyledItemDelegate):
         if icon_name:
             ic_color = (
                 self._color_icon_selected
-                if selected
+                if accent_active
                 else (self._color_icon_muted if (is_zero or is_synthetic) else self._color_icon)
             )
             icon_pix = icons.pixmap(icon_name, ic_color, 13)
@@ -106,7 +110,7 @@ class SidebarItemDelegate(QStyledItemDelegate):
             cw = self._fm_mono.horizontalAdvance(count_text)
             c_rect = QRect(rect.right() - cw, rect.y(), cw, rect.height())
             painter.setFont(self._font_mono)
-            painter.setPen(self._pen_selected if selected else self._pen_muted)
+            painter.setPen(self._pen_selected if accent_active else self._pen_muted)
             painter.drawText(c_rect, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, count_text)
             right_limit = c_rect.left() - 6
 
@@ -114,8 +118,8 @@ class SidebarItemDelegate(QStyledItemDelegate):
         label = index.data(Qt.ItemDataRole.DisplayRole) or ""
         avail_w = max(12, right_limit - x)
         text_rect = QRect(x, rect.y(), avail_w, rect.height())
-        painter.setFont(self._font_selected if selected else self._font_normal)
-        if selected:
+        painter.setFont(self._font_selected if accent_active else self._font_normal)
+        if accent_active:
             painter.setPen(self._pen_selected)
         elif is_zero or is_synthetic:
             painter.setPen(self._pen_muted)
@@ -160,10 +164,16 @@ class NavegadorTreeWidget(QTreeWidget):
             self.viewport().update()
 
     def drawRow(self, painter: QPainter, option, index: QModelIndex) -> None:  # noqa: N802
-        selected = self.selectionModel() is not None and self.selectionModel().isSelected(index)
+        selected = (
+            self.selectionModel() is not None
+            and self.selectionModel().isSelected(index)
+            and not bool(index.data(SYNTHETIC_ROLE))
+        )
         hovered = index == self._hover_index
+        is_synthetic = bool(index.data(SYNTHETIC_ROLE))
+        accent_active = selected and not is_synthetic
 
-        if selected or hovered:
+        if accent_active or hovered:
             pal = theme.current_colors()
             painter.save()
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -174,7 +184,7 @@ class NavegadorTreeWidget(QTreeWidget):
                 max(0.0, option.rect.height() - 2.0),
             )
             painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(QColor(pal["accent"] if selected else pal["surface_raised"]))
+            painter.setBrush(QColor(pal["accent"] if accent_active else pal["surface_raised"]))
             path = QPainterPath()
             path.addRoundedRect(row_rect, _ROW_RADIUS, _ROW_RADIUS)
             painter.drawPath(path)
@@ -186,13 +196,18 @@ class NavegadorTreeWidget(QTreeWidget):
         clean_opt = QStyleOptionViewItem(option)
         clean_opt.state &= ~QStyle.StateFlag.State_Selected
         clean_opt.state &= ~QStyle.StateFlag.State_MouseOver
+        clean_opt.state &= ~QStyle.StateFlag.State_HasFocus
         super().drawRow(painter, clean_opt, index)
 
     def drawBranches(self, painter: QPainter, rect: QRect, index: QModelIndex) -> None:  # noqa: N802
         if rect.width() <= 0 or rect.height() <= 0:
             return
         pal = theme.current_colors()
-        selected = self.selectionModel() is not None and self.selectionModel().isSelected(index)
+        selected = (
+            self.selectionModel() is not None
+            and self.selectionModel().isSelected(index)
+            and not bool(index.data(SYNTHETIC_ROLE))
+        )
         model = self.model()
 
         # Cadeia de ancestrais do nível mais externo até o item atual

@@ -1162,7 +1162,7 @@ QToolButton#libSwitch {
     background-color: $surface;
     border: 1px solid $border_control;
     border-radius: $radius_control;
-    padding: 0 20px 0 9px;
+    padding: 0 54px 0 9px;
     color: $title;
     font-size: $font_size;
     font-weight: 600;
@@ -1503,9 +1503,49 @@ QTreeView::item:focus, QListWidget::item:focus, QTableView::item:focus {
     border: 1px solid $focus;
 }
 
-/* Pastas, tags e coleções do Navegador + tags do inspetor. */
+/* Pastas, tags, coleções e smart collections do Navegador são desenhados
+ * integralmente por NavegadorTreeWidget/NavegadorListWidget em Python. */
 QTreeWidget#folderTree::item,
 QTreeWidget#tagTree::item,
+QTreeWidget#collectionTree::item,
+QListWidget#smartCollectionPanel::item,
+QTreeWidget#folderTree::item:hover,
+QTreeWidget#tagTree::item:hover,
+QTreeWidget#collectionTree::item:hover,
+QListWidget#smartCollectionPanel::item:hover,
+QTreeWidget#folderTree::item:selected,
+QTreeWidget#tagTree::item:selected,
+QTreeWidget#collectionTree::item:selected,
+QListWidget#smartCollectionPanel::item:selected,
+QTreeWidget#folderTree::item:focus,
+QTreeWidget#tagTree::item:focus,
+QTreeWidget#collectionTree::item:focus,
+QListWidget#smartCollectionPanel::item:focus {
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+QTreeWidget#folderTree::branch,
+QTreeWidget#tagTree::branch,
+QTreeWidget#collectionTree::branch,
+QTreeWidget#folderTree::branch:has-children:!has-siblings:closed,
+QTreeWidget#folderTree::branch:closed:has-children:has-siblings,
+QTreeWidget#folderTree::branch:open:has-children:!has-siblings,
+QTreeWidget#folderTree::branch:open:has-children:has-siblings,
+QTreeWidget#tagTree::branch:has-children:!has-siblings:closed,
+QTreeWidget#tagTree::branch:closed:has-children:has-siblings,
+QTreeWidget#tagTree::branch:open:has-children:!has-siblings,
+QTreeWidget#tagTree::branch:open:has-children:has-siblings,
+QTreeWidget#collectionTree::branch:has-children:!has-siblings:closed,
+QTreeWidget#collectionTree::branch:closed:has-children:has-siblings,
+QTreeWidget#collectionTree::branch:open:has-children:!has-siblings,
+QTreeWidget#collectionTree::branch:open:has-children:has-siblings {
+    background: transparent;
+    border: none;
+    image: none;
+}
+
 QTreeWidget#inspectorTagsTree::item {
     min-height: 22px;
     padding: 1px 5px;
@@ -1513,34 +1553,9 @@ QTreeWidget#inspectorTagsTree::item {
     border-radius: $radius_item;
 }
 
-/* Coleções e smart collections: mesmo raio de item das pastas e tags. */
-QTreeWidget#collectionTree::item,
-QListWidget#smartCollectionPanel::item {
-    min-height: 22px;
-    padding: 1px 6px;
-    border-radius: $radius_item;
-}
-
-QTreeWidget#folderTree::item:hover,
-QTreeWidget#tagTree::item:hover,
 QTreeWidget#inspectorTagsTree::item:hover {
     background-color: $surface_raised;
     border: 1px solid transparent;
-}
-
-QTreeWidget#folderTree::item:selected,
-QTreeWidget#tagTree::item:selected {
-    background-color: $accent;
-    color: $on_accent;
-    border: 1px solid transparent;
-    font-weight: 500;
-}
-
-QListWidget#smartCollectionPanel::item:selected {
-    background-color: $accent;
-    color: $on_accent;
-    border: 1px solid transparent;
-    font-weight: 500;
 }
 
 QTreeWidget#inspectorTagsTree::item:selected {
@@ -1550,8 +1565,6 @@ QTreeWidget#inspectorTagsTree::item:selected {
     font-weight: 600;
 }
 
-QTreeWidget#folderTree::item:focus,
-QTreeWidget#tagTree::item:focus,
 QTreeWidget#inspectorTagsTree::item:focus {
     border: 1px solid $focus;
 }

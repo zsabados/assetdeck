@@ -17,8 +17,13 @@ from PySide6.QtWidgets import (
 )
 
 from assetdeck.db.repos import tags as tags_repo
-from assetdeck.ui import dialog_chrome, tag_icons
-from assetdeck.ui.sidebar_tree import COUNT_ROLE, SYNTHETIC_ROLE, NavegadorTreeWidget
+from assetdeck.ui import dialog_chrome, icons, tag_icons, theme
+from assetdeck.ui.sidebar_tree import (
+    COUNT_ROLE,
+    ICON_NAME_ROLE,
+    SYNTHETIC_ROLE,
+    NavegadorTreeWidget,
+)
 from assetdeck.ui.tag_dialogs import AliasDialog, TagIconDialog
 
 log = logging.getLogger(__name__)
@@ -64,7 +69,13 @@ class TagTree(NavegadorTreeWidget):
             item = QTreeWidgetItem([r["name"]])
             item.setData(0, _TAG_ROLE, r["id"])
             item.setData(0, COUNT_ROLE, tag_counts.get(r["id"], 0))
-            item.setIcon(0, tag_icons.pixmap_for(r["icon"], r["color"]))
+            if r["icon"] or r["color"]:
+                item.setIcon(0, tag_icons.pixmap_for(r["icon"], r["color"]))
+            else:
+                item.setData(0, ICON_NAME_ROLE, "nav-tags")
+                item.setIcon(
+                    0, icons.icon("nav-tags", theme.current_colors()["text_secondary"], 13)
+                )
             pai = itens.get(r["parent_id"])
             if pai is not None:
                 pai.addChild(item)

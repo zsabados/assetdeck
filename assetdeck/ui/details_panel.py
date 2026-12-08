@@ -723,14 +723,19 @@ class DetailsPanel(QWidget):
     def load_tags(self, tag_rows: list, checked_ids: set[int]) -> None:
         """Recebe a árvore de tags e quais estão marcadas para o asset atual."""
         from PySide6.QtWidgets import QTreeWidgetItem
+        from assetdeck.ui import icons as _icons
 
         self._loading_tags = True
         self.tags_tree.clear()
         itens: dict[int, "QTreeWidgetItem"] = {}
+        tag_cor = theme.current_colors()["text_muted"]
         for r in tag_rows:
             item = QTreeWidgetItem([r["name"]])
             item.setData(0, 32, r["id"])
-            item.setIcon(0, QIcon(tag_icons.pixmap_for(r["icon"], r["color"])))
+            if r["icon"] or r["color"]:
+                item.setIcon(0, QIcon(tag_icons.pixmap_for(r["icon"], r["color"])))
+            else:
+                item.setIcon(0, _icons.icon("nav-tags", tag_cor, 13))
             item.setCheckState(
                 0, Qt.CheckState.Checked if r["id"] in checked_ids
                 else Qt.CheckState.Unchecked
