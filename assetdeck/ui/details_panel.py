@@ -112,6 +112,8 @@ class _Secao(QWidget):
         self._seta.setFixedWidth(12)
         self._titulo = QLabel(titulo.upper())
         self._titulo.setObjectName("secTitulo")
+        # Título longo quebra em vez de alargar a seção (painel no mínimo de 224 px)
+        self._titulo.setWordWrap(True)
         self._contador = QLabel()
         self._contador.setObjectName("secContador")
         self._contador.setVisible(False)
@@ -357,7 +359,12 @@ class DetailsPanel(QWidget):
 
         # Custom properties (EAV tipado) — Fatia 22
         self.props_form = QFormLayout()
+        # Linha longa (nome ou campo que não cabe no painel) quebra: o campo vai
+        # para baixo do rótulo em vez de empurrar a largura mínima do painel.
+        # Sem isso o conteúdo ficava mais largo que a rolagem e cortava as bordas.
+        self.props_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         self.manage_props_btn = QPushButton(self.tr("Gerenciar propriedades…"))
+        self.manage_props_btn.setObjectName("propsGerenciar")  # padding lateral menor: cabe em 224 px
         self.manage_props_btn.clicked.connect(self.manage_properties_requested.emit)
 
         self.notes_edit = QPlainTextEdit()
@@ -738,7 +745,12 @@ class DetailsPanel(QWidget):
                 w.dateChanged.connect(
                     lambda date, pid=pid: self._emit_property(pid, date.toString("yyyy-MM-dd"))
                 )
-            self.props_form.addRow(f"{d['name']}:", w)
+            # Mesma coluna fixa da ficha técnica (D6); nome longo é elidido, com o
+            # texto inteiro no tooltip. Não alarga o painel.
+            rotulo = _RotuloElidido(Qt.TextElideMode.ElideRight)
+            rotulo.setText(f"{d['name']}:")
+            rotulo.setFixedWidth(KV_LABEL_WIDTH)
+            self.props_form.addRow(rotulo, w)
         self.sec_props.set_contador(len(defs))
 
     def _emit_property(self, property_id: int, value) -> None:

@@ -492,6 +492,13 @@ QLabel#inspectorHeading {
     border-bottom: 1px solid $hairline;
 }
 
+/* Painel no mínimo de 224 px: o botão longo de propriedades perde o padding
+ * lateral extra e cabe na rolagem sem cortar. */
+QPushButton#propsGerenciar {
+    padding-left: $pad_m;
+    padding-right: $pad_m;
+}
+
 QLabel#inspectorCategory {
     color: $text_muted;
     font-size: $font_size_small;
