@@ -194,11 +194,100 @@ def test_os_dois_toggles_de_preview_gravam(janela):
 def test_origem_do_preview_grava_o_valor_interno_nao_o_rotulo(janela):
     """O combo mostra "Sempre ocultar a origem"; o config guarda "always" —
     é esse valor que `_on_asset_preview_dropped` lê."""
-    from assetdeck.ui.preferences_dialog import _ORIGEM_LABEL
+    from assetdeck.ui.settings_window import _ORIGEM_LABEL
 
     sw = janela.settings_window
     sw.hide_preview_source.setCurrentText(_ORIGEM_LABEL["always"])
     assert config.load_config()["hide_preview_source"] == "always"
+
+
+# ---- iluminação das capas (migrada do PreferencesDialog na D9) ----
+
+def test_cena_de_render_carrega_do_config(qapp, tmp_path, monkeypatch):
+    monkeypatch.setenv("ASSETDECK_CONFIG_DIR", str(tmp_path / "cfg"))
+    monkeypatch.setenv("ASSETDECK_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("ASSETDECK_CACHE_DIR", str(tmp_path / "cache"))
+    config.ensure_dirs()
+    cfg = config.load_config()
+    cfg["bridge_port"] = 0
+    cfg["render_bg_color"] = "#112233"
+    cfg["render_bg_strength"] = 4.5
+    cfg["render_sun_energy"] = 7.5
+    config.save_config(cfg)
+
+    root = tmp_path / "lib"
+    root.mkdir()
+    conn = connect(config.db_path())
+    apply_migrations(conn)
+    w = MainWindow(conn, str(root), config.db_path(), config.thumbs_dir())
+    try:
+        sw = w.settings_window
+        assert sw._render_bg_color == "#112233"
+        assert sw.render_bg_strength.value() == 4.5
+        assert sw.render_sun_energy.value() == 7.5
+    finally:
+        w.close()
+        conn.close()
+
+
+def test_escolher_cor_do_fundo_atualiza_e_salva(janela, monkeypatch):
+    from PySide6.QtGui import QColor
+    from PySide6.QtWidgets import QColorDialog
+
+    sw = janela.settings_window
+    monkeypatch.setattr(QColorDialog, "getColor",
+                        staticmethod(lambda *a, **k: QColor("#ff8800")))
+    sw._escolher_cor_luz_ambiente()
+
+    assert sw._render_bg_color == "#ff8800"
+    assert config.load_config()["render_bg_color"] == "#ff8800"
+
+
+def test_cancelar_o_seletor_de_cor_nao_muda_nada(janela, monkeypatch):
+    from PySide6.QtGui import QColor
+    from PySide6.QtWidgets import QColorDialog
+
+    sw = janela.settings_window
+    original = sw._render_bg_color
+
+    monkeypatch.setattr(QColorDialog, "getColor",
+                        staticmethod(lambda *a, **k: QColor()))  # inválida = cancelou
+    sw._escolher_cor_luz_ambiente()
+
+    assert sw._render_bg_color == original
+
+
+def test_salvar_cena_de_render_na_hora_sem_sobrescrever_outras_chaves(janela):
+    sw = janela.settings_window
+    # Simula outra parte do app alterando o config enquanto Configurações existe
+    externo = config.load_config()
+    externo["library_root"] = "/caminho/atualizado"
+    externo["hide_preview_source"] = "always"
+    config.save_config(externo)
+
+    sw.render_bg_strength.setValue(2.5)
+    sw.render_sun_energy.setValue(6.0)
+
+    novo = config.load_config()
+    assert novo["render_bg_strength"] == 2.5
+    assert novo["render_sun_energy"] == 6.0
+    assert novo["library_root"] == "/caminho/atualizado"
+    assert novo["hide_preview_source"] == "always"
+
+
+def test_abrir_configuracoes_recarrega_estado_atual_do_config(janela):
+    sw = janela.settings_window
+    externo = config.load_config()
+    externo["hide_preview_source"] = "never"
+    externo["language"] = "en"
+    config.save_config(externo)
+
+    sw.show()
+    try:
+        assert sw.hide_preview_source.currentData() == "never"
+        assert sw.language_combo.currentData() == "en"
+    finally:
+        sw.close()
 
 
 # ---- varredura automática na abertura (Fatia 92) ----

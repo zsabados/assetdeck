@@ -312,17 +312,17 @@ def test_esquecer_assets_sumidos_sem_nenhum_sumido_avisa_e_nao_confirma(
 
     QMessageBox.information também é modal (.exec() trava headless sem
     isto) — mesmo cuidado do QMessageBox.question em outros testes."""
-    from PySide6.QtWidgets import QMessageBox
+    from assetdeck.ui import dialog_chrome
 
     avisos = []
     monkeypatch.setattr(
-        QMessageBox, "information",
-        staticmethod(lambda *a, **k: avisos.append(a) or QMessageBox.StandardButton.Ok),
+        dialog_chrome, "inform",
+        lambda *a, **k: avisos.append(a),
     )
     perguntou = []
     monkeypatch.setattr(
-        QMessageBox, "question",
-        staticmethod(lambda *a, **k: perguntou.append(a) or QMessageBox.StandardButton.Yes),
+        dialog_chrome, "confirm",
+        lambda *a, **k: perguntou.append(a) or True,
     )
 
     janela._esquecer_assets_sumidos()
@@ -333,9 +333,8 @@ def test_esquecer_assets_sumidos_sem_nenhum_sumido_avisa_e_nao_confirma(
 
 def test_esquecer_assets_sumidos_some_da_grade_apos_confirmar(janela, monkeypatch):
     """Fatia 100: some da grade um asset 100% sumido, só depois do 'Sim'."""
-    from PySide6.QtWidgets import QMessageBox
-
     from assetdeck.indexer.scanner import scan_library
+    from assetdeck.ui import dialog_chrome
 
     root = janela._library_root
     (root / "vai_sumir.blend").write_bytes(b"x" * 50)
@@ -346,8 +345,7 @@ def test_esquecer_assets_sumidos_some_da_grade_apos_confirmar(janela, monkeypatc
     (root / "vai_sumir.blend").unlink()
     scan_library(janela._conn, lib_id, root)  # marca missing_since, não apaga
 
-    monkeypatch.setattr(QMessageBox, "question",
-                        staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes))
+    monkeypatch.setattr(dialog_chrome, "confirm", lambda *a, **k: True)
 
     janela._esquecer_assets_sumidos()
 
@@ -360,9 +358,8 @@ def test_esquecer_assets_sumidos_some_da_grade_apos_confirmar(janela, monkeypatc
 
 def test_esquecer_assets_sumidos_cancelado_nao_marca_nada(janela, monkeypatch):
     """Clicar em 'Não' não muda nada no banco."""
-    from PySide6.QtWidgets import QMessageBox
-
     from assetdeck.indexer.scanner import scan_library
+    from assetdeck.ui import dialog_chrome
 
     root = janela._library_root
     (root / "fica_visivel.blend").write_bytes(b"y" * 50)
@@ -373,8 +370,7 @@ def test_esquecer_assets_sumidos_cancelado_nao_marca_nada(janela, monkeypatch):
     (root / "fica_visivel.blend").unlink()
     scan_library(janela._conn, lib_id, root)
 
-    monkeypatch.setattr(QMessageBox, "question",
-                        staticmethod(lambda *a, **k: QMessageBox.StandardButton.No))
+    monkeypatch.setattr(dialog_chrome, "confirm", lambda *a, **k: False)
 
     janela._esquecer_assets_sumidos()
 
@@ -1402,10 +1398,9 @@ def test_regenerar_capa_chama_render_covers_com_os_ids_certos(
 
 def test_confirmacao_avisa_quando_capa_atual_sera_substituida(
         janela, tmp_path, monkeypatch):
-    from PySide6.QtWidgets import QMessageBox
-
     from assetdeck.blender import render
     from assetdeck.db.repos import previews as previews_repo
+    from assetdeck.ui import dialog_chrome
 
     linha = _linha_por_nome(janela, "modelo")
     capa = tmp_path / "capa.png"
@@ -1416,11 +1411,11 @@ def test_confirmacao_avisa_quando_capa_atual_sera_substituida(
     capturada = {}
     monkeypatch.setattr(render, "blender_command", lambda: ["blender"])
 
-    def _pergunta(_parent, _titulo, texto):
+    def _pergunta(_parent, _titulo, texto, *_a, **_k):
         capturada["texto"] = texto
-        return QMessageBox.StandardButton.No
+        return False
 
-    monkeypatch.setattr(QMessageBox, "question", staticmethod(_pergunta))
+    monkeypatch.setattr(dialog_chrome, "confirm", _pergunta)
 
     janela._render_covers([linha["id"]], overwrite_existing=True)
 

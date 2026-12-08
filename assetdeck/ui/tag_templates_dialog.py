@@ -67,6 +67,7 @@ class TagTemplateDialog(QDialog):
         self.botoes = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         self.aplicar_btn = self.botoes.addButton(
             self.tr("Aplicar"), QDialogButtonBox.ButtonRole.AcceptRole)
+        self.aplicar_btn.setObjectName("primary")
         self.aplicar_btn.clicked.connect(self._aplicar)
         self.botoes.rejected.connect(self.reject)
         dialog_chrome.prepare_actions(self.botoes)

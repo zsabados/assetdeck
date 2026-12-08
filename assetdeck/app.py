@@ -132,12 +132,12 @@ def _resolver_biblioteca_fora_do_lugar(win, conn, configurado: Path, res) -> boo
     `MainWindow._on_switch_library`).
     """
     from PySide6.QtCore import QCoreApplication
-    from PySide6.QtWidgets import QMessageBox
 
+    from assetdeck.ui import dialog_chrome
     from assetdeck.ui.escolher_pasta import escolher_pasta
 
     if res.moved:
-        escolha = QMessageBox.question(
+        confirmou = dialog_chrome.confirm(
             win,
             QCoreApplication.translate("App", "A biblioteca mudou de lugar"),
             QCoreApplication.translate(
@@ -146,19 +146,20 @@ def _resolver_biblioteca_fora_do_lugar(win, conn, configurado: Path, res) -> boo
                 "Ela não está lá, mas eu encontrei em:\n%2\n\n"
                 "Isso costuma acontecer quando o disco externo é montado num "
                 "caminho diferente do da última vez.\n\n"
-                "Quer que eu passe a usar o caminho novo? Se sim, o AssetDeck "
+                "Passar a usar o caminho novo? Ao confirmar, o AssetDeck "
                 "fecha e precisa ser aberto de novo. "
                 "(nada é movido nem renomeado no disco)",
             ).arg(configurado).arg(res.found),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.Yes,
+            QCoreApplication.translate("App", "Usar caminho novo"),
+            cancel_label=QCoreApplication.translate("App", "Manter caminho atual"),
+            default_cancel=False,
         )
-        if escolha != QMessageBox.StandardButton.Yes:
+        if not confirmou:
             log.warning("Usuário recusou repontar a biblioteca para %s", res.found)
             return False
         novo = res.found
     else:
-        QMessageBox.warning(
+        dialog_chrome.warn(
             win,
             QCoreApplication.translate("App", "Biblioteca não encontrada"),
             QCoreApplication.translate(
@@ -171,6 +172,7 @@ def _resolver_biblioteca_fora_do_lugar(win, conn, configurado: Path, res) -> boo
                 "aberto de novo. Se cancelar, a janela continua aberta, mas nada "
                 "que leia os arquivos vai funcionar até a biblioteca voltar.",
             ).arg(configurado),
+            accept_label=QCoreApplication.translate("App", "Escolher pasta…"),
         )
         escolhido = escolher_pasta(
             win,
@@ -205,9 +207,9 @@ def _ao_checar_biblioteca(win, conn, cfg: dict, configurado: Path, res) -> None:
     estiver no lugar: biblioteca fora do lugar não é varrida nem marca nada.
 
     Não age enquanto há diálogo modal ou menu aberto: repontar fecha o app,
-    e um `Preferências` aberto salvaria um config antigo por cima do novo.
+    e um diálogo aberto poderia salvar por cima.
     """
-    from PySide6.QtWidgets import QApplication, QMessageBox
+    from PySide6.QtWidgets import QApplication
     from PySide6.QtCore import QTimer
 
     if not shiboken6.isValid(win):

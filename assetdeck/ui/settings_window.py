@@ -31,10 +31,13 @@ distribuiu entre Blender e Sistema.
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox,
+    QColorDialog,
     QComboBox,
     QDialog,
+    QDoubleSpinBox,
     QHBoxLayout,
     QLabel,
     QListWidget,
@@ -50,13 +53,24 @@ from PySide6.QtWidgets import (
 from assetdeck import config
 from assetdeck.ui import icons, theme
 
-# Reaproveita o mapa que já existia em `preferences_dialog` — "ask" pergunta
-# toda vez, "always"/"never" lembram a escolha (Fatia 10b). Importado de lá,
-# não copiado: duas cópias divergiriam no dia que um rótulo mudasse.
-from assetdeck.ui.preferences_dialog import _LABEL_ORIGEM, _ORIGEM_LABEL
+# hide_preview_source (Fatia 10b): "ask" pergunta toda vez, "always"/"never"
+# lembram a escolha — ver _on_asset_preview_dropped em main_window.py.
+_ORIGEM_LABEL = {
+    "ask": "Perguntar sempre",
+    "always": "Sempre ocultar a origem",
+    "never": "Nunca ocultar a origem",
+}
+_LABEL_ORIGEM = {v: k for k, v in _ORIGEM_LABEL.items()}
 
 _ORIGEM_ROTULOS = list(_ORIGEM_LABEL.values())
 _ORIGEM_VALORES = _LABEL_ORIGEM
+
+
+def _amostra_de_cor(hex_color: str, tam: int = 18) -> QIcon:
+    """Ícone de cor sólida pro botão — nunca setStyleSheet (regra do projeto)."""
+    pix = QPixmap(tam, tam)
+    pix.fill(QColor(hex_color))
+    return QIcon(pix)
 
 
 def _linha(titulo: str, descricao: str, controle: QWidget) -> QWidget:
@@ -141,6 +155,62 @@ class SettingsWindow(QDialog):
         nav_layout.addWidget(self._lista, 1)
         layout.addWidget(self.nav_panel)
         layout.addWidget(self._paginas, stretch=1)
+
+    def showEvent(self, event) -> None:
+        self.sync_from_config()
+        super().showEvent(event)
+
+    def sync_from_config(self) -> None:
+        """Recarrega os controles a partir do config.json atual sem regravar."""
+        cfg = config.load_config()
+        widgets = (
+            self.scan_on_startup,
+            self.scan_workers,
+            self.bridge_enabled,
+            self.bridge_port,
+            self.render_bg_strength,
+            self.render_sun_energy,
+            self._mw.dark_mode_action,
+            self._mw.reduce_motion_check,
+            self.auto_match_previews,
+            self.auto_match_hide_source,
+            self.hide_preview_source,
+            self.language_combo,
+            self.backup_keep,
+        )
+        for w in widgets:
+            w.blockSignals(True)
+        try:
+            self.scan_on_startup.setChecked(bool(cfg.get("scan_on_startup", False)))
+            idx_w = self.scan_workers.findData(cfg.get("scan_workers", 4))
+            self.scan_workers.setCurrentIndex(idx_w if idx_w >= 0 else 2)
+
+            self.bridge_enabled.setChecked(bool(cfg.get("bridge_enabled", True)))
+            self.bridge_port.setValue(int(cfg.get("bridge_port", 45017)))
+
+            self._render_bg_color = str(cfg.get("render_bg_color", "#959599"))
+            self.render_bg_color_btn.setIcon(_amostra_de_cor(self._render_bg_color))
+            self.render_bg_strength.setValue(float(cfg.get("render_bg_strength", 1.8)))
+            self.render_sun_energy.setValue(float(cfg.get("render_sun_energy", 3.0)))
+
+            self._mw.dark_mode_action.setChecked(cfg.get("theme_mode") == "escuro")
+            self._mw.reduce_motion_check.setChecked(bool(cfg.get("reduce_motion", False)))
+
+            auto_on = bool(cfg.get("auto_match_previews_by_name", False))
+            self.auto_match_previews.setChecked(auto_on)
+            self.auto_match_hide_source.setChecked(bool(cfg.get("auto_match_hide_source", False)))
+            self.auto_match_hide_source.setEnabled(auto_on)
+
+            idx_origem = self.hide_preview_source.findData(cfg.get("hide_preview_source", "ask"))
+            if idx_origem >= 0:
+                self.hide_preview_source.setCurrentIndex(idx_origem)
+
+            lang = str(cfg.get("language") or "").lower()
+            self.language_combo.setCurrentIndex(1 if lang.startswith("en") else 0)
+            self.backup_keep.setValue(int(cfg.get("backup_keep", 14)))
+        finally:
+            for w in widgets:
+                w.blockSignals(False)
 
     def refresh_theme(self) -> None:
         """Reaplica os ícones da lateral na cor do modo atual (Fatia 80) —
@@ -294,8 +364,26 @@ class SettingsWindow(QDialog):
         mw.cancel_render_action = QPushButton(self.tr("Parar"))
         mw.cancel_render_action.clicked.connect(mw._stop_render)
         mw.cancel_render_action.setEnabled(False)
-        btn_cena = QPushButton(self.tr("Ajustar…"))
-        btn_cena.clicked.connect(mw._open_preferences)
+
+        # Iluminação das capas (migrada do antigo PreferencesDialog na D9).
+        self._render_bg_color = str(cfg.get("render_bg_color", "#959599"))
+        self.render_bg_color_btn = QPushButton(self.tr("Escolher…"))
+        self.render_bg_color_btn.setIcon(_amostra_de_cor(self._render_bg_color))
+        self.render_bg_color_btn.clicked.connect(self._escolher_cor_luz_ambiente)
+
+        self.render_bg_strength = QDoubleSpinBox()
+        self.render_bg_strength.setRange(0.1, 10.0)
+        self.render_bg_strength.setSingleStep(0.1)
+        self.render_bg_strength.setValue(float(cfg.get("render_bg_strength", 1.8)))
+        self.render_bg_strength.valueChanged.connect(
+            lambda v: self._salvar("render_bg_strength", float(v)))
+
+        self.render_sun_energy = QDoubleSpinBox()
+        self.render_sun_energy.setRange(0.1, 20.0)
+        self.render_sun_energy.setSingleStep(0.5)
+        self.render_sun_energy.setValue(float(cfg.get("render_sun_energy", 3.0)))
+        self.render_sun_energy.valueChanged.connect(
+            lambda v: self._salvar("render_sun_energy", float(v)))
 
         # Vindos da antiga janela de Preferências (Fatia 80).
         self.bridge_enabled = QCheckBox()
@@ -328,11 +416,26 @@ class SettingsWindow(QDialog):
         lay.addWidget(_linha(
             self.tr("Interromper geração"), "", mw.cancel_render_action))
         lay.addWidget(_linha(
-            self.tr("Cena do render"),
-            self.tr("Fundo e luz do render."),
-            btn_cena))
+            self.tr("Cor da luz ambiente"),
+            self.tr("Vale na próxima vez que gerar capas — não precisa reabrir o app."),
+            self.render_bg_color_btn))
+        lay.addWidget(_linha(
+            self.tr("Intensidade da luz ambiente"), "", self.render_bg_strength))
+        lay.addWidget(_linha(
+            self.tr("Intensidade da luz principal"), "", self.render_sun_energy))
         lay.addStretch(1)
         return pagina
+
+    def _escolher_cor_luz_ambiente(self) -> None:
+        cor = QColorDialog.getColor(
+            QColor(self._render_bg_color),
+            self,
+            self.tr("Cor da luz ambiente"),
+        )
+        if cor.isValid():
+            self._render_bg_color = cor.name()
+            self.render_bg_color_btn.setIcon(_amostra_de_cor(self._render_bg_color))
+            self._salvar("render_bg_color", self._render_bg_color)
 
     def _pagina_aparencia(self) -> QWidget:
         from assetdeck import config
@@ -508,9 +611,24 @@ class SettingsWindow(QDialog):
         from assetdeck import config
 
         pagina, lay = self._pagina(
-            self.tr("Sistema"), self.tr("Pastas e backups."))
+            self.tr("Sistema"), self.tr("Idioma, pastas e backups."))
         mw = self._mw
         cfg = config.load_config()
+
+        # Seletor de idioma (migrado do antigo PreferencesDialog na D9).
+        self.language_combo = QComboBox()
+        self.language_combo.addItem("Português", "pt_BR")
+        self.language_combo.addItem("English", "en")
+        current_lang = str(cfg.get("language") or "").lower()
+        self.language_combo.setCurrentIndex(1 if current_lang.startswith("en") else 0)
+        self.language_combo.currentIndexChanged.connect(
+            lambda i: self._salvar("language", self.language_combo.itemData(i)))
+
+        lay.addWidget(_grupo(self.tr("Idioma")))
+        lay.addWidget(_linha(
+            self.tr("Idioma da interface"),
+            self.tr("Vale depois de reabrir o AssetDeck."),
+            self.language_combo))
 
         btn_config = QPushButton(self.tr("Abrir"))
         btn_config.clicked.connect(mw._abrir_pasta_config)

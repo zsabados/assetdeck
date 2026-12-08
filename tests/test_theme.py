@@ -632,8 +632,8 @@ def test_popups_usam_cantos_do_qss_sem_mascara_serrilhada(tema_isolado):
 def test_qdialog_arredonda_a_base_no_qss(tema_isolado):
     theme.apply_theme(tema_isolado)
     qss_dialog = [b for b in theme.build_qss().split("}") if "QDialog {" in b][0]
-    assert "border-bottom-left-radius:" in qss_dialog
-    assert "border-bottom-right-radius:" in qss_dialog
+    assert "border-bottom-left-radius: 12px" in qss_dialog
+    assert "border-bottom-right-radius: 12px" in qss_dialog
     assert "border:" not in qss_dialog
 
 

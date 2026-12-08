@@ -46,7 +46,7 @@ from assetdeck.indexer.scanner import ScanStats
 from assetdeck.blender.material_preview import preview_key, preview_path
 from assetdeck.thumbs.hdr import can_hdr
 from assetdeck.thumbs.pipeline import ThumbnailPipeline
-from assetdeck.ui import asset_grid
+from assetdeck.ui import asset_grid, dialog_chrome
 from assetdeck.ui.asset_grid import AssetGridModel, AssetGridView
 from assetdeck.ui.batch_rename_dialog import BatchRenameDialog
 from assetdeck.ui.collection_tree import CollectionTree
@@ -1116,8 +1116,6 @@ class MainWindow(QMainWindow):
         desproporcional ao ganho — fechar e abrir de novo já passa pelo
         fluxo normal de inicialização, sem precisar de nenhum código novo
         lá."""
-        from PySide6.QtWidgets import QMessageBox
-
         from assetdeck import config
 
         nome = Path(root_path).name or root_path
@@ -1129,21 +1127,24 @@ class MainWindow(QMainWindow):
                 "próxima abertura reindexa essa pasta (pode demorar se ela "
                 "for grande)."
             ).arg(nome).arg(root_path)
-            padrao = QMessageBox.StandardButton.No
+            confirm_label = self.tr("Trocar e fechar")
+            default_cancel = True
         else:
             titulo = self.tr("Definir biblioteca")
             msg = self.tr(
                 'Definir a pasta da biblioteca como "%1"?\n\n%2\n\n'
                 "O AssetDeck precisa reiniciar para indexar os arquivos desta pasta."
             ).arg(nome).arg(root_path)
-            padrao = QMessageBox.StandardButton.Yes
+            confirm_label = self.tr("Usar esta pasta")
+            default_cancel = False
 
-        escolha = QMessageBox.question(
-            self, titulo, msg,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            padrao,
-        )
-        if escolha != QMessageBox.StandardButton.Yes:
+        if not dialog_chrome.confirm(
+            self,
+            titulo,
+            msg,
+            confirm_label,
+            default_cancel=default_cancel,
+        ):
             return
 
         cfg = config.load_config()
@@ -1318,17 +1319,7 @@ class MainWindow(QMainWindow):
             return
         self._batch_rename_selected(ids)
 
-    # ---- preferências (Fatia 36) ----
-
-    def _open_preferences(self) -> None:
-        from assetdeck.ui.preferences_dialog import PreferencesDialog
-
-        dlg = PreferencesDialog(self)
-        if dlg.exec():
-            self.statusBar().showMessage(
-                self.tr("Preferências salvas — porta/ativação da ponte com o Blender "
-                        "só valem depois de reabrir o AssetDeck")
-            )
+    # ---- pastas do sistema ----
 
     def _abrir_pasta_config(self) -> None:
         from PySide6.QtCore import QUrl
@@ -1354,8 +1345,6 @@ class MainWindow(QMainWindow):
         tocar em disco → mostrar exatamente o que vai acontecer → só então
         mover. O Rafael vê a conta antes, não depois.
         """
-        from PySide6.QtWidgets import QMessageBox
-
         from assetdeck import mover
         from assetdeck.ui.details_panel import human_size
 
@@ -1367,7 +1356,7 @@ class MainWindow(QMainWindow):
             # Nada a fazer: explica POR QUE, item a item. "Não deu" sem
             # motivo é o tipo de mensagem que faz o Rafael abrir o log.
             detalhe = "\n".join(f"• {r.nome}: {r.motivo}" for r in plano.recusar)
-            QMessageBox.information(
+            dialog_chrome.inform(
                 self, self.tr("Nada para mover"),
                 self.tr("Nenhum dos assets selecionados pode ir para %1.\n\n%2").arg(onde).arg(detalhe))
             return
@@ -1386,12 +1375,14 @@ class MainWindow(QMainWindow):
             texto += "\n\n" + self.tr("%1 asset(s) ficam onde estão:").arg(len(plano.recusar)) + "\n"
             texto += "\n".join(f"• {r.nome}: {r.motivo}" for r in plano.recusar[:6])
 
-        escolha = QMessageBox.question(
-            self, self.tr("Mover assets"), texto,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
-            QMessageBox.StandardButton.Cancel,   # padrão é NÃO mexer
-        )
-        if escolha != QMessageBox.StandardButton.Yes:
+        if not dialog_chrome.confirm(
+            self,
+            self.tr("Mover assets"),
+            texto,
+            self.tr("Mover %1 asset(s)").arg(len(plano.mover)),
+            destructive=True,
+            default_cancel=True,
+        ):
             log.info("Mover assets cancelado pelo usuário.")
             return
 
@@ -1405,14 +1396,12 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(recado)
 
     def _relocate_lost_assets(self) -> None:
-        from PySide6.QtWidgets import QMessageBox
-
         from assetdeck.db.repos import libraries as libraries_repo
 
         lib_id = libraries_repo.get_or_create(self._conn, self._library_root)
         candidatos = relocator.find_candidates(self._conn, lib_id)
         if not candidatos:
-            QMessageBox.information(
+            dialog_chrome.inform(
                 self, self.tr("Nada para religar"),
                 self.tr("Nenhum arquivo sumido bate com um arquivo encontrado em outro "
                         "lugar da biblioteca (mesmo conteúdo)."),
@@ -1437,14 +1426,12 @@ class MainWindow(QMainWindow):
     # ---- duplicados por conteúdo visual (Fatia 20) ----
 
     def _find_duplicates(self) -> None:
-        from PySide6.QtWidgets import QMessageBox
-
         from assetdeck.db.repos import libraries as libraries_repo
 
         lib_id = libraries_repo.get_or_create(self._conn, self._library_root)
         grupos = duplicates_finder.find_duplicate_groups(self._conn, lib_id)
         if not grupos:
-            QMessageBox.information(
+            dialog_chrome.inform(
                 self, self.tr("Nada encontrado"),
                 self.tr("Nenhum grupo de assets com o mesmo conteúdo visual (phash) "
                         "foi encontrado."),
@@ -1470,23 +1457,20 @@ class MainWindow(QMainWindow):
         """Apaga de ~/.local/share/assetdeck/previews/ as cópias que nenhuma
         linha ativa de `previews` referencia. Não é a biblioteca — é dado
         gerenciado do app — então não abre exceção ao somente-leitura."""
-        from PySide6.QtWidgets import QMessageBox
-
         from assetdeck import config, previews_cleanup
         from assetdeck.ui.details_panel import human_size
 
         plano = previews_cleanup.planejar(self._conn, config.previews_dir())
         if not plano.orfaos:
-            QMessageBox.information(
+            dialog_chrome.inform(
                 self, self.tr("Nada para limpar"),
                 self.tr("Todas as cópias de preview na pasta do app estão em uso por algum asset."),
             )
             return
 
-        box = QMessageBox(self)
-        box.setWindowTitle(self.tr("Previews órfãos"))
-        box.setIcon(QMessageBox.Icon.Question)
-        box.setText(
+        if not dialog_chrome.confirm(
+            self,
+            self.tr("Previews órfãos"),
             self.tr(
                 "%1 arquivo(s) de preview não pertencem a "
                 "nenhum asset — sobra de trocas de capa e de \"assinalar por "
@@ -1494,14 +1478,10 @@ class MainWindow(QMainWindow):
                 "Apagar libera %2.\n\n"
                 "Os originais na biblioteca não são tocados. Cada arquivo "
                 "apagado vai pro log."
-            ).arg(plano.total_orfaos).arg(human_size(plano.bytes_orfaos))
-        )
-        apagar = box.addButton(self.tr("Apagar %1").arg(plano.total_orfaos),
-                               QMessageBox.ButtonRole.DestructiveRole)
-        box.addButton(QMessageBox.StandardButton.Cancel)
-        box.setDefaultButton(QMessageBox.StandardButton.Cancel)
-        box.exec()
-        if box.clickedButton() is not apagar:
+            ).arg(plano.total_orfaos).arg(human_size(plano.bytes_orfaos)),
+            self.tr("Apagar %1").arg(plano.total_orfaos),
+            destructive=True,
+        ):
             return
 
         apagados, liberados, falhas = previews_cleanup.executar(plano)
@@ -1623,14 +1603,14 @@ class MainWindow(QMainWindow):
 
     def _check_textures(self, _asset_id: int, caminho: str) -> None:
         from PySide6.QtCore import Qt
-        from PySide6.QtWidgets import QApplication, QMessageBox
+        from PySide6.QtWidgets import QApplication
 
         from assetdeck.blender.missing_textures import list_missing_textures
         from assetdeck.blender.render import blender_command
         from assetdeck.ui.missing_textures_dialog import MissingTexturesDialog
 
         if blender_command() is None:
-            QMessageBox.warning(
+            dialog_chrome.warn(
                 self, self.tr("Blender não encontrado"),
                 self.tr("Não achei o Blender nesta máquina. Instale-o (blender.org "
                         "ou 'flatpak install flathub org.blender.Blender') e garanta "
@@ -1648,13 +1628,13 @@ class MainWindow(QMainWindow):
             QApplication.restoreOverrideCursor()
 
         if not resultado.ok:
-            QMessageBox.warning(self, self.tr("Checagem falhou"), resultado.erro)
+            dialog_chrome.warn(self, self.tr("Checagem falhou"), resultado.erro)
             return
         if not resultado.perdidas:
             recado = self.tr("Nenhuma textura faltando.")
             if resultado.recuperadas_auto:
                 recado += self.tr(" (%1 estavam com caminho quebrado, mas foram religadas automaticamente.)").arg(resultado.recuperadas_auto)
-            QMessageBox.information(self, self.tr("Texturas em ordem"), recado)
+            dialog_chrome.inform(self, self.tr("Texturas em ordem"), recado)
             return
 
         dlg = MissingTexturesDialog(Path(caminho), resultado.perdidas,
@@ -2111,8 +2091,6 @@ class MainWindow(QMainWindow):
         de contexto passa `overwrite_existing=True` para renderizar a seleção
         mesmo quando alguns assets já têm capa.
         """
-        from PySide6.QtWidgets import QMessageBox
-
         from assetdeck.blender.render import (
             blender_command,
             models_for_render,
@@ -2121,13 +2099,13 @@ class MainWindow(QMainWindow):
         from assetdeck.db.repos import libraries as libraries_repo
 
         if self._render.running:
-            QMessageBox.information(
+            dialog_chrome.inform(
                 self, self.tr("Já tem um render em andamento"),
                 self.tr("Espere a fila atual terminar (ou clique em Parar) antes de pedir outra."),
             )
             return
         if blender_command() is None:
-            QMessageBox.warning(
+            dialog_chrome.warn(
                 self, self.tr("Blender não encontrado"),
                 self.tr("Não achei o Blender nesta máquina. Instale-o (blender.org "
                         "ou 'flatpak install flathub org.blender.Blender') e garanta "
@@ -2155,7 +2133,7 @@ class MainWindow(QMainWindow):
                 recado = self.tr("Nenhum dos assets selecionados é modelo .blend sem capa.")
             else:
                 recado = self.tr("Todos os modelos .blend já têm capa.")
-            QMessageBox.information(self, self.tr("Nada a fazer"), recado)
+            dialog_chrome.inform(self, self.tr("Nada a fazer"), recado)
             return
 
         if asset_ids is not None:
@@ -2171,18 +2149,25 @@ class MainWindow(QMainWindow):
             else:
                 pergunta = self.tr("%1 modelo(s) selecionado(s) sem capa serão "
                                    "renderizados pelo Blender, um por vez, em segundo plano.").arg(len(pendentes))
-            pergunta += "\n\n" + self.tr("Começar?")
         else:
             pergunta = (
                 self.tr("%1 modelo(s) sem capa serão renderizados pelo "
                         "Blender, um por vez, em segundo plano.\n\n"
                         "Leva alguns segundos por modelo e você pode continuar usando o "
-                        "AssetDeck normalmente. Começar?").arg(len(pendentes))
+                        "AssetDeck normalmente.").arg(len(pendentes))
             )
         titulo = (self.tr("Regenerar capas dos modelos") if overwrite_existing
                   else self.tr("Gerar capas dos modelos"))
-        resposta = QMessageBox.question(self, titulo, pergunta)
-        if resposta != QMessageBox.StandardButton.Yes:
+        confirm_label = (self.tr("Regenerar capas") if overwrite_existing
+                         else self.tr("Gerar capas"))
+        if not dialog_chrome.confirm(
+            self,
+            titulo,
+            pergunta,
+            confirm_label,
+            destructive=overwrite_existing,
+            default_cancel=overwrite_existing,
+        ):
             return
 
         self.render_action.setEnabled(False)
@@ -2223,8 +2208,6 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(self.tr("ERRO no render: %1 (ver log)").arg(mensagem), 0)
 
     def _install_addon(self) -> None:
-        from PySide6.QtWidgets import QMessageBox
-
         from assetdeck import config
         from assetdeck.bridge import installer
 
@@ -2235,11 +2218,11 @@ class MainWindow(QMainWindow):
             )
         except (RuntimeError, OSError) as exc:
             log.exception("Instalação do add-on falhou")
-            QMessageBox.warning(self, self.tr("Não consegui instalar o add-on"), str(exc))
+            dialog_chrome.warn(self, self.tr("Não consegui instalar o add-on"), str(exc))
             return
 
         onde = "\n".join(str(d) for d in destinos)
-        QMessageBox.information(
+        dialog_chrome.inform(
             self, self.tr("Add-on instalado"),
             self.tr("Add-on copiado para:\n\n%1\n\nAgora, no Blender:\n"
                     "1. Edit → Preferences → Add-ons\n"
@@ -2249,10 +2232,8 @@ class MainWindow(QMainWindow):
         )
 
     def _bridge_help(self) -> None:
-        from PySide6.QtWidgets import QMessageBox
-
         porta = self._bridge.port if self._bridge and self._bridge.listening else "—"
-        QMessageBox.information(
+        dialog_chrome.inform(
             self, self.tr("Ponte com o Blender"),
             self.tr("O AssetDeck escuta em 127.0.0.1:%1 (apenas nesta máquina, "
                     "com token — nada sai do seu computador).\n\n"
@@ -2358,18 +2339,26 @@ class MainWindow(QMainWindow):
             from PySide6.QtWidgets import QCheckBox as _QCheck, QMessageBox
 
             box = QMessageBox(self)
+            box.setObjectName("assetdeckMessageBox")
             box.setWindowTitle(self.tr("Ocultar preview de origem?"))
             box.setText(
                 self.tr("A(s) imagem(ns) agora são preview de '%1'.\n"
-                        "Deseja OCULTÁ-la(s) da grade? (reversível em 'Mostrar ocultos')").arg(alvo['name'])
+                        "Ocultar da grade? (reversível em 'Mostrar ocultos')").arg(alvo['name'])
             )
-            box.setStandardButtons(
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+            ocultar_btn = QPushButton(self.tr("Ocultar da grade"))
+            ocultar_btn.setObjectName("primary")
+            box.addButton(ocultar_btn, QMessageBox.ButtonRole.AcceptRole)
+            manter_btn = box.addButton(
+                self.tr("Manter visível"), QMessageBox.ButtonRole.RejectRole
             )
+            box.setDefaultButton(manter_btn)
+            box.setEscapeButton(manter_btn)
             lembrar = _QCheck(self.tr("Não perguntar de novo (lembrar esta escolha)"))
             box.setCheckBox(lembrar)
-            esconder = box.exec() == QMessageBox.StandardButton.Yes
+            box.exec()
+            esconder = box.clickedButton() is ocultar_btn
             if lembrar.isChecked():
+                cfg = config.load_config()
                 cfg["hide_preview_source"] = "always" if esconder else "never"
                 config.save_config(cfg)
         else:
@@ -2420,28 +2409,28 @@ class MainWindow(QMainWindow):
         mostrando o número exato antes de agir. Soft delete: reversível
         no banco, nunca mexe no disco.
         """
-        from PySide6.QtWidgets import QMessageBox
-
         from assetdeck.db.repos import libraries as libraries_repo
 
         lib_id = libraries_repo.get_or_create(self._conn, self._library_root)
         n = assets_repo.count_missing_all(self._conn, lib_id)
         if not n:
-            QMessageBox.information(
+            dialog_chrome.inform(
                 self, self.tr("Nada a fazer"),
                 self.tr("Nenhum asset está totalmente sumido no momento."),
             )
             return
 
-        resposta = QMessageBox.question(
-            self, self.tr("Esquecer assets sumidos"),
+        if not dialog_chrome.confirm(
+            self,
+            self.tr("Esquecer assets sumidos"),
             self.tr("%1 asset(s) têm TODOS os arquivos sumidos do caminho "
                     "esperado (você os moveu ou apagou fora do AssetDeck).\n\n"
                     "Eles vão sumir da grade e da busca. Os arquivos no disco, "
                     "onde quer que estejam agora, não são tocados — isto só "
-                    "arruma o que o AssetDeck mostra. Continuar?").arg(n),
-        )
-        if resposta != QMessageBox.StandardButton.Yes:
+                    "arruma o que o AssetDeck mostra.").arg(n),
+            self.tr("Esquecer %1 asset(s)").arg(n),
+            destructive=True,
+        ):
             return
 
         marcados = assets_repo.purge_missing(self._conn, lib_id)

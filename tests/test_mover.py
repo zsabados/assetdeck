@@ -209,9 +209,10 @@ def test_mover_nao_dispara_o_pre_aquecimento_da_biblioteca(qapp, tmp_path,
     lib_id = libraries_repo.get_or_create(conn, root)
     scan_library(conn, lib_id, root)
 
+    from assetdeck.ui import dialog_chrome
+
     win = MainWindow(conn, str(root), config.db_path(), config.thumbs_dir())
-    monkeypatch.setattr(QMessageBox, "question",
-                        staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes))
+    monkeypatch.setattr(dialog_chrome, "confirm", lambda *a, **k: True)
 
     chamadas = []
     monkeypatch.setattr(win.model, "warmup_library",
