@@ -70,6 +70,32 @@ def test_sem_ui_state_salvo_abre_com_padroes(biblioteca, qapp):
     w.close()
 
 
+def _salvar_tamanho_main(tamanho):
+    cfg = config.load_config()
+    cfg["ui_state"] = {"main_splitter_sizes": tamanho}
+    config.save_config(cfg)
+
+
+def test_padrao_antigo_244_salvo_vira_264(biblioteca, qapp):
+    """Sessão salva com o painel de detalhes no padrão antigo (244) ganha o
+    novo padrão (264). Sem isto, o D6 não chegaria a quem já usa o app."""
+    _salvar_tamanho_main([196, 900, 244])
+    w = _abrir(biblioteca)
+    w.show()
+    qapp.processEvents()
+    assert w._main_splitter.sizes()[2] == 264
+    w.close()
+
+
+def test_largura_arrastada_pelo_usuario_e_mantida(biblioteca, qapp):
+    _salvar_tamanho_main([196, 900, 250])
+    w = _abrir(biblioteca)
+    w.show()
+    qapp.processEvents()
+    assert w._main_splitter.sizes()[2] == 250
+    w.close()
+
+
 def test_fechar_e_reabrir_restaura_painel_oculto(biblioteca, qapp):
     w1 = _abrir(biblioteca)
     w1.show()
