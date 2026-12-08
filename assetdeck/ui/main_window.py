@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QProgressBar,
     QPushButton,
+    QSizePolicy,
     QSplitter,
     QToolButton,
     QVBoxLayout,
@@ -56,6 +57,7 @@ from assetdeck.ui.duplicates_dialog import DuplicatesDialog
 from assetdeck.ui.filter_button import FilterButton
 from assetdeck.ui.folder_tree import FolderTree
 from assetdeck.ui.library_switcher import LibrarySwitcher
+from assetdeck.ui.top_bar import TopBar
 from assetdeck.ui.preview_popup import PreviewPopup
 from assetdeck.ui.property_defs_dialog import PropertyDefsDialog
 from assetdeck.ui.relocate_dialog import RelocateDialog
@@ -165,12 +167,14 @@ class MainWindow(QMainWindow):
         # enorme"). Largura fixa em vez de esticar; a dica de sintaxe (E/OU)
         # que cabia no placeholder virou tooltip, já que o campo encolheu.
         self.search_box = QLineEdit()
-        self.search_box.setPlaceholderText(self.tr("Buscar assets"))
+        self.search_box.setObjectName("topSearchBox")
+        self.search_box.setPlaceholderText(self.tr("Buscar assets…"))
         self.search_box.setToolTip(
             self.tr("Buscar por nome — ex.: concreto, wood 4k, madeira E rústico, pedra OU metal")
         )
-        self.search_box.setMinimumWidth(170)
-        self.search_box.setMaximumWidth(320)
+        self.search_box.setFixedHeight(24)
+        self.search_box.setMinimumWidth(180)
+        self.search_box.setMaximumWidth(250)
         self.search_box.setClearButtonEnabled(True)
         self._search_icon_action = self.search_box.addAction(
             icons.icon("search", theme.current_colors()["text_muted"]),
@@ -199,6 +203,7 @@ class MainWindow(QMainWindow):
             [(self.tr("Resolução: todas"), None), ("≥ 1K", 1024), ("≥ 2K", 2048),
              ("≥ 4K", 4096), ("≥ 8K", 8192)],
             caption=self.tr("Resolução"),
+            show_value=True,
         )
         self.res_filter.changed.connect(self._apply_filters)
 
@@ -219,7 +224,8 @@ class MainWindow(QMainWindow):
             (self.tr("Preto"), "#1a1a1a"),
         ]
         self.color_filter = FilterButton(
-            "palette", cores_opcoes, swatch=True, caption=self.tr("Cor")
+            "palette", cores_opcoes, swatch=True, caption=self.tr("Cor"),
+            show_value=True,
         )
         self.color_filter.changed.connect(self._apply_filters)
 
@@ -240,6 +246,7 @@ class MainWindow(QMainWindow):
                 (self.tr("Resolução (menor)"), ("resolution", "asc")),
             ],
             caption=self.tr("Ordenar"),
+            show_value=True,
         )
         self.sort_filter.changed.connect(self._apply_filters)
 
@@ -252,9 +259,30 @@ class MainWindow(QMainWindow):
         self.progress.setVisible(False)
         self.progress.setMaximumWidth(140)
         self.rescan_btn = QPushButton(self.tr("Reindexar"))
-        self.rescan_btn.setObjectName("primary")
-        self.rescan_btn.setIcon(icons.icon("refresh", theme.current_colors()["on_accent"]))
+        self.rescan_btn.setObjectName("topRescanBtn")
+        self.rescan_btn.setFixedHeight(24)
+        self.rescan_btn.setIcon(
+            icons.icon("refresh", theme.current_colors()["text_secondary"], 13)
+        )
+        self.rescan_btn.setIconSize(QSize(13, 13))
         self.rescan_btn.clicked.connect(self.start_scan)
+        self._rescan_kbd = QLabel("Ctrl+R", self.rescan_btn)
+        self._rescan_kbd.setObjectName("kbdHint")
+        self._rescan_kbd.setFont(theme.mono_font(10, bold=True))
+        self._rescan_kbd.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        _orig_rescan_resize = self.rescan_btn.resizeEvent
+
+        def _place_rescan_kbd(ev) -> None:
+            _orig_rescan_resize(ev)
+            kh = self._rescan_kbd.sizeHint()
+            self._rescan_kbd.setGeometry(
+                max(0, self.rescan_btn.width() - kh.width() - 6),
+                max(0, (self.rescan_btn.height() - kh.height()) // 2),
+                kh.width(),
+                kh.height(),
+            )
+
+        self.rescan_btn.resizeEvent = _place_rescan_kbd  # type: ignore[method-assign]
 
         # --- pastas + grid + detalhes ---
         self.model = AssetGridModel(conn, self._library_root or Path(""), self._pipeline,
@@ -348,43 +376,60 @@ class MainWindow(QMainWindow):
         self.favorite_nav.setObjectName("sidebarNavItem")
         self.favorite_nav.setText(self.tr("Favoritos"))
         self.favorite_nav.setIcon(
-            icons.icon("star-outline", theme.current_colors()["text_muted"], 16)
+            icons.icon("star-outline", theme.current_colors()["text_secondary"], 13)
         )
-        self.favorite_nav.setIconSize(QSize(16, 16))
+        self.favorite_nav.setIconSize(QSize(13, 13))
         self.favorite_nav.setToolButtonStyle(
             Qt.ToolButtonStyle.ToolButtonTextBesideIcon
         )
         self.favorite_nav.setCheckable(True)
+        self.favorite_nav.setFixedHeight(24)
+        self.favorite_nav.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+        )
         self.favorite_nav.setToolTip(self.tr("Mostrar apenas assets favoritos"))
         self.favorite_nav.setAccessibleName(self.tr("Favoritos"))
+        self._fav_count_label = QLabel("0", self.favorite_nav)
+        self._fav_count_label.setObjectName("sidebarNavCount")
+        self._fav_count_label.setFont(theme.mono_font(10))
+        self._fav_count_label.setAttribute(
+            Qt.WidgetAttribute.WA_TransparentForMouseEvents, True
+        )
+        _orig_fav_resize = self.favorite_nav.resizeEvent
+
+        def _place_fav_count(ev) -> None:
+            _orig_fav_resize(ev)
+            cs = self._fav_count_label.sizeHint()
+            self._fav_count_label.setGeometry(
+                max(0, self.favorite_nav.width() - cs.width() - 8),
+                max(0, (self.favorite_nav.height() - cs.height()) // 2),
+                cs.width(),
+                cs.height(),
+            )
+
+        self.favorite_nav.resizeEvent = _place_fav_count  # type: ignore[method-assign]
+        self.favorite_nav.toggled.connect(lambda _c: self._sync_fav_nav_style())
         self.sidebar.add_quick_action(self.favorite_nav)
 
-        # Caminho navegável acima da grade (Fatia 28, estilo Connecter): a
-        # única pista de "onde estou" antes disso era o item selecionado na
-        # árvore de pastas — fácil de perder de vista depois de rolar.
+        # Caminho navegável acima da grade (Fatia 28, estilo Connecter).
         self.breadcrumb = QLabel()
         self.breadcrumb.setObjectName("sectionTitle")
 
-        # Escopo e contagem da faixa 3 (Fatia 46). Criados AQUI, antes do
-        # `_update_breadcrumb("")` logo abaixo — ele já escreve no escopo, e
-        # criá-los junto do layout (mais adiante) deixava a janela inteira
-        # sem subir.
         self.list_scope = QLabel()
         self.list_scope.setObjectName("listScope")
+        self.list_scope.hide()
         self.list_count = QLabel()
         self.list_count.setObjectName("listCount")
+        self.list_count.setFont(theme.mono_font(10))
         self.page_title = QLabel(self._library_display_name)
         self.page_title.setObjectName("pageTitle")
         if self._library_root:
             self.page_title.setToolTip(str(self._library_root))
+        self.page_title.hide()
 
         self._update_breadcrumb("")
 
-        # Slider contínuo de tamanho da miniatura (pedido do Rafael, estilo
-        # Connecter): cada valor inteiro entre MIN_ICON e MAX_ICON vale — sem
-        # tamanhos predefinidos — e grade/modelo mudam JUNTOS. Ele fica na
-        # faixa de filtros finos, junto de resolução/cor, e ganha largura para
-        # o ajuste ser fácil de mirar sem tomar a linha do breadcrumb.
+        # Slider contínuo de tamanho da miniatura.
         from PySide6.QtWidgets import QSlider
 
         self.size_slider = QSlider(Qt.Orientation.Horizontal)
@@ -392,8 +437,8 @@ class MainWindow(QMainWindow):
         self.size_slider.setSingleStep(1)
         self.size_slider.setPageStep(8)
         self.size_slider.setValue(asset_grid.DEFAULT_ICON)
-        self.size_slider.setFixedWidth(190)
-        self.size_slider.setFixedHeight(34)
+        self.size_slider.setFixedWidth(96)
+        self.size_slider.setFixedHeight(26)
         self.size_slider.setToolTip(
             self.tr("Tamanho das miniaturas: %1–%2 px. Use as setas para ajustar de 1 em 1.")
             .arg(asset_grid.MIN_ICON).arg(asset_grid.MAX_ICON)
@@ -404,9 +449,10 @@ class MainWindow(QMainWindow):
             .arg(asset_grid.MIN_ICON).arg(asset_grid.MAX_ICON)
         )
         self.size_value = QLabel(f"{self.size_slider.value()} px")
-        self.size_value.setObjectName("gridSizeValue")
+        self.size_value.setObjectName("badgeMono")
+        self.size_value.setFont(theme.mono_font(10))
         self.size_value.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.size_value.setFixedSize(58, 30)
+        self.size_value.setFixedSize(50, 22)
         self.size_value.setToolTip(
             self.tr("Tamanho atual das miniaturas. O valor muda de 1 em 1 pixel.")
         )
@@ -428,72 +474,76 @@ class MainWindow(QMainWindow):
         self.up_btn = self._nav_button("arrow-up", self.tr("Subir um nível (Alt+↑)"),
                                        self._go_up)
 
-        # As faixas acompanham a prévia aprovada: título e contagem, busca e
-        # refinamentos, tipos de asset, e a grade com ajuste contínuo de tamanho.
-        page_row = QHBoxLayout()
-        page_row.setContentsMargins(0, 0, 0, 0)
-        page_row.setSpacing(9)
-        page_row.addWidget(self.page_title)
-        page_row.addWidget(self.list_count)
-        page_row.addStretch(1)
-        page_row.addWidget(self.search_box, stretch=1)
-        page_row.addWidget(self.progress)
-        page_row.addWidget(self.rescan_btn)
-        page_row_widget = QWidget()
-        page_row_widget.setObjectName("pageHeader")
-        page_row_widget.setLayout(page_row)
+        self.library_switcher = LibrarySwitcher(self._conn, self._library_id)
+        self.library_switcher.switch_requested.connect(self._on_switch_library)
 
-        path_row = QHBoxLayout()
-        path_row.setContentsMargins(0, 0, 0, 0)
-        path_row.setSpacing(7)
-        path_row.addWidget(self.back_btn)
-        path_row.addWidget(self.fwd_btn)
-        path_row.addWidget(self.up_btn)
-        path_row.addWidget(self.breadcrumb, stretch=1)
-        path_row_widget = QWidget()
-        path_row_widget.setObjectName("assetToolbar")
-        path_row_widget.setLayout(path_row)
+        # TopBar (36px): marca, Reindexar, seletor de biblioteca, busca e engrenagem.
+        self.top_bar = TopBar(self)
+        self.top_bar.populate_controls(
+            self.rescan_btn,
+            self.progress,
+            self.library_switcher,
+            self.search_box,
+        )
+        self.top_bar.settings_btn.clicked.connect(self._abrir_configuracoes)
 
-        category_row = QHBoxLayout()
-        category_row.setContentsMargins(0, 0, 0, 0)
-        category_row.setSpacing(7)
-        category_row.addWidget(self.categories)
-        category_row.addStretch(1)
-        category_row.addWidget(self.sort_filter)
-        category_row.addWidget(self.res_filter)
-        category_row.addWidget(self.color_filter)
-        category_row_widget = QWidget()
-        category_row_widget.setObjectName("typeFiltersRow")
-        category_row_widget.setLayout(category_row)
-
-        grid_header = QHBoxLayout()
-        grid_header.setContentsMargins(0, 0, 0, 0)
-        grid_header.setSpacing(9)
-        grid_header.addWidget(self.list_scope)
-        grid_header.addStretch(1)
+        # OptionsBar (34px): filtros de tipo, ordenação, resolução, cor e tamanho.
+        self.options_bar = QFrame(self)
+        self.options_bar.setObjectName("optionsBar")
+        self.options_bar.setFixedHeight(34)
+        options_layout = QHBoxLayout(self.options_bar)
+        options_layout.setContentsMargins(10, 0, 12, 0)
+        options_layout.setSpacing(6)
+        self._filters_label = QLabel(self.tr("Filtros"))
+        self._filters_label.setObjectName("optionsLabel")
+        options_layout.addWidget(self._filters_label)
+        options_layout.addWidget(self.categories)
+        sep_opts = QFrame()
+        sep_opts.setObjectName("toolbarSeparator")
+        sep_opts.setFrameShape(QFrame.Shape.VLine)
+        sep_opts.setFixedSize(1, 16)
+        options_layout.addWidget(sep_opts)
+        options_layout.addWidget(self.sort_filter)
+        options_layout.addWidget(self.res_filter)
+        options_layout.addWidget(self.color_filter)
+        options_layout.addStretch(1)
         self.grid_size_label = QLabel(self.tr("Tamanho"))
-        self.grid_size_label.setObjectName("gridSizeLabel")
-        grid_header.addWidget(self.grid_size_label)
-        grid_header.addWidget(self.size_value)
-        grid_header.addWidget(self.size_slider)
-        grid_header_widget = QWidget()
-        grid_header_widget.setObjectName("gridHeader")
-        grid_header_widget.setLayout(grid_header)
+        self.grid_size_label.setObjectName("optionsLabel")
+        options_layout.addWidget(self.grid_size_label)
+        options_layout.addWidget(self.size_slider)
+        options_layout.addWidget(self.size_value)
+
+        # Faixa de caminho do centro (30px), alinhada com Navegador e Detalhes.
+        center_header = QFrame()
+        center_header.setObjectName("centerHeaderBar")
+        center_header.setFixedHeight(30)
+        ch_layout = QHBoxLayout(center_header)
+        ch_layout.setContentsMargins(10, 0, 12, 0)
+        ch_layout.setSpacing(4)
+        ch_layout.addWidget(self.back_btn)
+        ch_layout.addWidget(self.fwd_btn)
+        ch_layout.addWidget(self.up_btn)
+        ch_layout.addSpacing(4)
+        ch_layout.addWidget(self.breadcrumb, stretch=1)
+        self.list_count.setFont(theme.mono_font(10))
+        ch_layout.addWidget(self.list_count)
+        self._center_header_bar = center_header
 
         grid_container = QWidget()
         grid_container.setObjectName("assetWorkspace")
         grid_container.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         grid_layout = QVBoxLayout(grid_container)
-        grid_layout.setContentsMargins(24, 20, 18, 18)
-        grid_layout.setSpacing(13)
-        grid_layout.addWidget(page_row_widget)
-        grid_layout.addWidget(path_row_widget)
-        grid_layout.addWidget(category_row_widget)
-        grid_layout.addWidget(grid_header_widget)
-        grid_layout.addWidget(self._breadcrumb_divider(horizontal=True))
+        grid_layout.setContentsMargins(0, 0, 0, 0)
+        grid_layout.setSpacing(0)
+        grid_layout.addWidget(center_header)
+        grid_body = QWidget()
+        grid_body_layout = QVBoxLayout(grid_body)
+        grid_body_layout.setContentsMargins(8, 6, 8, 8)
+        grid_body_layout.setSpacing(0)
         self.empty_state_widget = self._build_empty_library_widget()
-        grid_layout.addWidget(self.empty_state_widget)
-        grid_layout.addWidget(self.grid)
+        grid_body_layout.addWidget(self.empty_state_widget)
+        grid_body_layout.addWidget(self.grid)
+        grid_layout.addWidget(grid_body, stretch=1)
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
         splitter.setObjectName("mainLayoutSplitter")
@@ -504,24 +554,20 @@ class MainWindow(QMainWindow):
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
         splitter.setStretchFactor(2, 0)
-        self._main_default_sizes = [self.sidebar.minimumWidth(), 820, PAINEL_DETALHES_LARGURA]
+        self._main_default_sizes = [224, 952, PAINEL_DETALHES_LARGURA]
         splitter.setSizes(self._main_default_sizes)
         self._main_splitter = splitter
 
-        # A área central coloca navegação, grade e inspetor lado a lado.
+        # A área central coloca faixa superior, opções e o splitter principal.
         central = QWidget()
         central.setObjectName("appSurface")
         central.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         layout = QVBoxLayout(central)
-        # Sem margem em cima nem embaixo (Fatia 95): quem dá o respiro ali
-        # agora é a altura da barra de menus e a do rodapé. Antes a folga era
-        # metade margem, metade barra — e o conteúdo das duas barras ficava
-        # centralizado só na METADE que é a barra, aparecendo acima do meio
-        # do espaço que o Rafael enxerga. Foi o que ele descreveu duas vezes:
-        # "deixe centralizado verticalmente no espaço em que está".
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
-        layout.addWidget(splitter)
+        layout.addWidget(self.top_bar)
+        layout.addWidget(self.options_bar)
+        layout.addWidget(splitter, stretch=1)
         self.setCentralWidget(central)
         self._central = central  # host dos overlays (preview, HDRI) — Fatia 65
 
@@ -533,9 +579,6 @@ class MainWindow(QMainWindow):
             self.preview_popup.material_preview_failed)
 
         # Navegação de pastas (Fatia 32), mesmas teclas de um navegador.
-        # Ctrl+T (tags) virou QAction da Fatia 36 — ver _setup_menu_bar
-        # (um QShortcut e uma QAction com a MESMA tecla no mesmo widget
-        # geram "ambiguous shortcut" no Qt e nenhum dos dois dispara).
         from PySide6.QtGui import QKeySequence, QShortcut
 
         QShortcut(QKeySequence("Alt+Left"), self, activated=self._go_back)
@@ -543,13 +586,6 @@ class MainWindow(QMainWindow):
         QShortcut(QKeySequence("Alt+Up"), self, activated=self._go_up)
         self._tag_clipboard: list[int] | None = None
 
-        # Fatia 67: os 5 menus de topo (Arquivo/Editar/Ferramentas/
-        # Configurações/Janela — Fatia 36) viraram uma janela única de
-        # configurações, acessada por um ícone de engrenagem — pedido do
-        # Rafael. `SettingsWindow` cria os botões/checkboxes e os atribui
-        # DIRETO nesta MainWindow (`self.group_check`, `self.render_action`
-        # etc.) — precisa vir depois de tudo que ela referencia já existir
-        # (`self.sidebar`, `self.details`, `self.model`, `self.tags`).
         from assetdeck.ui.settings_window import SettingsWindow
 
         self.settings_window = SettingsWindow(self)
@@ -559,27 +595,42 @@ class MainWindow(QMainWindow):
         self.fav_check.toggled.connect(self.favorite_nav.setChecked)
         self._setup_atalhos_globais()
         self._setup_bridge()  # ponte com o Blender + RenderController (F2)
-        self._setup_brand_bar()  # Fatia 50 — marca e contexto na mesma faixa
+        self._setup_brand_bar()
 
-        # Mantém o rótulo para integrações internas; a contagem agora está no
-        # cabeçalho da biblioteca, junto ao título.
+        # Rodapé segmentado (26px): Blender bridge | contagem | tamanho | miniatura.
+        def _status_pipe() -> QFrame:
+            pipe = QFrame(self)
+            pipe.setObjectName("statusPipe")
+            pipe.setFrameShape(QFrame.Shape.VLine)
+            pipe.setFixedSize(1, 12)
+            return pipe
+
+        bridge_box = QWidget(self)
+        bridge_box_layout = QHBoxLayout(bridge_box)
+        bridge_box_layout.setContentsMargins(0, 0, 0, 0)
+        bridge_box_layout.setSpacing(5)
+        bridge_box_layout.addWidget(self._bridge_led, 0, Qt.AlignmentFlag.AlignVCenter)
+        bridge_box_layout.addWidget(self.bridge_status, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.statusBar().addPermanentWidget(bridge_box)
+        self.statusBar().addPermanentWidget(_status_pipe())
+
         self.footer_count = QLabel(self)
-        self.footer_count.hide()
+        self.footer_count.setObjectName("statusMono")
+        self.footer_count.setFont(theme.mono_font(10))
+        self.statusBar().addPermanentWidget(self.footer_count)
+        self.statusBar().addPermanentWidget(_status_pipe())
 
-        # Tamanho da biblioteca (Fatia 49). O rodapé da referência que o
-        # Rafael escolheu informa; o nosso só contava assets. Soma em `files`,
-        # não em `assets`: um set PBR são vários arquivos.
-        self.footer_size = QLabel()
-        self.footer_size.setObjectName("muted")
+        self.footer_size = QLabel(self)
+        self.footer_size.setObjectName("statusMono")
+        self.footer_size.setFont(theme.mono_font(10))
         self.statusBar().addPermanentWidget(self.footer_size)
-        # Altura FIXA em vez de só um teto (Fatia 78, pedido do Rafael:
-        # "deixe centralizado verticalmente nesse espaço em que está, além de
-        # colocar margens maiores das bordas"). Com `setMaximumHeight` o Qt
-        # encolhia a barra até o texto encostar em cima e embaixo; com altura
-        # fixa sobra folga, e o respiro lateral vem do `padding` do
-        # `QStatusBar` no QSS. Continua enxuto — só não espremido.
-        # 26 px (Redesign D7, ref 09): altura de uma linha de status. Os
-        # widgets da direita (tamanho, contagem) cabem nela com a fonte pequena.
+        self.statusBar().addPermanentWidget(_status_pipe())
+
+        self.footer_thumb_size = QLabel(f"{self.size_slider.value()} px", self)
+        self.footer_thumb_size.setObjectName("statusMono")
+        self.footer_thumb_size.setFont(theme.mono_font(10))
+        self.statusBar().addPermanentWidget(self.footer_thumb_size)
+
         self.statusBar().setFixedHeight(26)
         self.statusBar().setSizeGripEnabled(False)  # o canto pontilhado comia a margem direita
         # Margem lateral do rodapé (Fatia 78, "colocar margens maiores das
@@ -641,8 +692,8 @@ class MainWindow(QMainWindow):
         restaurada (ou cai na raiz, se sumiu do disco)."""
         anterior = self.history.current()
         self.folders.reload(self._conn, library_id=self._library_id)
-        self.tags.reload(self._conn)
-        self.collections.reload(self._conn)
+        self.tags.reload(self._conn, library_id=self._library_id)
+        self.collections.reload(self._conn, library_id=self._library_id)
         self.smart_collections.reload(self._conn)
         self.categories.reload(self._conn, self._category_counts())
         if not consultar_grade:
@@ -767,12 +818,13 @@ class MainWindow(QMainWindow):
 
     def _nav_button(self, icone: str, dica: str, slot) -> QToolButton:
         b = QToolButton()
-        b.setObjectName("ghost")  # sem moldura (Fatia 43) — pedido do Rafael,
-        # os botões de voltar/avançar/subir estavam pesados demais na tela
-        b.setIcon(icons.icon(icone, theme.current_colors()["text_muted"]))
-        b.setIconSize(QSize(16, 16))
+        b.setObjectName("navArrowBtn")
+        b.setIcon(icons.icon(icone, theme.current_colors()["text_secondary"], 12))
+        b.setIconSize(QSize(12, 12))
+        b.setFixedSize(20, 20)
         b.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
         b.setToolTip(dica)
+        b.setAccessibleName(dica)
         b.clicked.connect(slot)
         b.setEnabled(False)
         return b
@@ -893,7 +945,7 @@ class MainWindow(QMainWindow):
 
     def _on_tags_structure_changed(self) -> None:
         assets_repo.rebuild_fts(self._conn)
-        self.tags.reload(self._conn)
+        self.tags.reload(self._conn, library_id=self._library_id)
         self._apply_filters()
 
     # ---- coleções manuais (Fatia 17) ----
@@ -905,7 +957,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(self.tr("%1 asset(s) adicionados à coleção (arrastar)").arg(n))
 
     def _on_collections_structure_changed(self) -> None:
-        self.collections.reload(self._conn)
+        self.collections.reload(self._conn, library_id=self._library_id)
         self._apply_filters()
 
     def _remove_from_current_collection(self, asset_ids: list[int]) -> None:
@@ -920,116 +972,16 @@ class MainWindow(QMainWindow):
     # ---- barra de menus (Fatia 36, redistribuída na Fatia 67) ----
 
     def _setup_brand_bar(self) -> None:
-        """Marca à esquerda e contexto à direita, NA MESMA faixa dos menus
-        (que agora não têm mais nenhum QMenu de topo — Fatia 67 moveu
-        Arquivo/Editar/Ferramentas/Configurações/Janela pra
-        `SettingsWindow`).
-
-        A engrenagem que abre a `SettingsWindow` NÃO mora aqui — ajuste
-        pós-tela da Fatia 67: o Rafael pediu canto inferior-esquerdo em vez
-        do canto da barra de menus, então ela vive no pé do
-        `SidebarRail` (ver `sidebar.py`), perto de onde já ficavam os
-        toggles de painel.
-
-        O mockup escolhido pelo Rafael tinha aqui uma faixa com marca e abas
-        (Biblioteca / Coleções / Duplicados). As abas foram descartadas
-        conscientemente: elas não correspondem a telas do AssetDeck —
-        Coleções é uma seção da lateral e Duplicados é um diálogo de
-        Ferramentas. Abas que só abrissem diálogos prometeriam uma navegação
-        que não existe. A marca e o contexto, que são o resto da faixa,
-        entram sem esse problema.
-
-        `setCornerWidget` é o único jeito de pôr widget numa QMenuBar sem
-        substituí-la por uma barra própria — e substituí-la custaria perder
-        atalho de teclado, navegação por Alt e integração com o gerenciador
-        de janelas.
+        """Na v2, marca, seletor e engrenagem moram na TopBar (36px), e a
+        ponte do Blender no rodapé (26px). A QMenuBar permanece vazia e oculta.
         """
-        from PySide6.QtWidgets import QGridLayout, QHBoxLayout
-
         barra = self.menuBar()
-        # Mesma ideia do rodapé (Fatia 95): a faixa engole a margem que era do
-        # layout central, então marca e seletor ficam no meio do espaço que
-        # aparece na tela. 42 é MENOR que os 51 de antes (37 de barra + 14 de
-        # margem) — o Rafael pediu pra diminuir o espaço superior.
-        barra.setFixedHeight(ALTURA_FAIXA_TOPO)
-
-        marca = QWidget()
-        marca_layout = QHBoxLayout(marca)
-        marca_layout.setContentsMargins(10, 0, 12, 0)
-        marca_layout.setSpacing(8)
-        simbolo = QWidget()
-        simbolo.setObjectName("brandMark")
-        simbolo.setFixedSize(23, 23)
-        simbolo_layout = QGridLayout(simbolo)
-        simbolo_layout.setContentsMargins(0, 0, 0, 0)
-        simbolo_layout.setHorizontalSpacing(3)
-        simbolo_layout.setVerticalSpacing(3)
-        for linha, coluna in ((0, 0), (0, 1), (1, 0), (1, 1)):
-            glifo = QFrame(simbolo)
-            glifo.setObjectName("brandGlyph")
-            glifo.setFixedSize(10, 10)
-            simbolo_layout.addWidget(glifo, linha, coluna)
-        rotulo = QLabel("AssetDeck")
-        rotulo.setObjectName("brandName")
-        marca_layout.addWidget(simbolo)
-        marca_layout.addWidget(rotulo)
-
-        # A referência em `self` é OBRIGATÓRIA. A documentação do Qt diz que a
-        # barra assume a posse do corner widget, mas o PySide não transfere a
-        # posse aqui: sem uma referência do lado Python, `marca` é coletado
-        # quando esta função retorna e o canto volta a ficar vazio. Medido —
-        # o widget aparecia logo depois do `setCornerWidget` e sumia depois.
-        self._brand_widget = marca
-        barra.setCornerWidget(marca, Qt.Corner.TopLeftCorner)
-
-        # À direita vai o que NÃO aparece em nenhum outro lugar da tela:
-        # biblioteca ativa (Fatia 70: virou seletor de verdade — o banco
-        # pode ter mais de uma registrada) e o modo (claro/escuro). A
-        # contagem de assets, que o mockup punha aqui, já está no
-        # cabeçalho da lista E no rodapé — um terceiro lugar seria ruído.
-        contexto = QWidget()
-        # Altura da FAIXA INTEIRA, não a do botão (Fatia 95b). O Qt encosta o
-        # widget do canto DIREITO no topo da barra de menus — medido: ele
-        # ficava em y=0..29 numa faixa de 42, com 13px sobrando só embaixo. E
-        # como o widget tinha exatamente a altura do botão, o `AlignVCenter`
-        # de dentro não tinha folga nenhuma pra distribuir: centralizava o
-        # botão nele mesmo. Dando a altura da faixa ao widget, o alinhamento
-        # interno passa a ter o que centralizar. (O canto ESQUERDO, com a
-        # marca, o Qt já centraliza sozinho — as duas pontas não recebem o
-        # mesmo tratamento.)
-        contexto.setFixedHeight(ALTURA_FAIXA_TOPO)
-        contexto_layout = QHBoxLayout(contexto)
-        contexto_layout.setContentsMargins(0, 0, 12, 0)
-        contexto_layout.setSpacing(10)
-        self.library_switcher = LibrarySwitcher(self._conn, self._library_id)
-        self.library_switcher.switch_requested.connect(self._on_switch_library)
-        self.brand_context = QLabel()
+        barra.setNativeMenuBar(False)
+        barra.hide()
+        self.brand_context = QLabel(self)
         self.brand_context.setObjectName("brandContext")
-        contexto_divider = QFrame()
-        contexto_divider.setObjectName("topContextDivider")
-        contexto_divider.setFixedSize(1, 20)
-        contexto_layout.addWidget(
-            self._bridge_led, 0, Qt.AlignmentFlag.AlignVCenter)
-        contexto_layout.addWidget(
-            self.bridge_status, 0, Qt.AlignmentFlag.AlignVCenter)
-        contexto_layout.addWidget(
-            contexto_divider, 0, Qt.AlignmentFlag.AlignVCenter)
-        # AlignVCenter explícito (Fatia 78, pedido do Rafael: "deixe a parte
-        # de trocar a biblioteca centralizada verticalmente nesse espaço").
-        # Sem isso o QHBoxLayout ESTICA os dois na altura toda do canto da
-        # barra de menus — a pastilha do seletor ficava alta demais e colada
-        # nas bordas de cima e de baixo, em vez de boiar no meio.
-        contexto_layout.addWidget(
-            self.library_switcher, 0, Qt.AlignmentFlag.AlignVCenter)
-        contexto_layout.addWidget(
-            self.brand_context, 0, Qt.AlignmentFlag.AlignVCenter)
         self.brand_context.hide()
-
-        # Mesmo motivo do `_brand_widget` acima: sem a referência em `self`,
-        # o Python coleta `contexto` assim que a função retorna.
-        self._contexto_widget = contexto
-        self.statusBar()  # garante a barra criada antes do primeiro update
-        barra.setCornerWidget(contexto, Qt.Corner.TopRightCorner)
+        self.statusBar()
         self._update_brand_context()
 
     def _update_brand_context(self) -> None:
@@ -1176,6 +1128,11 @@ class MainWindow(QMainWindow):
         self.sair_action.triggered.connect(self.close)
         self.addAction(self.sair_action)
 
+        prefs_action = QAction(self)
+        prefs_action.setShortcut(QKeySequence("Ctrl+,"))
+        prefs_action.triggered.connect(self._abrir_configuracoes)
+        self.addAction(prefs_action)
+
     def _abrir_configuracoes(self) -> None:
         self.settings_window.show()
         self.settings_window.raise_()
@@ -1213,6 +1170,8 @@ class MainWindow(QMainWindow):
     def _on_icon_size_changed(self, pixels: int) -> None:
         """Atualiza o valor visível e dá um retorno breve ao ajuste contínuo."""
         self.size_value.setText(f"{pixels} px")
+        if hasattr(self, "footer_thumb_size"):
+            self.footer_thumb_size.setText(f"{pixels} px")
         if self._reduce_motion:
             self._size_value_effect.setOpacity(1.0)
             return
@@ -1223,6 +1182,22 @@ class MainWindow(QMainWindow):
         self._size_value_animation.setEndValue(1.0)
         self._size_value_animation.start()
 
+    def _sync_fav_nav_style(self) -> None:
+        pal = theme.current_colors()
+        ativo = self.favorite_nav.isChecked()
+        icon_color = pal["on_accent"] if ativo else pal["text_secondary"]
+        self.favorite_nav.setIcon(
+            icons.icon("star-filled" if ativo else "star-outline", icon_color, 13)
+        )
+        from PySide6.QtGui import QColor, QPalette
+
+        lbl_pal = self._fav_count_label.palette()
+        lbl_pal.setColor(
+            QPalette.ColorRole.WindowText,
+            QColor(pal["on_accent"] if ativo else pal["text_muted"]),
+        )
+        self._fav_count_label.setPalette(lbl_pal)
+
     def _refresh_theme_dependent_widgets(self) -> None:
         """Widgets que pintam cor "à mão" (fora do QSS) precisam ser
         avisados na hora de trocar de modo claro/escuro — o QSS/paleta do
@@ -1230,6 +1205,7 @@ class MainWindow(QMainWindow):
         pré-tingido ou um QBrush cacheado, não (Fatia 43)."""
         pal = theme.current_colors()
 
+        self.top_bar.refresh_theme()
         self.grid.itemDelegate().refresh_theme()
         self.model.refresh_theme()
         self.grid.viewport().update()
@@ -1240,10 +1216,7 @@ class MainWindow(QMainWindow):
         self.color_filter.refresh_theme()
         self.details.refresh_theme()
         self.sidebar.refresh_theme()
-        self.favorite_nav.setIcon(
-            icons.icon("star-filled" if self.favorite_nav.isChecked() else "star-outline",
-                       pal["text"] if self.favorite_nav.isChecked() else pal["text_muted"], 16)
-        )
+        self._sync_fav_nav_style()
         self._bridge_led.refresh_theme()
         self.library_switcher.refresh_theme()  # ícone tingido à mão (Fatia 77)
         self.settings_window.refresh_theme()   # ícones da lateral (Fatia 80)
@@ -1253,13 +1226,13 @@ class MainWindow(QMainWindow):
             self._visor_win.refresh_theme()
 
         self._search_icon_action.setIcon(icons.icon("search", pal["text_muted"]))
-        self.rescan_btn.setIcon(icons.icon("refresh", pal["on_accent"]))
+        self.rescan_btn.setIcon(icons.icon("refresh", pal["text_secondary"], 13))
         for botao, nome_icone in (
             (self.back_btn, "arrow-left"),
             (self.fwd_btn, "arrow-right"),
             (self.up_btn, "arrow-up"),
         ):
-            botao.setIcon(icons.icon(nome_icone, pal["text_muted"]))
+            botao.setIcon(icons.icon(nome_icone, pal["text_secondary"], 12))
 
     def _on_secao_alternada_pelo_rail(self, chave: str, visivel: bool) -> None:
         """Rail → checkbox da janela de configurações (Fatia 67, era o menu
@@ -1679,6 +1652,9 @@ class MainWindow(QMainWindow):
             self.footer_count.setText(self.tr("0 assets"))
             self.list_count.setText(self.tr("0 assets"))
             self.footer_size.setText("0 B")
+            self.library_switcher.set_active_count(0)
+            self._fav_count_label.setText("0")
+            self._sync_fav_nav_style()
             return 0
         total = assets_repo.count_active(self._conn, library_id=self._library_id)
         shown = self.model.rowCount()
@@ -1687,27 +1663,25 @@ class MainWindow(QMainWindow):
         if selecionados > 1:
             texto += self.tr(" · %1 selecionados").arg(selecionados)
 
-        # Sumido some da grade, mas NUNCA em silêncio (Fatia 100). A
-        # biblioteca do Rafael mora num disco externo: se ele não montar, a
-        # varredura marca tudo como sumido, e sem este aviso ele abriria o
-        # app com a grade vazia e nenhuma explicação.
         if not self.missing_check.isChecked():
             sumidos = assets_repo.count_missing(self._conn,
                                                 library_id=self._library_id)
             if sumidos:
                 texto += self.tr(" · %1 sumidos").arg(sumidos)
         self.footer_count.setText(texto)
-
-        # O mesmo número aparece de propósito no cabeçalho da lista: o rodapé
-        # é periférico (o olho não está lá quando se mexe num filtro), e a
-        # faixa 3 fica logo acima da grade, ao lado dos controles que acabaram
-        # de mudar esse número. Aqui é só o que está VISÍVEL — o total e a
-        # seleção continuam sendo assunto do rodapé.
         self.list_count.setText(self.tr("%1 assets").arg(shown))
+        self.library_switcher.set_active_count(total)
+        favs = assets_repo.count_starred(self._conn, library_id=self._library_id)
+        self._fav_count_label.setText(str(favs))
+        kh = self._fav_count_label.sizeHint()
+        self._fav_count_label.setGeometry(
+            max(0, self.favorite_nav.width() - kh.width() - 8),
+            max(0, (self.favorite_nav.height() - kh.height()) // 2),
+            kh.width(),
+            kh.height(),
+        )
+        self._sync_fav_nav_style()
 
-        # O tamanho não muda a cada filtro (é a biblioteca inteira), mas
-        # recalcular aqui é barato — um SUM indexado — e garante que ele
-        # acompanhe uma reindexação sem precisar de um gancho próprio.
         from assetdeck.ui.details_panel import human_size
 
         self.footer_size.setText(

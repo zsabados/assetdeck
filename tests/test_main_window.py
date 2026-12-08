@@ -89,7 +89,8 @@ def test_breadcrumb_nao_repete_o_nome_da_biblioteca(janela):
 
 def test_nome_da_biblioteca_usa_a_pasta_raiz(janela):
     assert janela.page_title.text() == "lib"
-    assert janela.sidebar.heading.text() == "lib"
+    assert "lib" in janela.library_switcher.text()
+    assert janela.sidebar.heading.text() == janela.tr("Navegador")
     assert janela.page_title.toolTip() == str(janela._library_root)
     assert janela.sidebar.heading.toolTip() == str(janela._library_root)
 
@@ -150,7 +151,7 @@ def test_tema_pinta_a_area_principal_e_separa_o_inspetor(qapp, janela):
         janela.show()
         qapp.processEvents()
 
-        workspace = janela.grid.parentWidget()
+        workspace = janela.grid.parentWidget().parentWidget()
         assert workspace.objectName() == "assetWorkspace"
         assert workspace.parentWidget() is janela._main_splitter
         assert janela._main_splitter.widget(2) is janela.details
@@ -159,7 +160,7 @@ def test_tema_pinta_a_area_principal_e_separa_o_inspetor(qapp, janela):
         assert janela.details.width() >= janela.details.minimumWidth()
 
         imagem = janela.grab().toImage()
-        canto = workspace.mapTo(janela, QPoint(6, 6))
+        canto = janela.grid.mapTo(janela, QPoint(6, 6))
         assert QColor(imagem.pixelColor(canto)).name().upper() == theme.BG.upper()
     finally:
         qss, paleta, fonte = antes
@@ -497,15 +498,15 @@ def test_checks_de_filtro_moraram_na_pagina_paineis_e_filtros(janela):
 
 
 def test_size_slider_mora_ao_lado_do_titulo_da_grade(janela):
-    """O slider contínuo fica junto do título da grade, como na prévia."""
+    """O slider contínuo fica na barra de opções, ao lado de Tamanho."""
     from PySide6.QtWidgets import QStatusBar
 
     assert not isinstance(janela.size_slider.parentWidget(), QStatusBar)
-    assert janela.size_slider.parentWidget().objectName() == "gridHeader"
+    assert janela.size_slider.parentWidget().objectName() == "optionsBar"
     assert janela.size_value.parentWidget() is janela.size_slider.parentWidget()
     assert janela.grid_size_label.parentWidget() is janela.size_slider.parentWidget()
-    assert janela.size_slider.width() == 190
-    assert janela.size_slider.height() == 34
+    assert janela.size_slider.width() == 96
+    assert janela.size_slider.height() == 26
     assert janela.size_slider.minimum() == 96
     assert janela.size_slider.maximum() == 240
     assert janela.size_slider.singleStep() == 1
@@ -529,18 +530,21 @@ def test_feedback_do_slider_respeita_reducao_de_movimento(janela):
 
 
 def test_marca_assetdeck_tem_simbolo_proprio_e_nome_visivel(janela):
-    from PySide6.QtWidgets import QFrame, QLabel, QWidget
+    from PySide6.QtWidgets import QLabel, QWidget
 
-    simbolo = janela.findChild(QWidget, "brandMark")
-    nome = janela.findChild(QLabel, "brandName")
+    celula = janela.findChild(QWidget, "brandCell")
+    monograma = janela.findChild(QLabel, "brandMonogram")
 
-    assert simbolo is not None
-    assert nome is not None and nome.text() == "AssetDeck"
-    assert len(simbolo.findChildren(QFrame, "brandGlyph")) == 4
+    assert janela.top_bar.objectName() == "topBar"
+    assert celula is not None
+    assert celula.width() == 40
+    assert monograma is not None
+    assert janela.top_bar.height() == 36
+    assert janela.top_bar.settings_btn.objectName() == "topIconPill"
 
 
 def test_as_quatro_faixas_da_biblioteca_ficam_separadas_e_alinhadas(janela, qapp):
-    """Título, busca, categorias/filtros e grade seguem a hierarquia aprovada."""
+    """TopBar, OptionsBar, Header de caminho e Grade seguem a hierarquia v2."""
     janela.show()
 
     for largura, altura in ((1280, 800), (1600, 900)):
@@ -550,46 +554,49 @@ def test_as_quatro_faixas_da_biblioteca_ficam_separadas_e_alinhadas(janela, qapp
         def linha_do(widget):
             return widget.mapTo(janela, widget.rect().center()).y()
 
-        y_titulo = linha_do(janela.page_title)
+        y_topo = linha_do(janela.top_bar)
+        y_opcoes = linha_do(janela.options_bar)
         y_caminho = linha_do(janela.breadcrumb)
-        y_categorias = linha_do(janela.categories)
-        # D5: na raiz o escopo da lista está oculto; a linha da grade é
-        # medida pelo rótulo "Tamanho", que segue visível na mesma faixa.
-        y_grade = linha_do(janela.grid_size_label)
+        y_grade = janela.grid.mapTo(janela, janela.grid.rect().topLeft()).y()
 
-        assert y_titulo < y_caminho < y_categorias < y_grade
-        assert abs(linha_do(janela.list_count) - y_titulo) < 5
-        assert abs(linha_do(janela.search_box) - y_titulo) < 5
-        assert abs(linha_do(janela.rescan_btn) - y_titulo) < 5
-        assert abs(linha_do(janela.sort_filter) - y_categorias) < 5
-        assert abs(linha_do(janela.res_filter) - y_categorias) < 5
-        assert abs(linha_do(janela.color_filter) - y_categorias) < 5
-        assert janela.sort_filter.parentWidget().objectName() == "typeFiltersRow"
-        assert janela.search_box.parentWidget().objectName() == "pageHeader"
-        assert janela.search_box.geometry().right() < janela.rescan_btn.geometry().left()
-        assert all(botao.height() == 34 for botao in janela.categories.buttons.values())
+        assert y_topo < y_opcoes < y_caminho < y_grade
+        assert abs(linha_do(janela.rescan_btn) - y_topo) < 5
+        assert abs(linha_do(janela.library_switcher) - y_topo) < 5
+        assert abs(linha_do(janela.search_box) - y_topo) < 5
+        assert abs(linha_do(janela.top_bar.settings_btn) - y_topo) < 5
+        assert janela.rescan_btn.geometry().right() < janela.library_switcher.geometry().left()
+        assert janela.library_switcher.geometry().right() < janela.search_box.geometry().left()
+        assert janela.search_box.geometry().right() < janela.top_bar.settings_btn.geometry().left()
+
+        assert abs(linha_do(janela.categories) - y_opcoes) < 5
+        assert abs(linha_do(janela.sort_filter) - y_opcoes) < 5
+        assert abs(linha_do(janela.res_filter) - y_opcoes) < 5
+        assert abs(linha_do(janela.color_filter) - y_opcoes) < 5
+        assert abs(linha_do(janela.grid_size_label) - y_opcoes) < 5
+        assert abs(linha_do(janela.size_slider) - y_opcoes) < 5
+        assert abs(linha_do(janela.size_value) - y_opcoes) < 5
+        assert janela.sort_filter.parentWidget().objectName() == "optionsBar"
+        assert janela.search_box.parentWidget().objectName() == "topBarStrip"
+        assert all(botao.height() == 24 for botao in janela.categories.buttons.values())
         assert all(
             botao.objectName() == "toolbarCategory"
             for botao in janela.categories.buttons.values()
         )
         assert all(
-            botao.height() == 34 and botao.objectName() == "toolbarFilter"
+            botao.height() == 24 and botao.objectName() == "toolbarFilter"
             for botao in (janela.sort_filter, janela.res_filter, janela.color_filter)
         )
-        faixa_tipos = janela.sort_filter.parentWidget()
-        controles = (
-            janela.categories, janela.sort_filter,
-            janela.res_filter, janela.color_filter,
-        )
-        for controle in controles:
-            assert controle.geometry().right() < faixa_tipos.width()
+        faixa_opcoes = janela.options_bar
+        for controle in (
+            janela.categories, janela.sort_filter, janela.res_filter,
+            janela.color_filter, janela.size_slider, janela.size_value,
+        ):
+            assert controle.geometry().right() < faixa_opcoes.width()
         assert janela.sort_filter.geometry().left() > janela.categories.geometry().right()
         assert janela.res_filter.geometry().left() > janela.sort_filter.geometry().right()
         assert janela.color_filter.geometry().left() > janela.res_filter.geometry().right()
-        assert abs(linha_do(janela.size_slider) - y_grade) < 5
-        assert abs(linha_do(janela.size_value) - y_grade) < 5
-        assert janela.size_value.geometry().right() < janela.size_value.parentWidget().width()
-        assert janela.size_slider.geometry().right() < janela.size_slider.parentWidget().width()
+        assert abs(linha_do(janela.list_count) - y_caminho) < 5
+        assert abs(linha_do(janela.back_btn) - y_caminho) < 5
 
 
 def test_alca_do_slider_e_circular_e_cabe_no_widget(janela, qapp):
@@ -608,7 +615,7 @@ def test_alca_do_slider_e_circular_e_cabe_no_widget(janela, qapp):
         janela.size_slider,
     )
 
-    assert (handle.width(), handle.height()) == (18, 18)
+    assert (handle.width(), handle.height()) == (14, 14)
     assert handle.top() >= 0
     assert handle.bottom() < janela.size_slider.height()
 
@@ -644,28 +651,17 @@ def test_a_contagem_do_cabecalho_acompanha_o_filtro(janela, qapp):
 
 
 def test_a_marca_e_o_contexto_ficam_na_faixa_dos_menus(janela, qapp):
-    """Fatia 50. O mockup tinha marca + abas nesta faixa; as abas foram
-    descartadas (não correspondem a telas do app — Coleções é seção da
-    lateral, Duplicados é diálogo), mas a marca e o contexto entram.
-
-    `setCornerWidget` é o que permite isso sem trocar a QMenuBar por uma
-    barra própria, o que custaria atalho de teclado e navegação por Alt.
-
-    Fatia 67: os cinco menus saíram (viraram a SettingsWindow, aberta pela
-    engrenagem no pé do rail lateral — NÃO nesta faixa, ajuste pós-tela);
-    a faixa fica só com marca + contexto."""
-    from PySide6.QtCore import Qt as _Qt
-
+    """Na v2 a TopBar (36px) concentra marca, reindexação, seletor central,
+    busca e engrenagem, mantendo a QMenuBar oculta e sem ações."""
     barra = janela.menuBar()
-    esquerda = barra.cornerWidget(_Qt.Corner.TopLeftCorner)
-    direita = barra.cornerWidget(_Qt.Corner.TopRightCorner)
 
-    assert esquerda is not None, "a marca não está na faixa dos menus"
-    assert direita is janela._contexto_widget
-    assert janela.library_switcher.parent() is direita
-    assert janela.brand_context.parent() is direita
-    # A faixa de menus em si fica vazia — tudo virou a SettingsWindow.
+    assert janela.top_bar.brand_cell.parent() is janela.top_bar
+    assert janela.library_switcher.parent() is janela.top_bar.strip_host
+    assert janela.rescan_btn.parent() is janela.top_bar.strip_host
+    assert janela.search_box.parent() is janela.top_bar.strip_host
+    assert janela.top_bar.settings_btn.parent() is janela.top_bar.strip_host
     assert barra.actions() == []
+    assert not barra.isVisible()
 
 
 def test_o_contexto_mostra_a_biblioteca_e_o_modo(janela, qapp):
@@ -1232,33 +1228,19 @@ def test_sem_maximizacao_gravada_o_showEvent_nao_mexe(janela, monkeypatch):
 
 
 def test_o_seletor_de_biblioteca_boia_no_meio_da_faixa(janela, qapp):
-    """Pedido três vezes pelo Rafael, e as duas primeiras respostas minhas
-    não resolveram — vale um teste.
-
-    1ª (Fatia 78): pus `AlignVCenter` no layout. Não fez nada: o seletor
-       media 37px numa faixa de 37px, então não havia folga pra distribuir.
-    2ª (Fatia 95): encolhi o botão pra 29px. Continuou colado no topo, e a
-       medição mostrou por quê — o Qt encosta o widget do canto DIREITO da
-       barra de menus no alto (y=0, com os 13px sobrando embaixo), e como o
-       widget tinha a altura exata do botão, o alinhamento de dentro
-       continuava sem folga. O canto ESQUERDO, com a marca, o Qt centraliza
-       sozinho; as duas pontas não recebem o mesmo tratamento.
-
-    A correção é o widget do canto ter a altura da FAIXA. Este teste mede o
-    resultado — onde o botão cai — e não como ele foi obtido.
-    """
+    """O seletor de biblioteca flutua centralizado verticalmente na TopBar (36px)."""
     janela.show()
     qapp.processEvents()
 
-    barra = janela.menuBar()
+    faixa = janela.top_bar
     seletor = janela.library_switcher
-    topo = seletor.mapTo(janela, seletor.rect().topLeft()).y()
+    topo = seletor.mapTo(faixa, seletor.rect().topLeft()).y()
     sobra_cima = topo
-    sobra_baixo = barra.height() - topo - seletor.height()
+    sobra_baixo = faixa.height() - topo - seletor.height()
 
-    assert seletor.height() < barra.height(), (
+    assert seletor.height() < faixa.height(), (
         f"o seletor ocupa a faixa inteira ({seletor.height()}px de "
-        f"{barra.height()}px) — não há o que centralizar"
+        f"{faixa.height()}px) — não há o que centralizar"
     )
     assert abs(sobra_cima - sobra_baixo) <= 2, (
         f"o seletor não está centralizado na faixa: {sobra_cima}px acima e "

@@ -1743,7 +1743,7 @@ QProgressBar::chunk {
 /* Slider contínuo de tamanho da miniatura: trilho fino e alça circular.
  * Altura explícita no widget e no handle mantém o círculo inteiro visível. */
 QSlider::groove:horizontal {
-    height: 3px;
+    height: 4px;
     background: $border_frame;
     border-radius: 2px;
 }
