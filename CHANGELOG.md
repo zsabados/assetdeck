@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Visual redesign, grid header: at the library root, the "Toda a biblioteca" heading above the grid is hidden. The size control stays on the same line. Inside a folder it still shows "Nesta pasta". With no library, the navigation line is empty.
 - Visual redesign, sidebar (D5): the group titles (Pastas, Tags, Coleções, Smart Collections) are secondary grey, 11 px, weight 600, and their counters use regular weight. Folder, tag, collection and smart collection rows and the sidebar navigation buttons have a 5 px radius. The selected item stays a grey pill.
 - Visual redesign, details panel (D6): the panel is 264 px wide by default (was 244). The labels of the technical sheet sit in a fixed 88 px column, with the values aligned to the right. A saved panel width at the old default (244) moves to the new one on the next start; any other width you chose is kept.
+- Visual redesign, property fields (D6, carried over): in the details panel, the property fields have no border at rest and show the border on hover. Their background keeps them visible at rest, in both modes. Keyboard focus draws a 2 px blue border with no change in the field's size.
 
 ### Fixed
 - The window now opens right away even when the library folder is on an unreachable network share. The library check runs in the background; the "library moved" or "not found" dialogs appear over the window once it finishes, and scans only start after the library is confirmed.

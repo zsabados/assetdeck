@@ -676,6 +676,29 @@ QLineEdit:disabled, QPlainTextEdit:disabled, QTextEdit:disabled {
     color: $text_disabled;
 }
 
+/* Painel de detalhes (PROPOSTA D6): em repouso o contorno some e o fundo
+ * `$field_painel` é que mostra o campo; o contorno forte aparece no hover.
+ * Foco: 2 px na cor de foco, com 1 px a menos de padding para a caixa não
+ * mudar de tamanho. A ordem importa: rest, hover, focus (mesma especificidade). */
+#inspectorPanel QLineEdit, #inspectorPanel QPlainTextEdit, #inspectorPanel QTextEdit,
+#inspectorPanel QSpinBox, #inspectorPanel QDoubleSpinBox, #inspectorPanel QDateEdit {
+    background-color: $field_painel;
+    border: 1px solid transparent;
+}
+
+#inspectorPanel QLineEdit:hover, #inspectorPanel QPlainTextEdit:hover,
+#inspectorPanel QTextEdit:hover, #inspectorPanel QSpinBox:hover,
+#inspectorPanel QDoubleSpinBox:hover, #inspectorPanel QDateEdit:hover {
+    border: 1px solid $border_strong;
+}
+
+#inspectorPanel QLineEdit:focus, #inspectorPanel QPlainTextEdit:focus,
+#inspectorPanel QTextEdit:focus, #inspectorPanel QSpinBox:focus,
+#inspectorPanel QDoubleSpinBox:focus, #inspectorPanel QDateEdit:focus {
+    border: 2px solid $focus;
+    padding: 7px;
+}
+
 /* -------------------------------------------------------------- botões -- */
 
 QPushButton, QToolButton {

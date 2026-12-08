@@ -289,6 +289,15 @@ def test_o_campo_se_distingue_do_painel_nos_dois_modos():
         assert razao >= DEGRAU_MINIMO, f"{campo} some em {superficie} ({razao:.3f})"
 
 
+def test_campo_do_painel_se_distingue_do_fundo_do_painel_nos_dois_modos():
+    """PROPOSTA D6: sem contorno em repouso, o campo do painel só aparece pelo
+    fundo. O painel pinta `bg`, não `surface`, então o teste compara com ele."""
+    for modo, fundo in (("claro", theme.BG), ("escuro", theme.BG_DARK)):
+        campo = theme.build_tokens(theme.Variant(mode=modo))["field_painel"]
+        razao = theme.contrast_ratio(campo, fundo)
+        assert razao >= DEGRAU_MINIMO, f"campo {campo} some no fundo {fundo} ({razao:.3f}, {modo})"
+
+
 def test_a_pastilha_de_tipo_nao_usa_a_cor_de_destaque():
     """O card sem miniatura aparece dezenas de vezes ao mesmo tempo na grade.
     Pintá-lo de azul faria da AUSÊNCIA de miniatura o elemento mais gritante da
