@@ -36,8 +36,8 @@ def test_english_string_resolves(qapp):
     res2 = QCoreApplication.translate("SettingsWindow", "Configurações")
     assert res2 == "Settings"
 
-    res3 = QCoreApplication.translate("MainWindow", "Buscar assets")
-    assert res3 == "Search assets"
+    res3 = QCoreApplication.translate("MainWindow", "Buscar assets…")
+    assert res3 == "Search assets…"
 
     # Substituicao de marcadores com .arg()
     res4 = QCoreApplication.translate("ScanStats", "%1 novos").arg(42)
