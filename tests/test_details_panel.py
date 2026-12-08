@@ -296,3 +296,28 @@ def test_rotulos_da_ficha_tem_coluna_fixa_de_88(painel):
         linha = painel._kv_row(rotulo, QLabel("valor"))
         rot = linha.findChild(QLabel, "kvLabel")
         assert rot.minimumWidth() == rot.maximumWidth() == 88
+
+
+def test_propriedade_longa_nao_corta_a_borda_do_painel(painel, qapp):
+    """Regressão (Redesign D7): com nome e valor longos numa propriedade, o
+    conteúdo ficava mais largo que a rolagem (barra horizontal desligada) e
+    as bordas à direita eram cortadas. Confere no mínimo do splitter (224) e
+    no padrão (264)."""
+    from PySide6.QtWidgets import QScrollArea
+
+    defs = [
+        {"id": 1, "name": "Nome extremamente longo da propriedade de teste", "value_type": "text"},
+        {"id": 2, "name": "Peso", "value_type": "number"},
+    ]
+    painel.load_properties(defs, {1: "valor muito longo " * 8, 2: 2.5})
+    painel.sec_props.set_aberta(True)
+    painel.show()
+    scroll = painel.findChild(QScrollArea)
+
+    for largura in (224, 264):
+        painel.resize(largura, 900)
+        qapp.processEvents()
+        exigido = scroll.widget().minimumSizeHint().width()
+        visivel = scroll.viewport().width()
+        assert exigido <= visivel, f"conteúdo exige {exigido}px numa área de {visivel}px (painel {largura})"
+    painel.close()
