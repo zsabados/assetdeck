@@ -12,7 +12,6 @@ from PySide6.QtCore import QCoreApplication
 import pytest
 
 from assetdeck import config, i18n
-from assetdeck.ui.preferences_dialog import PreferencesDialog
 
 
 def test_translator_loads():
@@ -31,8 +30,8 @@ def test_english_string_resolves(qapp):
     installed = i18n.install_translator(qapp, "en")
     assert installed is not None
 
-    res1 = QCoreApplication.translate("PreferencesDialog", "Cena do render")
-    assert res1 == "Render scene"
+    res1 = QCoreApplication.translate("SettingsWindow", "Cor da luz ambiente")
+    assert res1 == "Ambient light color"
 
     res2 = QCoreApplication.translate("SettingsWindow", "Configurações")
     assert res2 == "Settings"
@@ -54,8 +53,8 @@ def test_fallback_works(qapp):
     """Ao desinstalar ou usar pt_BR, strings voltam para a fonte pt-BR."""
     i18n.install_translator(qapp, "pt_BR")
 
-    res1 = QCoreApplication.translate("PreferencesDialog", "Cena do render")
-    assert res1 == "Cena do render"
+    res1 = QCoreApplication.translate("SettingsWindow", "Cor da luz ambiente")
+    assert res1 == "Cor da luz ambiente"
 
     res2 = QCoreApplication.translate("MainWindow", "Buscar assets")
     assert res2 == "Buscar assets"
@@ -142,25 +141,44 @@ def test_get_effective_language(monkeypatch):
     assert i18n.get_effective_language({"language": ""}) == "pt_BR"
 
 
-def test_preferences_dialog_language_selector(qapp, tmp_path, monkeypatch):
-    """Testa selecao e persistencia de idioma no PreferencesDialog."""
-    monkeypatch.setenv("ASSETDECK_CONFIG_DIR", str(tmp_path))
+def test_settings_window_language_selector(qapp, tmp_path, monkeypatch):
+    """Testa selecao e persistencia de idioma na SettingsWindow."""
+    from assetdeck.db.connection import connect
+    from assetdeck.db.migrate import apply_migrations
+    from assetdeck.ui.main_window import MainWindow
+
+    monkeypatch.setenv("ASSETDECK_CONFIG_DIR", str(tmp_path / "cfg"))
+    monkeypatch.setenv("ASSETDECK_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("ASSETDECK_CACHE_DIR", str(tmp_path / "cache"))
+    config.ensure_dirs()
     cfg = config.load_config()
+    cfg["bridge_port"] = 0
     cfg["language"] = "pt_BR"
     config.save_config(cfg)
 
-    dlg = PreferencesDialog()
-    assert dlg.language_combo.currentData() == "pt_BR"
+    root = tmp_path / "lib"
+    root.mkdir()
+    conn = connect(config.db_path())
+    apply_migrations(conn)
+    w = MainWindow(conn, str(root), config.db_path(), config.thumbs_dir())
+    try:
+        sw = w.settings_window
+        assert sw.language_combo.currentData() == "pt_BR"
 
-    # Muda para ingles e salva
-    idx_en = dlg.language_combo.findData("en")
-    assert idx_en >= 0
-    dlg.language_combo.setCurrentIndex(idx_en)
-    dlg._salvar()
+        # Muda para ingles e salva na hora
+        idx_en = sw.language_combo.findData("en")
+        assert idx_en >= 0
+        sw.language_combo.setCurrentIndex(idx_en)
 
-    saved = config.load_config()
-    assert saved.get("language") == "en"
+        saved = config.load_config()
+        assert saved.get("language") == "en"
 
-    # Abre novamente e verifica que selecionou ingles
-    dlg2 = PreferencesDialog()
-    assert dlg2.language_combo.currentData() == "en"
+        # Abre novamente e verifica que selecionou ingles
+        w2 = MainWindow(conn, str(root), config.db_path(), config.thumbs_dir())
+        try:
+            assert w2.settings_window.language_combo.currentData() == "en"
+        finally:
+            w2.close()
+    finally:
+        w.close()
+        conn.close()

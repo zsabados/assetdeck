@@ -31,8 +31,8 @@ QMainWindow {
  * cantos inferiores são desenhados pelo QSS, com antialiasing. */
 QDialog {
     background-color: $bg;
-    border-bottom-left-radius: $radius_panel;
-    border-bottom-right-radius: $radius_panel;
+    border-bottom-left-radius: $radius_dialog;
+    border-bottom-right-radius: $radius_dialog;
 }
 
 QMessageBox#assetdeckMessageBox {
@@ -169,21 +169,6 @@ QLabel#cfgGrupo {
  * grupo: "Sair do AssetDeck" ficava encostado em "Abrir pasta de logs". */
 QLabel#cfgGrupoRisco {
     color: $danger;
-}
-
-QPushButton#danger {
-    color: $danger;
-    border: 1px solid $danger;
-}
-
-QPushButton#danger:hover {
-    background-color: $surface_raised;
-}
-
-QPushButton#danger:pressed {
-    background-color: $surface_sunken;
-    padding-top: 9px;
-    padding-bottom: 7px;
 }
 
 QWidget#settingsNavPanel {
@@ -794,6 +779,24 @@ QPushButton#primary:disabled {
     background-color: $surface;
     border: 1px solid $border;
     color: $text_disabled;
+}
+
+QPushButton#danger,
+QMessageBox#assetdeckMessageBox QPushButton#danger {
+    color: $danger;
+    border: 1px solid $danger;
+}
+
+QPushButton#danger:hover,
+QMessageBox#assetdeckMessageBox QPushButton#danger:hover {
+    background-color: $surface_raised;
+}
+
+QPushButton#danger:pressed,
+QMessageBox#assetdeckMessageBox QPushButton#danger:pressed {
+    background-color: $surface_sunken;
+    padding-top: 9px;
+    padding-bottom: 7px;
 }
 
 /* Pastilha totalmente arredondada (Fatia 76): botões de categoria (objetos,

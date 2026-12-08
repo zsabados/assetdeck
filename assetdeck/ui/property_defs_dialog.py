@@ -9,11 +9,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
-    QInputDialog,
     QListWidget,
     QListWidgetItem,
     QMenu,
-    QMessageBox,
     QPushButton,
     QVBoxLayout,
 )
@@ -80,13 +78,15 @@ class PropertyDefsDialog(QDialog):
         menu.exec(self.list.mapToGlobal(pos))
 
     def _nova(self) -> None:
-        nome, ok = QInputDialog.getText(self, self.tr("Nova propriedade"), self.tr("Nome:"))
+        nome, ok = dialog_chrome.ask_text(
+            self, self.tr("Nova propriedade"), self.tr("Nome:"), self.tr("Continuar")
+        )
         if not (ok and nome.strip()):
             return
         opcoes = [self.tr(v) for v in _TIPO_LABEL.values()]
-        label_tipo, ok = QInputDialog.getItem(
+        label_tipo, ok = dialog_chrome.ask_choice(
             self, self.tr("Tipo da propriedade"), self.tr("Tipo:"),
-            opcoes, 0, editable=False,
+            opcoes, self.tr("Criar"),
         )
         if not ok:
             return
@@ -97,32 +97,37 @@ class PropertyDefsDialog(QDialog):
         try:
             properties_repo.create_def(self._conn, nome, tipo_chave)
         except ValueError as exc:
-            QMessageBox.warning(self, self.tr("Não deu"), str(exc))
+            dialog_chrome.warn(self, self.tr("Não deu"), str(exc))
             return
         self.changed = True
         self._reload()
 
     def _renomear(self, def_id: int, atual: str) -> None:
-        nome, ok = QInputDialog.getText(self, self.tr("Renomear propriedade"), self.tr("Novo nome:"), text=atual)
+        nome, ok = dialog_chrome.ask_text(
+            self, self.tr("Renomear propriedade"), self.tr("Novo nome:"),
+            self.tr("Renomear"), text=atual,
+        )
         if not (ok and nome.strip()):
             return
         try:
             properties_repo.rename_def(self._conn, def_id, nome)
         except ValueError as exc:
-            QMessageBox.warning(self, self.tr("Não deu"), str(exc))
+            dialog_chrome.warn(self, self.tr("Não deu"), str(exc))
             return
         self.changed = True
         self._reload()
 
     def _excluir(self, def_id: int, nome: str) -> None:
-        resp = QMessageBox.question(
-            self, self.tr("Excluir propriedade"),
+        if dialog_chrome.confirm(
+            self,
+            self.tr("Excluir propriedade"),
             self.tr(
                 "Excluir '%1'? Os valores já preenchidos nos assets somem "
                 "da tela (o dado fica no banco, é soft delete, como tudo aqui)."
             ).arg(nome),
-        )
-        if resp == QMessageBox.StandardButton.Yes:
+            self.tr("Excluir"),
+            destructive=True,
+        ):
             properties_repo.soft_delete_def(self._conn, def_id)
             self.changed = True
             self._reload()

@@ -60,6 +60,7 @@ class RelocateDialog(QDialog):
 
         botoes = QDialogButtonBox()
         religar = botoes.addButton(self.tr("Religar selecionados"), QDialogButtonBox.ButtonRole.AcceptRole)
+        religar.setObjectName("primary")
         botoes.addButton(QDialogButtonBox.StandardButton.Cancel)
         religar.clicked.connect(self.accept)
         botoes.rejected.connect(self.reject)

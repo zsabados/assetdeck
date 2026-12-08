@@ -78,9 +78,11 @@ class QuickTagDialog(QDialog):
             itens[r["id"]] = item
         self.tree.expandAll()
 
-        botoes = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        botoes = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        aplicar = botoes.addButton(
+            self.tr("Aplicar tags"), QDialogButtonBox.ButtonRole.AcceptRole
         )
+        aplicar.setObjectName("primary")
         botoes.accepted.connect(self.accept)
         botoes.rejected.connect(self.reject)
 
@@ -258,8 +260,11 @@ class TagIconDialog(QDialog):
         sem.clicked.connect(self._limpar)
         layout.addWidget(sem)
 
-        botoes = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok
-                                  | QDialogButtonBox.StandardButton.Cancel)
+        botoes = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        aplicar = botoes.addButton(
+            self.tr("Aplicar ícone"), QDialogButtonBox.ButtonRole.AcceptRole
+        )
+        aplicar.setObjectName("primary")
         botoes.accepted.connect(self._confirmar)
         botoes.rejected.connect(self.reject)
         dialog_chrome.prepare_actions(botoes)

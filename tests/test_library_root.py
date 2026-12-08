@@ -126,6 +126,7 @@ def test_abertura_com_biblioteca_no_lugar_nao_abre_dialogo(conn, tmp_path, qapp,
     from PySide6.QtWidgets import QMessageBox
 
     from assetdeck import app as app_mod
+    from assetdeck.ui import dialog_chrome
 
     raiz = tmp_path / "lib"
     raiz.mkdir()
@@ -138,6 +139,9 @@ def test_abertura_com_biblioteca_no_lugar_nao_abre_dialogo(conn, tmp_path, qapp,
 
     monkeypatch.setattr(QMessageBox, "warning", _dialogo)
     monkeypatch.setattr(QMessageBox, "question", _dialogo)
+    monkeypatch.setattr(dialog_chrome, "warn", _dialogo)
+    monkeypatch.setattr(dialog_chrome, "confirm", _dialogo)
+    monkeypatch.setattr(dialog_chrome, "inform", _dialogo)
     res = library_root.resolve(raiz)
     app_mod._ao_checar_biblioteca(win, conn, {"scan_on_startup": False}, raiz, res)
 

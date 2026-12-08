@@ -811,27 +811,25 @@ class _PopupCornerMask:
 
     @staticmethod
     def _prepare_dialog(dialog, button_box_type, message_box_type) -> None:
-        """Aplica a faixa de ações comum e rótulos em português."""
+        """Aplica a faixa de ações comum e verbos em português (sem OK/Sim/Não)."""
+        from PySide6.QtCore import QCoreApplication
         from PySide6.QtWidgets import QDialogButtonBox, QMessageBox
 
         if isinstance(dialog, QMessageBox) and not dialog.objectName():
             dialog.setObjectName("assetdeckMessageBox")
 
         textos = {
-            QDialogButtonBox.StandardButton.Ok: "OK",
-            QDialogButtonBox.StandardButton.Cancel: "Cancelar",
-            QDialogButtonBox.StandardButton.Close: "Fechar",
-            QDialogButtonBox.StandardButton.Yes: "Sim",
-            QDialogButtonBox.StandardButton.No: "Não",
-            QDialogButtonBox.StandardButton.Apply: "Aplicar",
-            QDialogButtonBox.StandardButton.Save: "Salvar",
-            QDialogButtonBox.StandardButton.Discard: "Descartar",
-            QDialogButtonBox.StandardButton.Abort: "Interromper",
-            QDialogButtonBox.StandardButton.Retry: "Tentar novamente",
-            QDialogButtonBox.StandardButton.Ignore: "Ignorar",
-            QDialogButtonBox.StandardButton.Open: "Abrir",
-            QDialogButtonBox.StandardButton.Reset: "Redefinir",
-            QDialogButtonBox.StandardButton.RestoreDefaults: "Restaurar padrão",
+            QDialogButtonBox.StandardButton.Cancel: QCoreApplication.translate("Theme", "Cancelar"),
+            QDialogButtonBox.StandardButton.Close: QCoreApplication.translate("Theme", "Fechar"),
+            QDialogButtonBox.StandardButton.Apply: QCoreApplication.translate("Theme", "Aplicar"),
+            QDialogButtonBox.StandardButton.Save: QCoreApplication.translate("Theme", "Salvar"),
+            QDialogButtonBox.StandardButton.Discard: QCoreApplication.translate("Theme", "Descartar"),
+            QDialogButtonBox.StandardButton.Abort: QCoreApplication.translate("Theme", "Interromper"),
+            QDialogButtonBox.StandardButton.Retry: QCoreApplication.translate("Theme", "Tentar novamente"),
+            QDialogButtonBox.StandardButton.Ignore: QCoreApplication.translate("Theme", "Ignorar"),
+            QDialogButtonBox.StandardButton.Open: QCoreApplication.translate("Theme", "Abrir"),
+            QDialogButtonBox.StandardButton.Reset: QCoreApplication.translate("Theme", "Redefinir"),
+            QDialogButtonBox.StandardButton.RestoreDefaults: QCoreApplication.translate("Theme", "Restaurar padrão"),
         }
 
         for caixa in dialog.findChildren(button_box_type):

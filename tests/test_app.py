@@ -109,8 +109,10 @@ def test_biblioteca_fora_do_lugar_nao_varre_e_dialogo_usa_a_janela(qapp, tmp_pat
     win.start_scan = lambda: varreduras.append(1)
     fechamentos = []
     win.close = lambda: fechamentos.append(1)
+    from assetdeck.ui import dialog_chrome
+
     pais = []
-    monkeypatch.setattr(QMessageBox, "warning", lambda parent, *a: pais.append(parent))
+    monkeypatch.setattr(dialog_chrome, "warn", lambda parent, *a, **k: pais.append(parent))
     monkeypatch.setattr(escolher_pasta_mod, "escolher_pasta", lambda *a: "")
     salvos = []
     monkeypatch.setattr(config, "save_config", lambda c: salvos.append(c))
@@ -135,8 +137,9 @@ def test_repontar_salva_config_e_fecha_para_reabrir(qapp, tmp_path, monkeypatch)
     win.start_scan = lambda: varreduras.append(1)
     fechamentos = []
     win.close = lambda: fechamentos.append(1)
-    monkeypatch.setattr(QMessageBox, "question",
-                        lambda *a: QMessageBox.StandardButton.Yes)
+    from assetdeck.ui import dialog_chrome
+
+    monkeypatch.setattr(dialog_chrome, "confirm", lambda *a, **k: True)
     repontados = []
     monkeypatch.setattr(library_root, "repoint",
                         lambda c, antigo, novo_: repontados.append((antigo, novo_)) or 1)
@@ -216,7 +219,9 @@ def test_cancelar_biblioteca_fora_do_lugar_mantem_varredura_bloqueada(qapp, tmp_
     win, conn, cfg = _janela_com_biblioteca(tmp_path, monkeypatch, lib)
     varreduras = []
     win.start_scan = lambda: varreduras.append(1)
-    monkeypatch.setattr(QMessageBox, "warning", lambda *a: None)
+    from assetdeck.ui import dialog_chrome
+
+    monkeypatch.setattr(dialog_chrome, "warn", lambda *a, **k: None)
     monkeypatch.setattr(escolher_pasta_mod, "escolher_pasta", lambda *a: "")
     ausente = library_root.Resolution(configured=lib, found=None)
 
@@ -242,7 +247,9 @@ def test_resultado_espera_dialogo_modal_fechar(qapp, tmp_path, monkeypatch):
     repontados = []
     monkeypatch.setattr(library_root, "repoint",
                         lambda c, antigo, novo_: repontados.append(novo_) or 1)
-    monkeypatch.setattr(QMessageBox, "question", lambda *a: QMessageBox.StandardButton.Yes)
+    from assetdeck.ui import dialog_chrome
+
+    monkeypatch.setattr(dialog_chrome, "confirm", lambda *a, **k: True)
     monkeypatch.setattr(config, "save_config", lambda c: None)
     movida = library_root.Resolution(configured=lib, found=novo)
 

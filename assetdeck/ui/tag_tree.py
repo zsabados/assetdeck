@@ -11,16 +11,14 @@ import sqlite3
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import (
     QColorDialog,
-    QInputDialog,
     QMenu,
-    QMessageBox,
     QTreeWidget,
     QTreeWidgetItem,
     QTreeWidgetItemIterator,
 )
 
 from assetdeck.db.repos import tags as tags_repo
-from assetdeck.ui import tag_icons
+from assetdeck.ui import dialog_chrome, tag_icons
 from assetdeck.ui.tag_dialogs import AliasDialog, TagIconDialog
 
 log = logging.getLogger(__name__)
@@ -178,13 +176,17 @@ class TagTree(QTreeWidget):
         menu.exec(self.mapToGlobal(pos))
 
     def _nova(self, parent_id: int | None) -> None:
-        nome, ok = QInputDialog.getText(self, self.tr("Nova tag"), self.tr("Nome da tag:"))
+        nome, ok = dialog_chrome.ask_text(
+            self, self.tr("Nova tag"), self.tr("Nome da tag:"), self.tr("Criar")
+        )
         if ok and nome.strip():
             tags_repo.create(self._conn, nome, parent_id=parent_id)
             self.structure_changed.emit()
 
     def _renomear(self, tag_id: int, atual: str) -> None:
-        nome, ok = QInputDialog.getText(self, self.tr("Renomear tag"), self.tr("Novo nome:"), text=atual)
+        nome, ok = dialog_chrome.ask_text(
+            self, self.tr("Renomear tag"), self.tr("Novo nome:"), self.tr("Renomear"), text=atual
+        )
         if ok and nome.strip():
             tags_repo.rename(self._conn, tag_id, nome)
             self.structure_changed.emit()
@@ -218,13 +220,15 @@ class TagTree(QTreeWidget):
             self.structure_changed.emit()
 
     def _excluir(self, tag_id: int, nome: str) -> None:
-        resp = QMessageBox.question(
-            self, self.tr("Excluir tag"),
+        if dialog_chrome.confirm(
+            self,
+            self.tr("Excluir tag"),
             self.tr(
                 "Excluir a tag '%1' e todas as subtags?\n"
                 "(Os assets continuam intactos; é soft delete, como tudo aqui.)"
             ).arg(nome),
-        )
-        if resp == QMessageBox.StandardButton.Yes:
+            self.tr("Excluir"),
+            destructive=True,
+        ):
             tags_repo.soft_delete(self._conn, tag_id)
             self.structure_changed.emit()

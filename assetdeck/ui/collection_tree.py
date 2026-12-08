@@ -10,15 +10,14 @@ import sqlite3
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QInputDialog,
     QMenu,
-    QMessageBox,
     QTreeWidget,
     QTreeWidgetItem,
     QTreeWidgetItemIterator,
 )
 
 from assetdeck.db.repos import collections as collections_repo
+from assetdeck.ui import dialog_chrome
 from assetdeck.ui.asset_grid import MIME_ASSETS
 
 log = logging.getLogger(__name__)
@@ -127,25 +126,31 @@ class CollectionTree(QTreeWidget):
         menu.exec(self.mapToGlobal(pos))
 
     def _nova(self, parent_id: int | None) -> None:
-        nome, ok = QInputDialog.getText(self, self.tr("Nova coleção"), self.tr("Nome da coleção:"))
+        nome, ok = dialog_chrome.ask_text(
+            self, self.tr("Nova coleção"), self.tr("Nome da coleção:"), self.tr("Criar")
+        )
         if ok and nome.strip():
             collections_repo.create(self._conn, nome, parent_id=parent_id)
             self.structure_changed.emit()
 
     def _renomear(self, collection_id: int, atual: str) -> None:
-        nome, ok = QInputDialog.getText(self, self.tr("Renomear coleção"), self.tr("Novo nome:"), text=atual)
+        nome, ok = dialog_chrome.ask_text(
+            self, self.tr("Renomear coleção"), self.tr("Novo nome:"), self.tr("Renomear"), text=atual
+        )
         if ok and nome.strip():
             collections_repo.rename(self._conn, collection_id, nome)
             self.structure_changed.emit()
 
     def _excluir(self, collection_id: int, nome: str) -> None:
-        resp = QMessageBox.question(
-            self, self.tr("Excluir coleção"),
+        if dialog_chrome.confirm(
+            self,
+            self.tr("Excluir coleção"),
             self.tr(
                 "Excluir a coleção '%1' e todas as subcoleções?\n"
                 "(Os assets continuam intactos; é soft delete, como tudo aqui.)"
             ).arg(nome),
-        )
-        if resp == QMessageBox.StandardButton.Yes:
+            self.tr("Excluir"),
+            destructive=True,
+        ):
             collections_repo.soft_delete(self._conn, collection_id)
             self.structure_changed.emit()

@@ -9,14 +9,13 @@ import sqlite3
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QInputDialog,
     QListWidget,
     QListWidgetItem,
     QMenu,
-    QMessageBox,
 )
 
 from assetdeck.db.repos import smart_collections as smart_repo
+from assetdeck.ui import dialog_chrome
 
 log = logging.getLogger(__name__)
 
@@ -76,19 +75,21 @@ class SmartCollectionPanel(QListWidget):
         menu.exec(self.mapToGlobal(pos))
 
     def _salvar(self) -> None:
-        nome, ok = QInputDialog.getText(
+        nome, ok = dialog_chrome.ask_text(
             self,
             self.tr("Salvar coleção inteligente"),
             self.tr("Nome (ex.: 'HDRIs com nota ≥ 4'):"),
+            self.tr("Salvar"),
         )
         if ok and nome.strip():
             self.save_requested.emit(nome.strip())
 
     def _renomear(self, smart_id: int, atual: str) -> None:
-        nome, ok = QInputDialog.getText(
+        nome, ok = dialog_chrome.ask_text(
             self,
             self.tr("Renomear"),
             self.tr("Novo nome:"),
+            self.tr("Renomear"),
             text=atual,
         )
         if ok and nome.strip():
@@ -96,11 +97,12 @@ class SmartCollectionPanel(QListWidget):
             self.structure_changed.emit()
 
     def _excluir(self, smart_id: int, nome: str) -> None:
-        resp = QMessageBox.question(
+        if dialog_chrome.confirm(
             self,
             self.tr("Excluir coleção inteligente"),
             self.tr("Excluir '%1'? (Os filtros salvos somem; nenhum asset é afetado.)").arg(nome),
-        )
-        if resp == QMessageBox.StandardButton.Yes:
+            self.tr("Excluir"),
+            destructive=True,
+        ):
             smart_repo.soft_delete(self._conn, smart_id)
             self.structure_changed.emit()

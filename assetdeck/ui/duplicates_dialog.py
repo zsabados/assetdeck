@@ -82,6 +82,7 @@ class DuplicatesDialog(QDialog):
 
         botoes = QDialogButtonBox()
         ocultar = botoes.addButton(self.tr("Ocultar selecionados"), QDialogButtonBox.ButtonRole.AcceptRole)
+        ocultar.setObjectName("primary")
         botoes.addButton(QDialogButtonBox.StandardButton.Cancel)
         ocultar.clicked.connect(self.accept)
         botoes.rejected.connect(self.reject)
