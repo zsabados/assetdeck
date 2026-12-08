@@ -726,6 +726,10 @@ class DetailsPanel(QWidget):
                 w = QDoubleSpinBox()
                 w.setRange(-1_000_000_000, 1_000_000_000)
                 w.setDecimals(4)
+                # Sem isto, a largura mínima vem do texto do maior valor possível
+                # (±1e9) e estoura o painel de 224 px. Com Ignored o campo ocupa o
+                # espaço que sobra; um valor muito longo corta na ponta, sem alargar.
+                w.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
                 w.setValue(float(valor) if valor is not None else 0.0)
                 w.editingFinished.connect(
                     lambda pid=pid, w=w: self._emit_property(pid, w.value())

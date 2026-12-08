@@ -1189,6 +1189,34 @@ QComboBox::down-arrow {
     height: 11px;
 }
 
+/* Setas de data e de números: sem estilo, o Fusion desenhava um bloco branco
+ * com borda escura. Cada subcontrole tem `image:` (regra 2 do cabeçalho). */
+QDateEdit::drop-down {
+    border: none;
+    background: transparent;
+    image: url($chevron_icon);
+    width: 16px;
+}
+
+QSpinBox::up-button, QSpinBox::down-button,
+QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
+    border: none;
+    background: transparent;
+    width: 12px;
+}
+
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
+    image: url($chevron_up_icon);
+    width: 9px;
+    height: 9px;
+}
+
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
+    image: url($chevron_icon);
+    width: 9px;
+    height: 9px;
+}
+
 /* O popup do combo é uma JANELA separada: não herda o fundo do card e
  * ficaria branco-padrão sem esta regra. */
 QComboBox QAbstractItemView {

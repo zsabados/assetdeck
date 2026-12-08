@@ -627,6 +627,41 @@ def test_qdialog_arredonda_a_base_no_qss(tema_isolado):
     assert "border:" not in qss_dialog
 
 
+@pytest.mark.parametrize("modo", theme.MODES)
+@pytest.mark.parametrize("campo", ["data", "numero"])
+def test_setas_de_data_e_numero_nao_viram_bloco_escuro(tema_isolado, modo, campo):
+    """Defeito visto na tela (painel de detalhes): sem regra para os subcontroles
+    (`::drop-down`, `::up-button`), o Fusion desenhava a seta como bloco branco
+    com borda escura. Pixel real: as colunas junto à borda têm de ser da cor do campo."""
+    from PySide6.QtCore import QDate
+    from PySide6.QtGui import QColor
+    from PySide6.QtWidgets import QDateEdit, QDoubleSpinBox
+
+    variante = theme.Variant(mode=modo)
+    theme.apply_theme(tema_isolado, variante)
+    cor_campo = theme.build_tokens(variante)["field"]
+
+    if campo == "data":
+        widget = QDateEdit()
+        widget.setCalendarPopup(True)
+        widget.setDate(QDate(2026, 1, 2))
+    else:
+        widget = QDoubleSpinBox()
+        widget.setValue(1.5)
+    widget.resize(200, 36)
+    widget.show()
+    tema_isolado.processEvents()
+    img = widget.grab().toImage()
+    w, h = img.width(), img.height()
+    fundo = QColor(cor_campo)
+    for x in (w - 3, w - 2):
+        for y in range(h // 2 - 3, h // 2 + 4):
+            cor = QColor(img.pixelColor(x, y))
+            assert abs(cor.red() - fundo.red()) + abs(cor.green() - fundo.green()) \
+                + abs(cor.blue() - fundo.blue()) <= 16, (x, y, cor.name())
+    widget.close()
+
+
 def test_apply_theme_configura_o_app(tema_isolado):
     from PySide6.QtGui import QFontDatabase
 

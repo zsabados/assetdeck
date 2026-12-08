@@ -22,6 +22,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Redesign visual, painel de detalhes: o conteúdo não é mais cortado na borda direita quando os campos de propriedade estão abertos. Nomes longos de propriedade são cortados com reticências (o nome inteiro fica na dica de ferramenta), e o campo desce para baixo do rótulo quando não cabe. Vale na largura padrão e no mínimo de 224 px.
 
 ### Corrigido
+- As setas dos campos de data e de número (painel de detalhes e configurações) são desenhadas nas cores do tema. Antes eram um bloco branco com borda escura. Um campo de número de propriedade não alarga mais o painel: um valor muito longo é cortado na borda de um painel estreito.
 - A janela agora abre na hora mesmo quando a pasta da biblioteca está num compartilhamento de rede fora do ar. A checagem da biblioteca roda em segundo plano; os diálogos de "biblioteca mudou de lugar" ou "não encontrada" aparecem sobre a janela quando ela termina, e a varredura automática só começa depois que a biblioteca é confirmada.
 - Varrer um ponto de montagem vazio não marca mais todos os assets como sumidos.
 
