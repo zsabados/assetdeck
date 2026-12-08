@@ -1222,7 +1222,7 @@ QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
 QComboBox QAbstractItemView {
     background-color: $popover;
     border: 1px solid $border;
-    border-radius: $radius_control;
+    border-radius: $radius_menu;
     padding: $pad_s;
     color: $text;
     selection-background-color: $selection;
@@ -1419,14 +1419,14 @@ QMenuBar::item:selected {
 QMenu {
     background-color: $popover;
     border: 1px solid $border;
-    border-radius: $radius_card;
+    border-radius: $radius_menu;
     padding: $pad_s;
     color: $text;
 }
 
 QMenu::item {
     padding: 6px 22px 6px 12px;
-    border-radius: $radius_control;
+    border-radius: $radius_item;
 }
 
 QMenu::item:selected {
@@ -1454,7 +1454,7 @@ QMenu#filterPopup::item {
     min-height: 22px;
     padding: 8px 28px 8px 12px;
     margin: 0;
-    border-radius: $radius_control;
+    border-radius: $radius_item;
 }
 
 QToolTip {
