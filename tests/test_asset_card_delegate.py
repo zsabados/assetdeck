@@ -301,7 +301,11 @@ def test_set_icon_size_mantem_view_modelo_e_delegate_sincronizados(grid):
     assert modelo._icon_px == 220
     assert view.itemDelegate()._cell == esperado
     assert view.iconSize().width() == 220
-    assert view.gridSize() == esperado
+    # A célula da grade estica para fechar a largura (ver `_encaixa_colunas`):
+    # a altura é a do card, e a largura nunca fica menor que a do card.
+    assert view._cell_nominal == esperado
+    assert view.gridSize().height() == esperado.height()
+    assert view.gridSize().width() >= esperado.width()
 
 
 def test_set_icon_size_respeita_os_limites(grid):

@@ -174,3 +174,32 @@ def test_outros_programas_caem_em_modelos(qapp):
                  "cena.usdc", "cena.usdz", "anim.abc"):
         tipo = classify(Path(nome))
         assert category_of(tipo).key == "modelos", f"{nome} -> {tipo}"
+
+
+def test_contagem_de_seis_digitos_fica_dentro_da_pastilha(qapp):
+    """Bug na tela: a moldura do chip era desenhada só até onde começava o
+    número, e a contagem saía pela borda ("Tudo 140"). Com a biblioteca de
+    70k+ o número tem 5 ou 6 dígitos. Prova por pixel: logo à direita da
+    contagem, o chip marcado tem que estar pintado com o acento, não vazado."""
+    from PySide6.QtGui import QColor
+
+    from assetdeck.ui import theme
+
+    b = CategoryBar()
+    b.setStyleSheet(theme.build_qss())
+    for botao in b.buttons.values():
+        botao.reload({}, 0)
+    b.update_counts({"modelos": 123456, "materiais": 654321, "imagens": 0,
+                     "hdris": 0, "vetores": 0, "documentos": 0})
+    b.resize(1400, 40)
+    b.show()
+    qapp.processEvents()
+
+    acento = QColor(theme.current_colors()["accent"]).name()
+    for botao in (b.all_btn, b.buttons["modelos"]):
+        botao.setChecked(True)
+        qapp.processEvents()
+        img = botao.grab().toImage()
+        x = botao._count_label.geometry().right() + 2
+        y = botao.height() // 2
+        assert QColor(img.pixelColor(x, y)).name() == acento, botao.text()

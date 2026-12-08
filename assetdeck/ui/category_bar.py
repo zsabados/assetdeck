@@ -16,7 +16,7 @@ from __future__ import annotations
 import sqlite3
 
 from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPalette
+from PySide6.QtGui import QColor, QIcon, QPalette
 from PySide6.QtWidgets import (
     QCheckBox,
     QHBoxLayout,
@@ -38,6 +38,25 @@ def _set_label_color(label: QLabel, hex_color: str) -> None:
     pal = label.palette()
     pal.setColor(QPalette.ColorRole.WindowText, QColor(hex_color))
     label.setPalette(pal)
+
+
+def _pinta_chip(botao: QToolButton, reserva: int) -> None:
+    """Moldura e seta na área inteira do chip; só ícone e texto recuam `reserva`
+    pixels pela direita, para caber a contagem. Recuar o retângulo todo fazia
+    a borda parar antes do número."""
+    from PySide6.QtWidgets import QStyle, QStyleOptionToolButton, QStylePainter
+
+    p = QStylePainter(botao)
+    moldura = QStyleOptionToolButton()
+    botao.initStyleOption(moldura)
+    moldura.text = ""
+    moldura.icon = QIcon()
+    p.drawComplexControl(QStyle.ComplexControl.CC_ToolButton, moldura)
+
+    conteudo = QStyleOptionToolButton()
+    botao.initStyleOption(conteudo)
+    conteudo.rect = conteudo.rect.adjusted(0, 0, -reserva, 0)
+    p.drawControl(QStyle.ControlElement.CE_ToolButtonLabel, conteudo)
 
 
 class _AllCategoryButton(QToolButton):
@@ -84,14 +103,7 @@ class _AllCategoryButton(QToolButton):
         self._count_label.setGeometry(x, y, cs.width(), cs.height())
 
     def paintEvent(self, event) -> None:  # noqa: N802
-        # Desenha texto deslocado à esquerda para abrir espaço ao contador.
-        from PySide6.QtWidgets import QStyle, QStyleOptionToolButton, QStylePainter
-
-        p = QStylePainter(self)
-        opt = QStyleOptionToolButton()
-        self.initStyleOption(opt)
-        opt.rect = opt.rect.adjusted(0, 0, -(self._count_label.sizeHint().width() + 6), 0)
-        p.drawComplexControl(QStyle.ComplexControl.CC_ToolButton, opt)
+        _pinta_chip(self, self._count_label.sizeHint().width() + 6)
 
     def refresh_theme(self) -> None:
         pal = theme.current_colors()
@@ -252,15 +264,8 @@ class CategoryButton(QToolButton):
         self._sync_icon()
 
     def paintEvent(self, event) -> None:  # noqa: N802
-        from PySide6.QtWidgets import QStyle, QStyleOptionToolButton, QStylePainter
-
-        p = QStylePainter(self)
-        opt = QStyleOptionToolButton()
-        self.initStyleOption(opt)
-        # Deixa espaço entre o texto e a setinha para o contador mono.
-        cw = self._count_label.sizeHint().width()
-        opt.rect = opt.rect.adjusted(0, 0, -(cw + 6), 0)
-        p.drawComplexControl(QStyle.ComplexControl.CC_ToolButton, opt)
+        # Contador + 4px + setinha (14px) à direita: o texto recua por tudo isso.
+        _pinta_chip(self, self._count_label.sizeHint().width() + 18)
 
 
 class CategoryBar(QWidget):

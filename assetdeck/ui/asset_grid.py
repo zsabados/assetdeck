@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Signal
 
-from PySide6.QtCore import QAbstractListModel, QDir, QMimeData, QModelIndex, QRect, QSize, Qt
+from PySide6.QtCore import QAbstractListModel, QDir, QEvent, QMimeData, QModelIndex, QRect, QSize, Qt
 from PySide6.QtGui import QColor, QDrag, QPainter, QPixmap, QPixmapCache
 from PySide6.QtWidgets import QListView
 
@@ -494,7 +494,9 @@ class AssetGridView(QListView):
         # para cima ao anexar um preview (bug relatado pelo Rafael).
         self.setLayoutMode(QListView.LayoutMode.SinglePass)
         self.setUniformItemSizes(True)
+        self._cell_nominal = CELL  # célula de `cell_for_icon`, antes de esticar
         self.setGridSize(CELL)
+        self.viewport().installEventFilter(self)  # largura muda também com scrollbar
         self.setIconSize(QSize(ICON, ICON))
         self.setWordWrap(True)
         self.setSpacing(4)
@@ -538,9 +540,9 @@ class AssetGridView(QListView):
         """Muda o tamanho das miniaturas ao vivo — grade, modelo e delegate
         têm de mudar JUNTOS (é `cell_for_icon` quem garante isso)."""
         px = max(MIN_ICON, min(MAX_ICON, px))
-        cell = cell_for_icon(px)
+        self._cell_nominal = cell_for_icon(px)
         self.setIconSize(QSize(px, px))
-        self.setGridSize(cell)
+        self.setGridSize(self._cell_nominal)
 
         delegate = self.itemDelegate()
         if hasattr(delegate, "set_icon_size"):
@@ -553,6 +555,27 @@ class AssetGridView(QListView):
         # uniformItemSizes cacheia o tamanho antigo; sem isto a grade só
         # relayouta no próximo scroll/resize.
         self.doItemsLayout()
+        self._encaixa_colunas()
+
+    def _encaixa_colunas(self) -> None:
+        """Estica o passo entre colunas para espalhá-las pela largura livre.
+        O card continua no tamanho nominal (o delegate não muda): a sobra vira
+        espaço entre as colunas, e a miniatura não muda com a largura."""
+        nominal = self._cell_nominal
+        # O Qt conta colunas sobre a largura menos o spacing; sem descontar, um
+        # passo que divide a largura exata perde uma coluna.
+        disponivel = self.viewport().width() - self.spacing()
+        colunas = max(1, disponivel // nominal.width())
+        celula = QSize(max(nominal.width(), disponivel // colunas), nominal.height())
+        if self.gridSize() != celula:
+            self.setGridSize(celula)
+            # uniformItemSizes cacheia o tamanho antigo (mesmo motivo de set_icon_size).
+            self.doItemsLayout()
+
+    def eventFilter(self, obj, event) -> bool:  # noqa: N802
+        if obj is self.viewport() and event.type() == QEvent.Type.Resize:
+            self._encaixa_colunas()
+        return super().eventFilter(obj, event)
 
     # ---- feedback de clique no card (Fatia 74) ----
 
