@@ -45,7 +45,7 @@ OPCOES = {
     "background": [("Liso", "liso"), ("Com grão de papel", "grao")],
     "separation": [("Quase nenhuma", "sutil"), ("Média", "media"), ("Marcada", "forte")],
     "radius": [("Discretos (12px)", "discreto"), ("Marcantes (18px)", "marcante")],
-    "font": [("Manrope", "manrope"), ("Inter", "inter"), ("Padrão do sistema", "sistema")],
+    "font": [("Inter", "inter"), ("Manrope", "manrope"), ("Padrão do sistema", "sistema")],
     "mode": [("Claro", "claro"), ("Escuro", "escuro")],  # Fatia 43
 }
 

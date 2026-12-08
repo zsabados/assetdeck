@@ -19,6 +19,7 @@
 /* ---------------------------------------------------------------- base -- */
 
 QWidget {
+    font-family: $font_family;
     color: $text;
     font-size: $font_size;
 }
@@ -109,27 +110,39 @@ QFrame#breadcrumbDivider {
     background-color: $hairline;
 }
 
-/* ---------------------------------------------- painel de detalhes (F48) -- */
+/* ---------------------------------------------- painel de detalhes (D6) -- */
 
 /* Moldura da miniatura. Existe mesmo vazia: sem ela, um painel sem asset
- * selecionado é um buraco de 200px com um texto boiando no meio. */
+ * selecionado é um buraco com um texto boiando no meio. */
 QLabel#previewTile {
-    background-color: $field;
-    border: 1px solid $border;
-    border-radius: $radius_card;
+    background-color: $bg_subtle;
+    border: 1px solid $border_frame;
+    border-radius: $radius_item;
     color: $text_muted;
 }
 
-/* Ficha técnica: rótulo apagado, valor na cor do texto. O contraste entre os
- * dois é o que deixa varrer a coluna de valores sem ler os rótulos. */
+QLabel#previewResBadge {
+    font-family: $font_family_mono;
+    font-size: 10px;
+    font-weight: 600;
+    background-color: $popover;
+    border: 1px solid $border_frame;
+    border-radius: $radius_xs;
+    color: $text;
+    padding: 1px 5px;
+}
+
+/* Ficha técnica: rótulo secundário à esquerda, valor mono à direita. */
 QLabel#kvLabel {
-    color: $text_muted;
+    color: $text_secondary;
     font-size: $font_size_small;
 }
 
 QLabel#kvValue {
+    font-family: $font_family_mono;
     color: $text;
     font-size: $font_size_small;
+    font-weight: 500;
 }
 
 /* -------------------------------------------- configurações (Fatia 80) -- */
@@ -208,53 +221,73 @@ QLabel#chipForte {
     font-weight: 600;
 }
 
-/* Cabeçalho de seção colapsável (Fatia 79). Linha inteira clicável, com o
- * mesmo realce de hover dos outros itens do app. */
+/* Cabeçalho de seção colapsável do inspetor (plano, 25px, sutil). */
 QWidget#secHeader {
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: $radius_control;
+    min-height: 25px;
+    max-height: 25px;
+    background-color: $bg_subtle;
+    border: none;
+    border-bottom: 1px solid $border_divider;
+    border-radius: 0px;
 }
 
 QWidget#secHeader:hover {
     background-color: $surface_raised;
-    border: 1px solid $border;
+    border: none;
+    border-bottom: 1px solid $border_divider;
 }
 
 QLabel#secTitulo {
-    color: $text_muted;
+    color: $text_secondary;
     font-size: $font_size_small;
     font-weight: 600;
-    letter-spacing: .5px;
 }
 
-/* Contador da seção: é ele que faz FECHAR valer a pena — dá pra saber que há
- * 3 tags sem abrir. Fica na pastilha suave do destaque quando há o que
- * contar. */
 QLabel#secContador {
-    background-color: $accent_soft;
-    color: $accent_text;
-    border-radius: 8px;
-    padding: 0 7px;
-    font-size: $font_size_small;
-    font-weight: 600;
+    font-family: $font_family_mono;
+    background: transparent;
+    color: $text_muted;
+    border-radius: 0px;
+    padding: 0;
+    font-size: $font_size_mono;
+    font-weight: 500;
 }
 
-/* Ações em ícone ao lado do botão principal (Fatia 79) — quadradas, pra não
- * competirem em largura com o "Abrir". */
+/* Ações em ícone ao lado do botão principal ("Abrir"). */
 QPushButton#acaoIcone {
-    padding: 8px 10px;
-    min-width: 16px;
+    padding: 0;
+    min-width: 25px;
+    border-radius: $radius_item;
 }
 
 QPushButton#acaoIcone:checked {
-    background-color: $accent_soft;
-    border: 1px solid transparent;
+    background-color: $accent_tint;
+    border: 1px solid $accent;
 }
 
-/* Cabeçalho da lista (faixa 3 do topo, Fatia 46): o escopo em destaque e a
- * contagem apagada ao lado. O contraste entre os dois é o que faz a linha ser
- * lida como "título + apoio" em vez de duas informações concorrendo. */
+/* Cabeçalho da barra de centro / inspetor / navegador (30px). */
+QFrame#panelHeaderBar, QFrame#centerHeaderBar {
+    background-color: $surface;
+    border-bottom: 1px solid $border_frame;
+}
+
+QLabel#panelHeaderTitle {
+    color: $title;
+    font-size: $font_size;
+    font-weight: 600;
+}
+
+QLabel#badgeMono {
+    font-family: $font_family_mono;
+    font-size: $font_size_mono;
+    font-weight: 600;
+    color: $text_secondary;
+    background-color: $bg_subtle;
+    border: 1px solid $border_frame;
+    border-radius: $radius_xs;
+    padding: 1px 5px;
+}
+
 QLabel#listScope {
     color: $title;
     font-family: $font_family_display;
@@ -263,18 +296,20 @@ QLabel#listScope {
 }
 
 QLabel#listCount {
+    font-family: $font_family_mono;
     color: $text_muted;
-    font-size: $font_size_small;
+    font-size: $font_size_mono;
 }
 
 QLabel#gridSizeValue {
+    font-family: $font_family_mono;
     background-color: $field;
-    border: 1px solid $border;
-    border-radius: $radius_pill_small;
+    border: 1px solid $border_divider;
+    border-radius: $radius_xs;
     color: $text;
-    font-size: $font_size_small;
+    font-size: $font_size_mono;
     font-weight: 600;
-    padding: 2px 6px;
+    padding: 1px 6px;
 }
 
 QLabel#pageTitle {
@@ -282,40 +317,166 @@ QLabel#pageTitle {
     font-family: $font_family_display;
     font-size: $font_size_page_title;
     font-weight: 600;
-    letter-spacing: -0.7px;
+    letter-spacing: -0.3px;
 }
 
 QLabel#gridSizeLabel {
-    color: $text_muted;
+    color: $text_secondary;
     font-size: $font_size_small;
 }
 
-QWidget#pageHeader {
-    min-height: 36px;
+QLabel#optionsLabel {
+    color: $text;
+    font-size: $font_size;
+    font-weight: 600;
+}
+
+QFrame#topBar {
+    background-color: $surface;
+    border-bottom: 1px solid $border_frame;
+}
+
+QFrame#brandCell {
+    background-color: $surface;
+    border-right: 1px solid $border_frame;
+}
+
+QFrame#optionsBar {
+    background-color: $surface;
+    border-bottom: 1px solid $border_frame;
+}
+
+QFrame#toolbarSeparator, QFrame#statusPipe {
+    background-color: $border_control;
+    border: none;
+}
+
+QLabel#kbdHint {
+    font-family: $font_family_mono;
+    font-size: 10px;
+    font-weight: 600;
+    color: $text_muted;
+    background-color: $field;
+    border: 1px solid $border_divider;
+    border-radius: $radius_xs;
+    padding: 1px 4px;
+}
+
+QLabel#libCountBadge {
+    font-family: $font_family_mono;
+    font-size: 10px;
+    font-weight: 600;
+    color: $text_muted;
+    background-color: $field;
+    border: 1px solid $border_divider;
+    border-radius: $radius_xs;
+    padding: 0 5px;
 }
 
 QWidget#assetWorkspace {
     background: $bg;
 }
 
-QWidget#assetToolbar {
-    border-top: 1px solid $hairline;
-    border-bottom: 1px solid $hairline;
-    padding: 12px 0;
-}
-
-#pageHeader QLineEdit {
-    min-height: 34px;
-    padding: 0 10px;
+QLineEdit#topSearchBox {
+    background-color: $surface;
+    border: 1px solid $border_control;
     border-radius: $radius_control;
+    padding: 0 8px;
+    font-size: $font_size;
+    color: $text;
 }
 
-QWidget#typeFiltersRow {
-    min-height: 35px;
+QLineEdit#topSearchBox:hover {
+    border: 1px solid $border_hover;
 }
 
-QWidget#gridHeader {
-    min-height: 32px;
+QLineEdit#topSearchBox:focus {
+    border: 1px solid $focus;
+}
+
+QPushButton#topRescanBtn {
+    background-color: $surface;
+    border: 1px solid $border_control;
+    border-radius: $radius_control;
+    padding: 0 56px 0 8px;
+    font-size: $font_size;
+    font-weight: 500;
+    color: $text;
+}
+
+QPushButton#topRescanBtn:hover {
+    background-color: $surface_raised;
+    border: 1px solid $border_hover;
+}
+
+QPushButton#topRescanBtn:pressed {
+    background-color: $surface_sunken;
+    border: 1px solid $border_hover;
+}
+
+QPushButton#topRescanBtn:disabled {
+    background-color: $bg_subtle;
+    color: $text_disabled;
+}
+
+QPushButton#topRescanBtn:focus {
+    border-color: $focus;
+}
+
+QToolButton#topIconPill {
+    background-color: $surface;
+    border: 1px solid $border_control;
+    border-radius: $radius_control;
+    padding: 0;
+}
+
+QToolButton#topIconPill:hover {
+    background-color: $surface_raised;
+    border: 1px solid $border_hover;
+}
+
+QToolButton#topIconPill:pressed {
+    background-color: $surface_sunken;
+    border: 1px solid $border_hover;
+}
+
+QToolButton#topIconPill:focus {
+    border-color: $focus;
+}
+
+QToolButton#navArrowBtn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: $radius_xs;
+    padding: 0;
+}
+
+QToolButton#navArrowBtn:hover {
+    background-color: $surface_raised;
+    border: 1px solid $border;
+}
+
+QToolButton#navArrowBtn:pressed {
+    background-color: $surface_sunken;
+    border: 1px solid $border;
+}
+
+QToolButton#navArrowBtn:disabled {
+    background: transparent;
+    border: 1px solid transparent;
+}
+
+QToolButton#navArrowBtn:focus {
+    border-color: $focus;
+}
+
+QFrame#inspectorHeadBox {
+    background: transparent;
+    border-bottom: 1px solid $border_frame;
+}
+
+QWidget#inspectorSectionBody {
+    border-bottom: 1px solid $border_divider;
 }
 
 /* -------------------------------------------------------------- lateral -- */
@@ -329,40 +490,48 @@ QWidget#sidebarRail {
 
 QWidget#sidebarPanel {
     background: $bg;
-    border-right: 1px solid $hairline;
+    border-right: 1px solid $border_frame;
 }
 
 QLabel#sidebarHeading {
     color: $title;
-    font-family: $font_family_display;
-    font-size: $font_size_title;
+    font-size: $font_size;
     font-weight: 600;
 }
 
 QFrame#sidebarRule, QFrame#topContextDivider {
-    background: $hairline;
+    background: $border_divider;
     border: none;
 }
 
 QToolButton#sidebarNavItem, QToolButton#sidebarSettings {
-    min-height: 34px;
-    padding: 0 9px;
+    min-height: 24px;
+    padding: 0 7px;
     border: 1px solid transparent;
     border-radius: $radius_item;
     background: transparent;
     text-align: left;
-    color: $text_muted;
+    color: $text;
+    font-size: $font_size;
+}
+
+QToolButton#sidebarSettings {
+    color: $text_secondary;
+    font-size: $font_size_small;
+    font-weight: 500;
+    padding-right: 46px;
 }
 
 QToolButton#sidebarNavItem:hover, QToolButton#sidebarSettings:hover {
     background: $surface_raised;
-    border-color: $border;
+    border-color: transparent;
     color: $text;
 }
 
 QToolButton#sidebarNavItem:checked {
-    background: $accent_soft;
-    color: $title;
+    background: $accent;
+    border-color: $accent;
+    color: $on_accent;
     font-weight: 600;
 }
 
@@ -405,13 +574,15 @@ QToolButton#railButton:checked {
 
 /* Cabeçalho de seção: a linha inteira é clicável (recolhe/expande). */
 QWidget#sidebarHeader {
+    min-height: 22px;
     background: transparent;
+    border: 1px solid transparent;
     border-radius: $radius_item;
 }
 
 QWidget#sidebarHeader:hover {
     background-color: $surface_raised;
-    border: 1px solid $border;
+    border: 1px solid transparent;
 }
 
 QWidget#sidebarHeader:focus {
@@ -422,16 +593,15 @@ QWidget#sidebarHeader:focus {
 /* Título de grupo: 11/600 em cinza secundário (ref 04 e 07). */
 QLabel#sidebarSectionTitle {
     color: $text_muted;
-    font-size: $font_size_small;
+    font-size: 11px;
     font-weight: 600;
 }
 
-/* Contador: mais apagado que o título de propósito. É informação de apoio —
- * se competir com o nome da seção, a lateral vira uma tabela de números.
- * Peso normal (400): negrito aqui competia com o título. */
+/* Contador: tabular mono em cinza auxiliar. */
 QLabel#sidebarCount {
-    color: $text_disabled;
-    font-size: $font_size_small;
+    font-family: $font_family_mono;
+    color: $text_muted;
+    font-size: $font_size_mono;
     font-weight: 400;
 }
 
@@ -465,7 +635,7 @@ QLabel#title {
 
 QWidget#inspectorPanel {
     background: $bg;
-    border-left: 1px solid $hairline;
+    border-left: 1px solid $border_frame;
 }
 
 QLabel#inspectorHeading {
@@ -668,27 +838,30 @@ QLineEdit:disabled, QPlainTextEdit:disabled, QTextEdit:disabled {
     color: $text_disabled;
 }
 
-/* Painel de detalhes (PROPOSTA D6): em repouso o contorno some e o fundo
- * `$field_painel` é que mostra o campo; o contorno forte aparece no hover.
- * Foco: 2 px na cor de foco, com 1 px a menos de padding para a caixa não
- * mudar de tamanho. A ordem importa: rest, hover, focus (mesma especificidade). */
+/* Painel de detalhes (leitura silenciosa, notas.md #5):
+ * repouso sem contorno pesado, hover revela campo suave e contorno,
+ * foco revela fundo limpo e borda 1px #0D99FF sem alterar o tamanho. */
 #inspectorPanel QLineEdit, #inspectorPanel QPlainTextEdit, #inspectorPanel QTextEdit,
 #inspectorPanel QSpinBox, #inspectorPanel QDoubleSpinBox, #inspectorPanel QDateEdit {
-    background-color: $field_painel;
+    background-color: transparent;
     border: 1px solid transparent;
+    border-radius: $radius_xs;
+    padding: 2px 5px;
 }
 
 #inspectorPanel QLineEdit:hover, #inspectorPanel QPlainTextEdit:hover,
 #inspectorPanel QTextEdit:hover, #inspectorPanel QSpinBox:hover,
 #inspectorPanel QDoubleSpinBox:hover, #inspectorPanel QDateEdit:hover {
-    border: 1px solid $border_strong;
+    background-color: $field_painel;
+    border: 1px solid $border_control;
 }
 
 #inspectorPanel QLineEdit:focus, #inspectorPanel QPlainTextEdit:focus,
 #inspectorPanel QTextEdit:focus, #inspectorPanel QSpinBox:focus,
 #inspectorPanel QDoubleSpinBox:focus, #inspectorPanel QDateEdit:focus {
-    border: 2px solid $focus;
-    padding: 7px;
+    background-color: $surface;
+    border: 1px solid $focus;
+    padding: 2px 5px;
 }
 
 /* -------------------------------------------------------------- botões -- */
@@ -838,34 +1011,72 @@ QToolButton#pill:checked, QToolButton#pillMini:checked {
     font-weight: 600;
 }
 
-/* Categorias e filtros finos compartilham geometria, altura e estados. */
-QToolButton#toolbarFilter, QToolButton#toolbarCategory {
-    padding: 2px 10px;
+/* Categorias (chips da barra de opções) e filtros finos. */
+QToolButton#toolbarCategory, QToolButton#toolbarCategoryAll {
+    padding: 0 8px;
     border: 1px solid $border_control;
-    border-radius: $radius_control;
+    border-radius: $radius_item;
     background-color: $surface;
+    color: $text;
+    font-size: $font_size_small;
+    font-weight: 500;
+}
+
+QToolButton#toolbarCategory:hover, QToolButton#toolbarCategoryAll:hover {
+    background-color: $surface_raised;
+    border: 1px solid $border_hover;
+    border-radius: $radius_item;
+}
+
+QToolButton#toolbarCategory:pressed, QToolButton#toolbarCategoryAll:pressed {
+    background-color: $surface_sunken;
+    border: 1px solid $border_hover;
+    border-radius: $radius_item;
+    padding-top: 1px;
+}
+
+QToolButton#toolbarCategory:checked, QToolButton#toolbarCategoryAll:checked {
+    background-color: $accent;
+    border: 1px solid $accent;
+    border-radius: $radius_item;
+    color: $on_accent;
+    font-weight: 600;
+}
+
+QToolButton#toolbarCategory:disabled {
+    background-color: $bg_subtle;
+    border: 1px solid $border_frame;
     color: $text_muted;
 }
 
-QToolButton#toolbarFilter:hover, QToolButton#toolbarCategory:hover {
+QToolButton#toolbarFilter {
+    padding: 0 18px 0 8px;
+    border: 1px solid $border_control;
+    border-radius: $radius_control;
+    background-color: $surface;
+    color: $text;
+    font-size: $font_size_small;
+    font-weight: 500;
+}
+
+QToolButton#toolbarFilter:hover {
     background-color: $surface_raised;
-    border: 1px solid $border_strong;
+    border: 1px solid $border_hover;
     border-radius: $radius_control;
 }
 
-QToolButton#toolbarFilter:pressed, QToolButton#toolbarCategory:pressed {
+QToolButton#toolbarFilter:pressed {
     background-color: $surface_sunken;
-    border: 1px solid $border_strong;
+    border: 1px solid $border_hover;
     border-radius: $radius_control;
-    padding-top: 3px;
-    padding-bottom: 1px;
+    padding-top: 1px;
 }
 
-QToolButton#toolbarFilter:checked, QToolButton#toolbarCategory:checked {
-    background-color: $accent_soft;
-    border: 1px solid transparent;
+QToolButton#toolbarFilter:checked {
+    background-color: $accent_tint;
+    border: 1px solid $accent;
     border-radius: $radius_control;
-    color: $accent_text;
+    color: $accent_pressed_text;
     font-weight: 600;
 }
 
@@ -878,8 +1089,8 @@ QToolButton#toolbarFilter::menu-indicator {
 
 QToolButton#toolbarCategory::menu-button {
     border: none;
-    border-top-right-radius: $radius_control;
-    border-bottom-right-radius: $radius_control;
+    border-top-right-radius: $radius_item;
+    border-bottom-right-radius: $radius_item;
     width: 14px;
 }
 
@@ -951,30 +1162,28 @@ QToolButton#libSwitch {
     background-color: $surface;
     border: 1px solid $border_control;
     border-radius: $radius_control;
-    padding: 4px 12px;
-    color: $text_muted;
+    padding: 0 20px 0 9px;
+    color: $title;
+    font-size: $font_size;
     font-weight: 600;
 }
 
 QToolButton#libSwitch:hover {
     background-color: $surface_raised;
-    border: 1px solid $border_strong;
-    color: $text;
+    border: 1px solid $border_hover;
+    color: $title;
 }
 
 QToolButton#libSwitch:pressed {
     background-color: $surface_sunken;
-    border: 1px solid $border_strong;
-    padding-top: 5px;
-    padding-bottom: 3px;
+    border: 1px solid $border_hover;
+    padding-top: 1px;
 }
 
-/* Mesma correção da pastilha de filtro: a seta é desenhada no canto
- * inferior-direito, que aqui a curva já cortou — puxada pra dentro. */
 QToolButton#libSwitch::menu-indicator {
     subcontrol-origin: padding;
     subcontrol-position: center right;
-    right: 2px;
+    right: 6px;
     width: 10px;
 }
 
@@ -1051,6 +1260,7 @@ QPushButton:focus, QToolButton:focus,
 QPushButton#danger:focus, QPushButton#ghost:focus, QToolButton#ghost:focus,
 QToolButton#pill:focus, QToolButton#pillMini:focus,
 QToolButton#toolbarFilter:focus, QToolButton#toolbarCategory:focus,
+QToolButton#toolbarCategoryAll:focus,
 QToolButton#libSwitch:focus {
     border-color: $focus;
 }
@@ -1293,13 +1503,12 @@ QTreeView::item:focus, QListWidget::item:focus, QTableView::item:focus {
     border: 1px solid $focus;
 }
 
-/* Pastas e tags dividem a mesma altura de linha. Os ícones de tag ocupam
- * 16px, então ambos usam a mesma caixa mínima e o mesmo respiro vertical. */
+/* Pastas, tags e coleções do Navegador + tags do inspetor. */
 QTreeWidget#folderTree::item,
 QTreeWidget#tagTree::item,
 QTreeWidget#inspectorTagsTree::item {
     min-height: 22px;
-    padding: 2px 5px;
+    padding: 1px 5px;
     border: 1px solid transparent;
     border-radius: $radius_item;
 }
@@ -1307,6 +1516,8 @@ QTreeWidget#inspectorTagsTree::item {
 /* Coleções e smart collections: mesmo raio de item das pastas e tags. */
 QTreeWidget#collectionTree::item,
 QListWidget#smartCollectionPanel::item {
+    min-height: 22px;
+    padding: 1px 6px;
     border-radius: $radius_item;
 }
 
@@ -1314,14 +1525,27 @@ QTreeWidget#folderTree::item:hover,
 QTreeWidget#tagTree::item:hover,
 QTreeWidget#inspectorTagsTree::item:hover {
     background-color: $surface_raised;
-    border: 1px solid $border;
+    border: 1px solid transparent;
 }
 
 QTreeWidget#folderTree::item:selected,
-QTreeWidget#tagTree::item:selected,
+QTreeWidget#tagTree::item:selected {
+    background-color: $accent;
+    color: $on_accent;
+    border: 1px solid transparent;
+    font-weight: 500;
+}
+
+QListWidget#smartCollectionPanel::item:selected {
+    background-color: $accent;
+    color: $on_accent;
+    border: 1px solid transparent;
+    font-weight: 500;
+}
+
 QTreeWidget#inspectorTagsTree::item:selected {
-    background-color: $accent_soft;
-    color: $accent_text;
+    background-color: $accent_tint;
+    color: $accent_pressed_text;
     border: 1px solid transparent;
     font-weight: 600;
 }
@@ -1336,21 +1560,10 @@ QListWidget::item {
     border-radius: $radius_control;
 }
 
-/* A faixa do indicador de expandir NÃO leva fundo de seleção (Fatia 78).
- *
- * O Rafael pediu os itens da árvore arredondados. Só arredondar o `::item`
- * não bastava: o Qt pintava o realce também nesta faixa, que fica FORA do
- * `::item`, e sobrava um bloco quadrado grudado à esquerda da pastilha — a
- * ressalva registrada aqui desde a Fatia 43, que manteve a árvore com barra
- * de linha inteira até agora.
- *
- * Zerar só o `background` apagou as SETAS na primeira tentativa (regra 2 do
- * cabeçalho deste arquivo, confirmada na tela). Por isso as imagens são
- * repostas logo abaixo — aí dá pra ter as duas coisas. Os quatro seletores
- * de `closed`/`open` são os que o Qt exige pra cobrir item com e sem irmãos;
- * faltando um, aquele caso volta a ficar sem seta. */
+/* Branch transparente para eliminar faixas escuras no modo escuro;
+ * árvores do Navegador pintam guias e barra azul cheia em Python. */
 QTreeView::branch {
-    background: $surface;
+    background: transparent;
 }
 
 QTreeView::branch:has-children:!has-siblings:closed,
@@ -1405,8 +1618,14 @@ QLabel#brandContext {
 }
 
 QLabel#topBlenderStatus {
-    color: $text_muted;
+    color: $text;
     font-size: $font_size_small;
+}
+
+QLabel#statusMono {
+    font-family: $font_family_mono;
+    color: $text_secondary;
+    font-size: $font_size_mono;
 }
 
 QMenuBar::item {
@@ -1524,8 +1743,8 @@ QProgressBar::chunk {
 /* Slider contínuo de tamanho da miniatura: trilho fino e alça circular.
  * Altura explícita no widget e no handle mantém o círculo inteiro visível. */
 QSlider::groove:horizontal {
-    height: 4px;
-    background: $bg_tint;
+    height: 3px;
+    background: $border_frame;
     border-radius: 2px;
 }
 
@@ -1535,22 +1754,22 @@ QSlider::sub-page:horizontal {
 }
 
 QSlider::handle:horizontal {
-    width: 16px;
-    height: 18px;
-    margin: -7px 0;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0;
     background: $surface;
-    border: 1px solid $border_strong;
+    border: 2px solid $accent;
     border-radius: $radius_slider_handle;
 }
 
 QSlider::handle:horizontal:hover {
-    background: $accent;
-    border: 1px solid $accent;
+    background: $accent_tint;
+    border: 2px solid $accent_hover;
 }
 
 QSlider::handle:horizontal:pressed {
-    background: $accent_press;
-    border: 1px solid $accent_press;
+    background: $accent;
+    border: 2px solid $accent_press;
 }
 
 QSplitter::handle {
@@ -1561,24 +1780,16 @@ QSplitter::handle:hover {
     background-color: $selection;
 }
 
-/* Compacto de propósito (pedido do Rafael): é uma linha de status, não
- * precisa da altura padrão do Fusion. */
-/* Respiro lateral maior (Fatia 78): o rodapé encostava nas bordas da janela.
- * A altura é fixada em Python (`setFixedHeight`) pra sobrar folga em cima e
- * embaixo — com o teto de 24px que havia antes, o Qt encolhia a barra até o
- * texto colar nas duas bordas. */
 QStatusBar {
-    background: transparent;
-    color: $text_muted;
-    padding: 0 20px;
+    background-color: $surface;
+    border-top: 1px solid $border_frame;
+    color: $text_secondary;
+    padding: 0 12px;
     font-size: $font_size_small;
 }
 
-/* Os rótulos do rodapé (contagem, tamanho) são `addPermanentWidget`, e o
- * QStatusBar os estica na altura toda — o texto ficava alinhado ao topo do
- * próprio rótulo. Sem margem própria eles também colavam um no outro. */
 QStatusBar QLabel {
-    padding: 0 4px;
+    padding: 0 2px;
 }
 
 QStatusBar::item {

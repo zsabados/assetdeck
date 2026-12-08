@@ -48,159 +48,111 @@ QSS_FILE = _UI_DIR / "theme.qss"
 # ativas; aviso, erro e sucesso mantêm cores semânticas próprias. Contrastes
 # continuam travados em `tests/test_theme.py`.
 
-BG = "#FFFFFF"          # fundo da janela: branco (Fatia 95). Era um cinza
-                        # muito claro, pra separar do painel branco por
-                        # tom. O Rafael pediu branco: "as janelas já têm
-                        # sombra e linha, tem contraste" — e têm mesmo,
-                        # a borda e a sombra do card seguram sozinhas.
-SURFACE = "#FFFFFF"     # painel/card/lateral: branco flutuando sobre o fundo
-BG_TINT = "#EDEDF1"     # variação do fundo (trilho de barra de rolagem, cabeçalho)
-FIELD = "#F2F2F6"       # campo de entrada: afunda em vez de sumir no branco
+BG = "#FFFFFF"          # fundo principal e canvas (DESIGN.md: #FFFFFF)
+SURFACE = "#FFFFFF"     # painéis, barras e cards (#FFFFFF)
+BG_SUBTLE = "#FAFAFA"   # cabeçalhos de grupo, badges mono, chips zerados
+BG_TINT = "#EFEFEF"     # divisória interna / trilho
+FIELD = "#F5F5F5"       # campo silencioso / kbd-hint / pill de valor
 
-# Destaque AZUL (decisão do Rafael, design/DECISOES.md item 1). Texto sobre o
-# azul é escuro, não branco: branco sobre #0D99FF dá 2,99 (reprova AA).
+# Destaque AZUL (decisão do Rafael, design/DECISOES.md item 1 e Revisao 2026-12-08).
+# Texto sobre o azul é escuro para manter contraste AA em texto pequeno.
 ACCENT = "#0D99FF"
 ACCENT_HOVER = "#2AA6FF"
 ACCENT_PRESS = "#0B8DEB"
 ON_ACCENT = "#17181B"
-# Texto que usa a cor de destaque em fundo NEUTRO (pastilha ativa, contador).
-# Azul sobre cinza não passa AA, então o texto ativo é tinta escura.
+ACCENT_TINT = "#E8F5FF"
+ACCENT_PRESSED_TEXT = "#0975C7"
 ACCENT_TEXT = "#202124"
-# Pastilha suave do estado ativo: cinza claro com texto quase preto.
 ACCENT_SOFT = "#E8E8EA"
 
-TITLE = "#101116"       # títulos: mais escuros que o corpo, é o que dá hierarquia
-TEXT = "#1F2024"
-TEXT_MUTED = "#6B6C74"
-TEXT_DISABLED = "#A9AAB2"
+TITLE = "#1E1E1E"       # títulos e texto principal (DESIGN.md: #1E1E1E)
+TEXT = "#1E1E1E"
+TEXT_SECONDARY = "#595959"
+TEXT_MUTED = "#757575"
+TEXT_DISABLED = "#C2C2C2"
 
-WARNING = "#5C5D64"     # aviso em cinza, sem âmbar (DECISOES item 5). Era #8A5A12
-DANGER = "#A32D2D"
+BORDER_FRAME = "#E6E6E6"
+BORDER_DIVIDER = "#EFEFEF"
+BORDER_HOVER = "#BEC3C9"
+ASCII_FG = "#0D99FF"
+
+WARNING = "#5C5D64"     # aviso em cinza, sem âmbar (DECISOES item 5)
+DANGER = "#C92A2A"
 OK = "#1F8A53"          # LED do Blender conectado no rodapé (Fatia 46)
 
 POPOVER = "#FFFFFF"     # menus e popups são JANELAS separadas: sempre opacos
-BORDER = (0, 0, 0, 0.09)         # contorno de campo/botão
-BORDER_CONTROL = (0, 0, 0, 0.14)  # contorno de controle em repouso (ref border-control #DCDCDC)
-BORDER_STRONG = (0, 0, 0, 0.28)  # contorno de controle em hover e caixa de checkbox
-FOCUS = ACCENT                   # anel de foco na cor de destaque (DECISOES item 1)
+BORDER = (0, 0, 0, 0.09)          # contorno sutil
+BORDER_CONTROL = (0, 0, 0, 0.14)  # contorno de controle em repouso (~#DCDCDC sobre #FFF)
+BORDER_STRONG = (0, 0, 0, 0.28)   # contorno de controle em hover e caixa de checkbox
+FOCUS = ACCENT
 
-# Seleção monocromática: pastilha de cinza claro com o texto normal por cima.
-# Continua sem cor de propósito — a seleção da GRADE compete com a miniatura,
-# e azul atrás de uma textura suja a leitura da imagem. Cor de estado ativo é
-# `ACCENT_SOFT`, usado onde não há imagem embaixo (lateral, filtros).
 SELECTION = (0, 0, 0, 0.065)
 HOVER = (0, 0, 0, 0.035)
 
-# Fundo do card da grade em hover/clique (Fatia 74).
-#
-# ISTO ERA UMA SOMBRA e não é mais. A Fatia 74 tentou primeiro sombra
-# pintada à mão (elevação estilo dashboard, como nas referências que o
-# Rafael mandou), e ela falhou por DOIS motivos concretos, os dois vistos
-# por ele na tela real ("quando passo o mouse por cima ela escurece tudo...
-# parece cortar abruptamente por conta do limite de seu grid"):
-#
-#  1. O `QListView` RECORTA a pintura do delegate no retângulo da célula.
-#     Uma sombra suave precisa vazar ~10-20px pra fora do card; aqui só há
-#     `CARD_MARGIN` (3px) de folga antes da borda da célula. O resto era
-#     cortado em linha reta — daí o "corte abrupto".
-#  2. As camadas da sombra eram retângulos PREENCHIDOS crescendo pra fora;
-#     como o card não pinta fundo opaco por cima, elas escureciam também o
-#     MIOLO do card (a área de respiro em volta da miniatura). Daí o
-#     "escurece tudo".
-#
-# Aumentar `CARD_MARGIN` até caber uma sombra de verdade engordaria TODA
-# célula da grade — menos assets por tela, num app cuja biblioteca real tem
-# 72 mil. Não compensa. Então a elevação passou a ser dada por um FUNDO
-# sólido que aparece só sob o cursor (mais um degrau de 2px pra cima),
-# inteiramente DENTRO do card: nada pra recortar, nada pra escurecer.
-#
-# Os tons são um degrau a partir de `surface` (o painel onde a grade mora):
-# no claro escurecem de leve, no escuro clareiam — em ambos o elemento lê
-# como "levantado" em relação ao painel. Neutros de propósito, nunca a cor
-# de destaque: o mesmo motivo já registrado em SELECTION logo acima — cor
-# atrás de uma miniatura suja a leitura da imagem.
-#
-# Não são só do card (Fatia 75): BOTÃO e outros controles usam o MESMO
-# degrau pra hover/clique. Antes cada controle usava `$surface_hover`, que é
-# o véu de 3,5% de preto — quase invisível, e a razão de o app inteiro
-# parecer não responder ao mouse. Um degrau só, compartilhado, é o que faz
-# "levantado" e "afundado" quererem dizer a mesma coisa em qualquer lugar da
-# tela; por isso o nome é do ESTADO (raised/sunken), não do widget.
-SURFACE_RAISED = "#EFEFF4"
-SURFACE_SUNKEN = "#E4E4EB"
+SURFACE_RAISED = "#F0F4F8"  # hover (DESIGN.md: bg-hover #F0F4F8)
+SURFACE_SUNKEN = "#E4E7EB"  # pressed (degrau neutro mais marcado que hover)
 
-# Fundo do card quando o asset não tem miniatura. Segue NEUTRO de propósito,
-# mesmo agora que existe cor de destaque: é uma pastilha que aparece dezenas de
-# vezes na grade ao mesmo tempo, e pintá-la de azul transformaria a ausência de
-# miniatura no elemento mais gritante da tela. O reconhecimento do tipo vem do
-# rótulo de extensão no canto (".fbx"/".exr"/...), não de cor. Antes isto era
-# um apelido de ACCENT; virou constante própria justamente para o azul não
-# vazar até aqui. Consumido pelo delegate (Fatia 27).
-TYPE_TINT = "#EDEDF1"
-ON_TYPE_TINT = "#303136"  # texto/glifo sobre a pastilha acima
+TYPE_TINT = "#F2F4F7"
+ON_TYPE_TINT = "#303136"
 
 # --------------------------------------------------------------------------
-# Paleta escura (Fatia 43)
+# Paleta escura (coerente com os novos tokens diurnos)
 # --------------------------------------------------------------------------
-# O modo escuro preserva a hierarquia de quase-preto em camadas. O destaque
-# inverte para cinza muito claro com texto escuro; os tons semânticos ficam
-# mais claros para continuar legíveis sobre superfícies escuras.
-
 BG_DARK = "#101114"
 SURFACE_DARK = "#1A1B1F"
-BG_TINT_DARK = "#232429"
-# No escuro o campo AFUNDA em vez de subir: um input mais claro que o painel
-# parece um botão. É o inverso do modo claro, onde o campo é o cinza e o painel
-# é o branco — por isso `field` é token próprio e não um apelido de `bg`.
+BG_SUBTLE_DARK = "#1F2127"
+BG_TINT_DARK = "#23252C"
 FIELD_DARK = "#131417"
 
 ACCENT_DARK = "#3DA9FF"
 ACCENT_HOVER_DARK = "#5BBBFF"
 ACCENT_PRESS_DARK = "#2A9BEB"
 ON_ACCENT_DARK = "#17181B"
-ACCENT_TEXT_DARK = "#F0F0F2"  # tinta clara para texto ativo em fundo escuro
+ACCENT_TINT_DARK = "#18293A"
+ACCENT_PRESSED_TEXT_DARK = "#5BBBFF"
+ACCENT_TEXT_DARK = "#F0F0F2"
 ACCENT_SOFT_DARK = "#38393D"
 
 TITLE_DARK = "#FFFFFF"
 TEXT_DARK = "#DEDEE3"
+TEXT_SECONDARY_DARK = "#B0B1B9"
 TEXT_MUTED_DARK = "#8C8D95"
 TEXT_DISABLED_DARK = "#5C5C62"
 
-WARNING_DARK = "#B4B5BC"  # aviso em cinza claro, sem âmbar (DECISOES item 5)
+BORDER_FRAME_DARK = "#2A2C33"
+BORDER_DIVIDER_DARK = "#23252B"
+BORDER_HOVER_DARK = "#474B52"
+ASCII_FG_DARK = "#3DA9FF"
+
+WARNING_DARK = "#B4B5BC"
 DANGER_DARK = "#E2726F"
 OK_DARK = "#4EC98A"
 
 POPOVER_DARK = "#1F2024"
 BORDER_DARK = (255, 255, 255, 0.10)
-BORDER_CONTROL_DARK = (255, 255, 255, 0.16)  # derivação própria: a referência não tem escuro
+BORDER_CONTROL_DARK = (255, 255, 255, 0.16)
 BORDER_STRONG_DARK = (255, 255, 255, 0.26)
 FOCUS_DARK = ACCENT_DARK
 
 SELECTION_DARK = (255, 255, 255, 0.09)
 HOVER_DARK = (255, 255, 255, 0.06)
 
-# Degraus de elevação no escuro (Fatia 74/75) — ver `SURFACE_RAISED` acima
-# pro porquê de isto não ser uma sombra. Aqui os tons CLAREIAM a partir de
-# `SURFACE_DARK` (#1A1B1F): no escuro, "levantado" é mais claro, não mais
-# escuro — sombra preta sobre fundo quase preto não rende nada (mesmo
-# problema já registrado em `apply_card_shadow()`).
 SURFACE_RAISED_DARK = "#24252B"
 SURFACE_SUNKEN_DARK = "#2C2D34"
 
-# Mesma decisão do modo claro: pastilha neutra, não azul (ver TYPE_TINT). Aqui
-# ela é ESCURA com texto claro por cima — no escuro, a pastilha cinza-clara que
-# havia antes acendia a grade inteira onde faltava miniatura.
 TYPE_TINT_DARK = "#2C2D33"
 ON_TYPE_TINT_DARK = "#DEDEE3"
 
-# Nomes internos (não $token do QSS) usados por `_paleta()` pra trocar de
-# bloco inteiro conforme `variant.mode`, sem duplicar build_tokens/
-# build_palette/surface_solid em duas versões.
 _PALETA_CLARA = {
-    "bg": BG, "surface": SURFACE, "bg_tint": BG_TINT, "field": FIELD,
+    "bg": BG, "surface": SURFACE, "bg_subtle": BG_SUBTLE, "bg_tint": BG_TINT, "field": FIELD,
     "accent": ACCENT, "accent_hover": ACCENT_HOVER, "accent_press": ACCENT_PRESS,
-    "on_accent": ON_ACCENT, "accent_text": ACCENT_TEXT, "accent_soft": ACCENT_SOFT,
-    "title": TITLE, "text": TEXT, "text_muted": TEXT_MUTED, "text_disabled": TEXT_DISABLED,
+    "on_accent": ON_ACCENT, "accent_tint": ACCENT_TINT,
+    "accent_pressed_text": ACCENT_PRESSED_TEXT,
+    "accent_text": ACCENT_TEXT, "accent_soft": ACCENT_SOFT,
+    "title": TITLE, "text": TEXT, "text_secondary": TEXT_SECONDARY,
+    "text_muted": TEXT_MUTED, "text_disabled": TEXT_DISABLED,
+    "border_frame": BORDER_FRAME, "border_divider": BORDER_DIVIDER,
+    "border_hover": BORDER_HOVER, "ascii_fg": ASCII_FG,
     "warning": WARNING, "danger": DANGER, "ok": OK,
     "popover": POPOVER, "border": BORDER, "border_control": BORDER_CONTROL,
     "border_strong": BORDER_STRONG, "focus": FOCUS,
@@ -209,11 +161,16 @@ _PALETA_CLARA = {
     "type_tint": TYPE_TINT, "on_type_tint": ON_TYPE_TINT,
 }
 _PALETA_ESCURA = {
-    "bg": BG_DARK, "surface": SURFACE_DARK, "bg_tint": BG_TINT_DARK, "field": FIELD_DARK,
+    "bg": BG_DARK, "surface": SURFACE_DARK, "bg_subtle": BG_SUBTLE_DARK,
+    "bg_tint": BG_TINT_DARK, "field": FIELD_DARK,
     "accent": ACCENT_DARK, "accent_hover": ACCENT_HOVER_DARK, "accent_press": ACCENT_PRESS_DARK,
-    "on_accent": ON_ACCENT_DARK, "accent_text": ACCENT_TEXT_DARK, "accent_soft": ACCENT_SOFT_DARK,
-    "title": TITLE_DARK, "text": TEXT_DARK, "text_muted": TEXT_MUTED_DARK,
-    "text_disabled": TEXT_DISABLED_DARK,
+    "on_accent": ON_ACCENT_DARK, "accent_tint": ACCENT_TINT_DARK,
+    "accent_pressed_text": ACCENT_PRESSED_TEXT_DARK,
+    "accent_text": ACCENT_TEXT_DARK, "accent_soft": ACCENT_SOFT_DARK,
+    "title": TITLE_DARK, "text": TEXT_DARK, "text_secondary": TEXT_SECONDARY_DARK,
+    "text_muted": TEXT_MUTED_DARK, "text_disabled": TEXT_DISABLED_DARK,
+    "border_frame": BORDER_FRAME_DARK, "border_divider": BORDER_DIVIDER_DARK,
+    "border_hover": BORDER_HOVER_DARK, "ascii_fg": ASCII_FG_DARK,
     "warning": WARNING_DARK, "danger": DANGER_DARK, "ok": OK_DARK,
     "popover": POPOVER_DARK, "border": BORDER_DARK, "border_control": BORDER_CONTROL_DARK,
     "border_strong": BORDER_STRONG_DARK,
@@ -239,11 +196,16 @@ RADII = {  # (painel, card, controle)
     "marcante": (20, 16, 10),
 }
 FONTS = {
+    "inter": "Inter Variable",
     "manrope": "Manrope",
-    "inter": "Inter",
     "sistema": "",  # vazio = mantém a fonte padrão do sistema
 }
-DISPLAY_FONT = "Manrope"
+DISPLAY_FONT = "Inter Variable"
+MONO_FONT = "JetBrains Mono"
+
+INTER_FONT_FILE = _UI_DIR / "fonts" / "InterVariable.ttf"
+JETBRAINS_MONO_FONT_FILE = _UI_DIR / "fonts" / "JetBrainsMono-Regular.ttf"
+ASCII_ART_SVG = _UI_DIR / "ascii-art-01.svg"
 
 # A fonte da prévia aprovada acompanha o app. Arquivos estáticos separados
 # fazem o Qt reconhecer os pesos que a interface usa, sem síntese de negrito.
@@ -262,16 +224,14 @@ MODES = ("claro", "escuro")
 class Variant:
     """Uma combinação de escolhas visuais.
 
-    O padrão é o que o Rafael pediu: fundo liso, translucidez média, cantos
-    marcantes, fonte Manrope, modo claro. A vitrine (`theme_gallery.py`) troca
-    estes campos ao vivo para ele comparar as alternativas na tela antes de
-    bater o martelo.
+    O padrão segue o redesign v2 aprovado: fundo liso, separação média, cantos
+    discretos, fonte Inter, modo claro.
     """
 
     background: str = "liso"      # liso | grao
     separation: str = "media"     # sutil | media | forte (opacidade da linha)
     radius: str = "discreto"     # discreto | marcante
-    font: str = "manrope"         # manrope | inter | sistema
+    font: str = "inter"           # inter | manrope | sistema
     mode: str = "claro"           # claro | escuro (Fatia 43)
 
     def __post_init__(self) -> None:
@@ -482,13 +442,12 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
 
     return {
         "bg": pal["bg"],
+        "bg_subtle": pal["bg_subtle"],
         "bg_tint": pal["bg_tint"],
         "bg_image": bg_image,
 
         "surface": pal["surface"],
         "surface_hover": rgba_css(pal["hover"]),
-        # Degraus de elevação (Fatia 75) — os MESMOS que o card da grade usa,
-        # agora também para botões e controles. Ver `SURFACE_RAISED`.
         "surface_raised": pal["surface_raised"],
         "surface_sunken": pal["surface_sunken"],
         "type_tint": pal["type_tint"],
@@ -498,10 +457,10 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
         "popover": pal["popover"],
 
         "border": rgba_css(pal["border"]),
+        "border_frame": pal["border_frame"],
+        "border_divider": pal["border_divider"],
+        "border_hover": pal["border_hover"],
         "border_control": rgba_css(pal["border_control"]),
-        # Fundo do campo do painel de detalhes em repouso. No escuro o `field`
-        # (#131417) fica em 1,03 contra o painel e some; o `surface` (#1A1B1F)
-        # passa de 1,07, o mínimo do projeto.
         "field_painel": SURFACE_DARK if variant.mode == "escuro" else pal["field"],
         "border_strong": rgba_css(pal["border_strong"]),
         "hairline": rgba_css((*base_hairline, separation_alpha(variant))),
@@ -511,11 +470,14 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
         "accent_hover": pal["accent_hover"],
         "accent_press": pal["accent_press"],
         "on_accent": pal["on_accent"],
+        "accent_tint": pal["accent_tint"],
+        "accent_pressed_text": pal["accent_pressed_text"],
         "accent_soft": pal["accent_soft"],
         "accent_text": pal["accent_text"],
 
         "title": pal["title"],
         "text": pal["text"],
+        "text_secondary": pal["text_secondary"],
         "text_muted": pal["text_muted"],
         "text_disabled": pal["text_disabled"],
         "warning": pal["warning"],
@@ -525,30 +487,15 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
         "radius_panel": f"{raio_painel}px",
         "radius_card": f"{raio_card}px",
         "radius_control": f"{raio_controle}px",
-        # Raios concêntricos da referência (design/PROPOSTA.md, seção 1):
-        # item 5, controle 6 (acima), menu 9, diálogo 12. Fixos, não variam
-        # com a variante "discreto"/"marcante".
+        "radius_xs": "4px",
         "radius_item": "5px",
         "radius_menu": "9px",
         "radius_dialog": "12px",
-        # Pastilha (Fatia 76): pontas em semicírculo nos botões de categoria e
-        # de filtro. O valor tem de ser CONCRETO e no máximo METADE da altura
-        # do botão — descoberto na marra: o Qt não aceita `50%`, e quando o
-        # raio passa da metade da altura ele DESCARTA a regra inteira em
-        # silêncio, deixando o canto reto (a 1ª tentativa usou `999px`
-        # justamente pra "deixar o Qt cortar", e o resultado foi botão
-        # quadrado). Medido com os botões reais: categoria 39px de altura,
-        # filtro 37px — 18px é a metade do menor. `test_theme.py` falha se
-        # algum deles encolher a ponto de o raio parar de valer.
         "radius_pill": "18px",
-        # Pastilha PEQUENA: seletor de biblioteca e controles do visualizador
-        # 3D (Fatia 94/95). Precisa de token próprio porque o raio tem de
-        # caber na metade da altura — 18px numa pastilha de 26px faz o Qt
-        # descartar o arredondamento inteiro, sem erro nenhum.
         "radius_pill_small": "13px",
         "radius_chip_small": "9px",
         "radius_brand_tile": "2px",
-        "radius_slider_handle": "9px",
+        "radius_slider_handle": "7px",
 
         "pad_s": "4px",
         "pad_m": "8px",
@@ -558,22 +505,17 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
         "font_family_display": (
             f'"{DISPLAY_FONT}"' if familia else "inherit"
         ),
-        "font_size": "13px",
+        "font_family_mono": f'"{MONO_FONT}"',
+        "font_size": "12px",
         "font_size_small": "11px",
-        "font_size_title": "17px",
-        "font_size_brand": "16px",
-        "font_size_page_title": "25px",
+        "font_size_mono": "11px",
+        "font_size_title": "13px",
+        "font_size_brand": "14px",
+        "font_size_page_title": "18px",
 
         "check_icon": str(icon_asset_path("check", pal["on_accent"], 12)),
         "chevron_icon": str(icon_asset_path("chevron-down", pal["text_muted"], 12)),
-        # Seta para cima dos campos numéricos (QSpinBox): sem ela o Fusion
-        # desenha o bloco branco com borda escura (regra 2 do theme.qss).
         "chevron_up_icon": str(icon_asset_path("chevron-up", pal["text_muted"], 12)),
-        # Setas da árvore (Fatia 78). Existem porque zerar o fundo do
-        # `QTreeView::branch` — necessário pra pastilha do item não ganhar um
-        # bloco quadrado ao lado — APAGA as setas que o Fusion desenhava (a
-        # regra 2 do cabeçalho do `theme.qss`, confirmada na tela). Repondo
-        # aqui, o `::branch` pode ficar sem fundo sem perder o indicador.
         "branch_closed_icon": str(icon_asset_path("chevron-right", pal["text_muted"], 10)),
         "branch_open_icon": str(icon_asset_path("chevron-down", pal["text_muted"], 10)),
     }
@@ -703,9 +645,92 @@ def _available_font_families() -> set[str]:
     return _FONT_FAMILIES_CACHE
 
 
+def mono_font(pixel_size: int = 11, *, bold: bool = False):
+    """Fonte JetBrains Mono para contadores, dimensões, extensões e atalhos."""
+    from PySide6.QtGui import QFont
+
+    f = QFont(MONO_FONT)
+    f.setPixelSize(pixel_size)
+    f.setWeight(QFont.Weight.DemiBold if bold else QFont.Weight.Medium)
+    f.setStyleHint(QFont.StyleHint.Monospace)
+    return f
+
+
+def sans_font(pixel_size: int = 12, *, weight: int = 400):
+    """Fonte Inter (ou ativa) em pixels para pintura manual via QPainter."""
+    from PySide6.QtGui import QFont
+
+    familia = FONTS[_CURRENT_VARIANT.font] or FONTS["inter"]
+    f = QFont(familia)
+    f.setPixelSize(pixel_size)
+    f.setWeight(QFont.Weight(weight))
+    return f
+
+
+def _register_font_file(font_file: Path, expected_family: str) -> int | None:
+    from PySide6.QtGui import QFontDatabase
+
+    if not font_file.is_file():
+        log.error("Fonte %s não encontrada em %s", expected_family, font_file)
+        return None
+    font_id = QFontDatabase.addApplicationFont(str(font_file))
+    if font_id < 0:
+        log.error("Qt não conseguiu registrar a fonte %s em %s", expected_family, font_file)
+        return None
+    familias_registradas = QFontDatabase.applicationFontFamilies(font_id)
+    if expected_family not in familias_registradas:
+        log.error(
+            "A fonte em %s registrou as famílias %s; esperava %r.",
+            font_file, familias_registradas, expected_family,
+        )
+        return None
+    return font_id
+
+
+def _register_bundled_fonts(app, variant: Variant) -> None:
+    """Registra Inter, JetBrains Mono (sempre) e Manrope (quando selecionada)."""
+    global _FONT_FAMILIES_CACHE
+    changed = False
+
+    if not app.property("assetdeck_core_fonts_registered"):
+        ids = []
+        for font_file, family in (
+            (INTER_FONT_FILE, FONTS["inter"]),
+            (JETBRAINS_MONO_FONT_FILE, MONO_FONT),
+        ):
+            fid = _register_font_file(font_file, family)
+            if fid is not None:
+                ids.append(fid)
+        app.setProperty("assetdeck_core_font_ids", ids)
+        app.setProperty("assetdeck_core_fonts_registered", True)
+        changed = True
+
+    if variant.font == "manrope" and not app.property("assetdeck_manrope_font_registered"):
+        from PySide6.QtGui import QFontDatabase
+
+        font_ids = []
+        for style, font_file in MANROPE_FONT_FILES.items():
+            fid = _register_font_file(font_file, FONTS["manrope"])
+            if fid is not None:
+                font_ids.append(fid)
+        app.setProperty("assetdeck_manrope_font_ids", font_ids)
+        app.setProperty("assetdeck_manrope_font_registered", True)
+        changed = True
+        estilos_disponiveis = set(QFontDatabase.styles(FONTS["manrope"]))
+        estilos_esperados = set(MANROPE_FONT_FILES)
+        if estilos_faltantes := estilos_esperados - estilos_disponiveis:
+            log.error(
+                "Estilos Manrope ausentes após registro: %s (disponíveis: %s)",
+                sorted(estilos_faltantes), sorted(estilos_disponiveis),
+            )
+
+    if changed:
+        _FONT_FAMILIES_CACHE = None
+
+
 def apply_theme(app, variant: Variant = DEFAULT) -> None:
     """Aplica estilo, paleta, fonte e QSS na aplicação inteira."""
-    from PySide6.QtGui import QFont, QFontDatabase
+    from PySide6.QtGui import QFont
     from PySide6.QtWidgets import QStyleFactory
 
     if not app.property("assetdeck_fusion_style_set"):
@@ -716,42 +741,14 @@ def apply_theme(app, variant: Variant = DEFAULT) -> None:
             app.setStyle(estilo)
             app.setProperty("assetdeck_fusion_style_set", True)
 
-    familia = FONTS[variant.font]
-    if variant.font == "manrope" and not app.property("assetdeck_manrope_font_registered"):
-        font_ids = []
-        for style, font_file in MANROPE_FONT_FILES.items():
-            if not font_file.is_file():
-                log.error("Fonte Manrope %s não encontrada em %s", style, font_file)
-                continue
-            font_id = QFontDatabase.addApplicationFont(str(font_file))
-            if font_id < 0:
-                log.error("Qt não conseguiu registrar a fonte Manrope %s em %s", style, font_file)
-                continue
-            familias_registradas = QFontDatabase.applicationFontFamilies(font_id)
-            if familia not in familias_registradas:
-                log.error(
-                    "A fonte em %s registrou as famílias %s; esperava %r.",
-                    font_file, familias_registradas, familia,
-                )
-                continue
-            font_ids.append(font_id)
+    _register_bundled_fonts(app, variant)
 
-        app.setProperty("assetdeck_manrope_font_ids", font_ids)
-        app.setProperty("assetdeck_manrope_font_registered", True)
-        global _FONT_FAMILIES_CACHE
-        _FONT_FAMILIES_CACHE = None
-        estilos_disponiveis = set(QFontDatabase.styles(familia))
-        estilos_esperados = set(MANROPE_FONT_FILES)
-        if estilos_faltantes := estilos_esperados - estilos_disponiveis:
-            log.error(
-                "Estilos Manrope ausentes após registro: %s (disponíveis: %s)",
-                sorted(estilos_faltantes), sorted(estilos_disponiveis),
-            )
+    familia = FONTS[variant.font]
     if familia:
         familias = _available_font_families()
         if familia in familias:
             fonte = QFont(familia)
-            fonte.setPointSize(10)
+            fonte.setPixelSize(12)
             app.setFont(fonte)
         else:
             log.warning(

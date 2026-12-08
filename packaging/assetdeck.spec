@@ -9,6 +9,7 @@ ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 
 datas = [
     (os.path.join(ROOT, "assetdeck", "ui", "theme.qss"), os.path.join("assetdeck", "ui")),
+    (os.path.join(ROOT, "assetdeck", "ui", "ascii-art-01.svg"), os.path.join("assetdeck", "ui")),
     (os.path.join(ROOT, "assetdeck", "ui", "icons"), os.path.join("assetdeck", "ui", "icons")),
     (os.path.join(ROOT, "assetdeck", "ui", "fonts"), os.path.join("assetdeck", "ui", "fonts")),
     (os.path.join(ROOT, "assetdeck", "db", "migrations"), os.path.join("assetdeck", "db", "migrations")),

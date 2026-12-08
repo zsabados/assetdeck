@@ -144,7 +144,10 @@ def test_contraste_do_destaque_sobre_a_pastilha_suave():
 # Quem tem cor no tema: o destaque (azul, DECISOES item 1) e os status de
 # perigo e OK. Todo o resto é neutro, para o azul não competir com cinza
 # colorido. Aviso é cinza (DECISOES item 5).
-CROMATICOS = {"accent", "accent_hover", "accent_press", "focus", "danger", "ok"}
+CROMATICOS = {
+    "accent", "accent_hover", "accent_press", "accent_tint",
+    "accent_pressed_text", "ascii_fg", "focus", "danger", "ok",
+}
 # Cinza "frio" do tema (ex.: #101116, croma 6) ainda é neutro. O azul do
 # destaque tem croma acima de 200, então o limite fica bem longe dos dois.
 CROMA_NEUTRO_MAX = 12
@@ -688,6 +691,13 @@ def test_apply_theme_configura_o_app(tema_isolado):
     assert qapp.style().metaObject().className() == "QStyleSheetStyle"
     assert QStyleFactory.create("Fusion") is not None
 
+    assert theme.INTER_FONT_FILE.is_file()
+    assert theme.JETBRAINS_MONO_FONT_FILE.is_file()
+    assert theme.FONTS["inter"] in QFontDatabase.families()
+    assert theme.MONO_FONT in QFontDatabase.families()
+    assert qapp.font().family() == theme.FONTS["inter"]
+
+    theme.apply_theme(qapp, theme.Variant(font="manrope"))
     assert all(font_file.is_file() for font_file in theme.MANROPE_FONT_FILES.values())
     assert theme.FONTS["manrope"] in QFontDatabase.families()
     assert set(theme.MANROPE_FONT_FILES) <= set(QFontDatabase.styles(theme.FONTS["manrope"]))
@@ -703,16 +713,18 @@ def test_tokens_tipograficos_tornam_hierarquia_legivel_e_compacta():
     qss = theme.build_qss()
 
     assert tokens["font_size_small"] == "11px"
-    assert tokens["font_size_title"] == "17px"
-    assert tokens["font_size_brand"] == "16px"
-    assert tokens["font_size_page_title"] == "25px"
+    assert tokens["font_size_title"] == "13px"
+    assert tokens["font_size_brand"] == "14px"
+    assert tokens["font_size_page_title"] == "18px"
     assert tokens["radius_panel"] == "10px"
     assert tokens["radius_card"] == "8px"
-    assert tokens["font_family"] == '"Manrope"'
-    assert tokens["font_family_display"] == '"Manrope"'
-    assert "font-size: 16px" in qss
-    assert "font-size: 25px" in qss
-    assert 'font-family: "Manrope"' in qss
+    assert tokens["font_family"] == '"Inter Variable"'
+    assert tokens["font_family_display"] == '"Inter Variable"'
+    assert tokens["font_family_mono"] == '"JetBrains Mono"'
+    assert "font-size: 13px" in qss
+    assert "font-size: 18px" in qss
+    assert 'font-family: "Inter Variable"' in qss
+    assert 'font-family: "JetBrains Mono"' in qss
     assert theme.build_tokens(theme.Variant(font="sistema"))["font_family_display"] \
         == "inherit"
 
