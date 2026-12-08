@@ -11,7 +11,6 @@ import sqlite3
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QMenu,
-    QTreeWidget,
     QTreeWidgetItem,
     QTreeWidgetItemIterator,
 )
@@ -19,13 +18,19 @@ from PySide6.QtWidgets import (
 from assetdeck.db.repos import collections as collections_repo
 from assetdeck.ui import dialog_chrome
 from assetdeck.ui.asset_grid import MIME_ASSETS
+from assetdeck.ui.sidebar_tree import (
+    COUNT_ROLE,
+    ICON_NAME_ROLE,
+    SYNTHETIC_ROLE,
+    NavegadorTreeWidget,
+)
 
 log = logging.getLogger(__name__)
 
 _COLLECTION_ROLE = 32  # Qt.UserRole
 
 
-class CollectionTree(QTreeWidget):
+class CollectionTree(NavegadorTreeWidget):
     collection_selected = Signal(object)   # int da coleção, ou None = sem filtro
     assets_dropped = Signal(int, list)     # collection_id, [asset_ids]
     structure_changed = Signal()           # criou/renomeou/excluiu
@@ -42,18 +47,22 @@ class CollectionTree(QTreeWidget):
 
     # ---- dados ----
 
-    def reload(self, conn: sqlite3.Connection) -> None:
+    def reload(self, conn: sqlite3.Connection, library_id: int | None = None) -> None:
         self._conn = conn
+        col_counts = collections_repo.counts_by_collection(conn, library_id=library_id)
         self.blockSignals(True)
         self.clear()
         raiz = QTreeWidgetItem([self.tr("(sem filtro de coleção)")])
         raiz.setData(0, _COLLECTION_ROLE, None)
+        raiz.setData(0, SYNTHETIC_ROLE, True)
         self.addTopLevelItem(raiz)
 
         itens: dict[int, QTreeWidgetItem] = {}
         for r in collections_repo.list_tree(conn):
             item = QTreeWidgetItem([r["name"]])
             item.setData(0, _COLLECTION_ROLE, r["id"])
+            item.setData(0, ICON_NAME_ROLE, "nav-colecoes")
+            item.setData(0, COUNT_ROLE, col_counts.get(r["id"], 0))
             pai = itens.get(r["parent_id"])
             if pai is not None:
                 pai.addChild(item)

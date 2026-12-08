@@ -9,20 +9,24 @@ import sqlite3
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
-    QListWidget,
     QListWidgetItem,
     QMenu,
 )
 
 from assetdeck.db.repos import smart_collections as smart_repo
 from assetdeck.ui import dialog_chrome
+from assetdeck.ui.sidebar_tree import (
+    ICON_NAME_ROLE,
+    SYNTHETIC_ROLE,
+    NavegadorListWidget,
+)
 
 log = logging.getLogger(__name__)
 
 _SMART_ROLE = Qt.ItemDataRole.UserRole
 
 
-class SmartCollectionPanel(QListWidget):
+class SmartCollectionPanel(NavegadorListWidget):
     smart_selected = Signal(object)    # int do id, ou None = nenhuma aplicada
     save_requested = Signal(str)       # nome escolhido para salvar os filtros atuais
     structure_changed = Signal()       # renomeou/excluiu
@@ -43,10 +47,12 @@ class SmartCollectionPanel(QListWidget):
         self.clear()
         raiz = QListWidgetItem(self.tr("(nenhuma aplicada)"))
         raiz.setData(_SMART_ROLE, None)
+        raiz.setData(SYNTHETIC_ROLE, True)
         self.addItem(raiz)
         for r in smart_repo.list_all(conn):
             item = QListWidgetItem(r["name"])
             item.setData(_SMART_ROLE, r["id"])
+            item.setData(ICON_NAME_ROLE, "nav-smart")
             self.addItem(item)
         self.setCurrentItem(raiz)
         self.blockSignals(False)

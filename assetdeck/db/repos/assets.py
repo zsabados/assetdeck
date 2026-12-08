@@ -47,6 +47,40 @@ def count_active(conn: sqlite3.Connection, library_id: int | None = None) -> int
     return row["n"]
 
 
+def count_starred(conn: sqlite3.Connection, library_id: int | None = None) -> int:
+    """Quantos assets favoritados existem na biblioteca ativa."""
+    sql = "SELECT COUNT(*) AS n FROM assets WHERE deleted_at IS NULL AND starred = 1"
+    params: list = []
+    if library_id is not None:
+        sql += " AND library_id = ?"
+        params.append(library_id)
+    row = conn.execute(sql, params).fetchone()
+    return int(row["n"])
+
+
+def dir_asset_counts(
+    conn: sqlite3.Connection, library_id: int | None = None
+) -> tuple[int, dict[str, int]]:
+    """Contagem de assets ativos por pasta (incluindo subpastas) numa única passada."""
+    sql = """SELECT f.rel_path FROM files f
+             JOIN assets a ON a.id = f.asset_id
+             WHERE a.deleted_at IS NULL AND f.deleted_at IS NULL
+               AND f.is_primary = 1 AND f.missing_since IS NULL"""
+    params: list = []
+    if library_id is not None:
+        sql += " AND a.library_id = ?"
+        params.append(library_id)
+    counts: dict[str, int] = {}
+    total = 0
+    for row in conn.execute(sql, params):
+        total += 1
+        d = row["rel_path"].rpartition("/")[0]
+        while d:
+            counts[d] = counts.get(d, 0) + 1
+            d = d.rpartition("/")[0]
+    return total, counts
+
+
 def total_bytes(conn: sqlite3.Connection, library_id: int | None = None) -> int:
     """Soma o tamanho de todos os arquivos indexados (soft-deleted fora).
 

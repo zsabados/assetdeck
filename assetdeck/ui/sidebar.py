@@ -81,8 +81,8 @@ class SectionHeader(QWidget):
         self._recolhida = False
 
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(8, 5, 8, 5)
-        layout.setSpacing(6)
+        layout.setContentsMargins(6, 3, 6, 3)
+        layout.setSpacing(5)
 
         self.chevron = QLabel()
         self.chevron.setFixedWidth(TAM_CHEVRON)
@@ -90,6 +90,7 @@ class SectionHeader(QWidget):
         self.titulo.setObjectName("sidebarSectionTitle")
         self.contador = QLabel("0")
         self.contador.setObjectName("sidebarCount")
+        self.contador.setFont(theme.mono_font(10))
 
         layout.addWidget(self.chevron)
         layout.addWidget(self.titulo)
@@ -342,14 +343,28 @@ class Sidebar(QWidget):
 
         self.setObjectName("sidebarPanel")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        self.heading = QLabel(library_name)
-        self.heading.setObjectName("sidebarHeading")
+
+        self.header_bar = QFrame(self)
+        self.header_bar.setObjectName("panelHeaderBar")
+        self.header_bar.setFixedHeight(30)
+        hb_layout = QHBoxLayout(self.header_bar)
+        hb_layout.setContentsMargins(10, 0, 10, 0)
+        hb_layout.setSpacing(6)
+        self._nav_icon = QLabel()
+        self._nav_icon.setFixedSize(13, 13)
+        self.heading = QLabel(self.tr("Navegador"))
+        self.heading.setObjectName("panelHeaderTitle")
         if library_path:
             self.heading.setToolTip(library_path)
+        elif library_name:
+            self.heading.setToolTip(library_name)
+        hb_layout.addWidget(self._nav_icon)
+        hb_layout.addWidget(self.heading, 1)
+
         self.quick_actions = QWidget()
         self._quick_layout = QVBoxLayout(self.quick_actions)
-        self._quick_layout.setContentsMargins(0, 0, 0, 0)
-        self._quick_layout.setSpacing(3)
+        self._quick_layout.setContentsMargins(6, 5, 6, 2)
+        self._quick_layout.setSpacing(2)
         self._quick_actions_added = False
         self.quick_actions.setSizePolicy(
             QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed
@@ -358,25 +373,56 @@ class Sidebar(QWidget):
         self._divider.setObjectName("sidebarRule")
         self._divider.setFixedHeight(1)
 
+        self._footer_divider = QFrame()
+        self._footer_divider.setObjectName("sidebarRule")
+        self._footer_divider.setFixedHeight(1)
+
         self.rail.settings_btn.setText(self.tr("Configurações"))
         self.rail.settings_btn.setObjectName("sidebarSettings")
+        self.rail.settings_btn.setFixedHeight(26)
+        self.rail.settings_btn.setIconSize(QSize(13, 13))
         self.rail.settings_btn.setToolButtonStyle(
             Qt.ToolButtonStyle.ToolButtonTextBesideIcon
         )
         self.rail.settings_btn.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
         )
+        self._settings_kbd = QLabel("Ctrl+,", self.rail.settings_btn)
+        self._settings_kbd.setObjectName("kbdHint")
+        self._settings_kbd.setFont(theme.mono_font(10, bold=True))
+        self._settings_kbd.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        orig_resize = self.rail.settings_btn.resizeEvent
+
+        def _place_settings_kbd(ev) -> None:
+            orig_resize(ev)
+            kh = self._settings_kbd.sizeHint()
+            self._settings_kbd.setGeometry(
+                max(0, self.rail.settings_btn.width() - kh.width() - 8),
+                (self.rail.settings_btn.height() - kh.height()) // 2,
+                kh.width(),
+                kh.height(),
+            )
+
+        self.rail.settings_btn.resizeEvent = _place_settings_kbd
+
+        splitter_wrap = QWidget()
+        splitter_wrap_lay = QVBoxLayout(splitter_wrap)
+        splitter_wrap_lay.setContentsMargins(6, 2, 6, 4)
+        splitter_wrap_lay.setSpacing(0)
+        splitter_wrap_lay.addWidget(self.splitter)
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(18, 20, 14, 6)
-        layout.setSpacing(10)
-        layout.addWidget(self.heading)
+        layout.setContentsMargins(0, 0, 0, 6)
+        layout.setSpacing(2)
+        layout.addWidget(self.header_bar)
         layout.addWidget(self.quick_actions)
         layout.addWidget(self._divider)
-        layout.addWidget(self.splitter, stretch=100)
+        layout.addWidget(splitter_wrap, stretch=100)
         layout.addStretch(1)
+        layout.addWidget(self._footer_divider)
         layout.addWidget(self.rail.settings_btn)
 
+        self.refresh_theme()
         self.setMinimumWidth(self._largura_minima())
 
     def _largura_minima(self) -> int:
@@ -509,9 +555,14 @@ class Sidebar(QWidget):
         return self.sections.get(chave)
 
     def refresh_theme(self) -> None:
+        pal = theme.current_colors()
+        self._nav_icon.setPixmap(icons.pixmap("nav-browser", pal["text_secondary"], 13))
         self.rail.refresh_theme()
+        self.rail.settings_btn.setIcon(icons.icon("settings", pal["text_secondary"], 13))
         for secao in self.sections.values():
             secao.refresh_theme()
+            if hasattr(secao.view, "refresh_theme"):
+                secao.view.refresh_theme()
 
     def showEvent(self, event) -> None:  # noqa: N802
         super().showEvent(event)

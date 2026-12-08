@@ -88,6 +88,43 @@ def list_tree(conn: sqlite3.Connection) -> list[sqlite3.Row]:
     ).fetchall()
 
 
+def counts_by_tag(
+    conn: sqlite3.Connection, library_id: int | None = None
+) -> dict[int, int]:
+    """Contagem de assets distintos por tag (incluindo subtags) numa única passada."""
+    children: dict[int, list[int]] = {}
+    all_ids: list[int] = []
+    for r in conn.execute("SELECT id, parent_id FROM tags WHERE deleted_at IS NULL"):
+        all_ids.append(r["id"])
+        if r["parent_id"] is not None:
+            children.setdefault(r["parent_id"], []).append(r["id"])
+
+    sql = """SELECT at.tag_id, at.asset_id
+             FROM asset_tags at
+             JOIN assets a ON a.id = at.asset_id
+             WHERE a.deleted_at IS NULL"""
+    params: list = []
+    if library_id is not None:
+        sql += " AND a.library_id = ?"
+        params.append(library_id)
+    direct: dict[int, set[int]] = {}
+    for r in conn.execute(sql, params):
+        direct.setdefault(r["tag_id"], set()).add(r["asset_id"])
+
+    memo: dict[int, set[int]] = {}
+
+    def _collect(tid: int) -> set[int]:
+        if tid in memo:
+            return memo[tid]
+        s = set(direct.get(tid, ()))
+        for cid in children.get(tid, ()):
+            s |= _collect(cid)
+        memo[tid] = s
+        return s
+
+    return {tid: len(_collect(tid)) for tid in all_ids}
+
+
 def descendants(conn: sqlite3.Connection, tag_id: int) -> list[int]:
     """Ids da tag + toda a subárvore (para filtrar 'Madeira' incluir 'Nogueira')."""
     filhos: dict[int | None, list[int]] = {}

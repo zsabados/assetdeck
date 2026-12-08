@@ -8,17 +8,17 @@ from __future__ import annotations
 import logging
 import sqlite3
 
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QColorDialog,
     QMenu,
-    QTreeWidget,
     QTreeWidgetItem,
     QTreeWidgetItemIterator,
 )
 
 from assetdeck.db.repos import tags as tags_repo
 from assetdeck.ui import dialog_chrome, tag_icons
+from assetdeck.ui.sidebar_tree import COUNT_ROLE, SYNTHETIC_ROLE, NavegadorTreeWidget
 from assetdeck.ui.tag_dialogs import AliasDialog, TagIconDialog
 
 log = logging.getLogger(__name__)
@@ -27,7 +27,7 @@ _TAG_ROLE = 32  # Qt.UserRole
 MIME_ASSETS = "application/x-assetdeck-asset-ids"
 
 
-class TagTree(QTreeWidget):
+class TagTree(NavegadorTreeWidget):
     tag_selected = Signal(object)          # int da tag, ou None = sem filtro
     assets_dropped = Signal(int, list)     # tag_id, [asset_ids]
     structure_changed = Signal()           # criou/renomeou/excluiu/alias
@@ -41,8 +41,6 @@ class TagTree(QTreeWidget):
         # senão criar ou apagar uma tag reabria a árvore inteira.
         self._primeira_carga = True
         self.setHeaderHidden(True)
-        self.setIconSize(QSize(16, 16))
-        self.setUniformRowHeights(True)
         self.setAcceptDrops(True)
         self.currentItemChanged.connect(self._on_current)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -50,19 +48,22 @@ class TagTree(QTreeWidget):
 
     # ---- dados ----
 
-    def reload(self, conn: sqlite3.Connection) -> None:
+    def reload(self, conn: sqlite3.Connection, library_id: int | None = None) -> None:
         self._conn = conn
         expandidas = self._tags_expandidas()
+        tag_counts = tags_repo.counts_by_tag(conn, library_id=library_id)
         self.blockSignals(True)
         self.clear()
         raiz = QTreeWidgetItem([self.tr("(sem filtro de tag)")])
         raiz.setData(0, _TAG_ROLE, None)
+        raiz.setData(0, SYNTHETIC_ROLE, True)
         self.addTopLevelItem(raiz)
 
         itens: dict[int, QTreeWidgetItem] = {}
         for r in tags_repo.list_tree(conn):
             item = QTreeWidgetItem([r["name"]])
             item.setData(0, _TAG_ROLE, r["id"])
+            item.setData(0, COUNT_ROLE, tag_counts.get(r["id"], 0))
             item.setIcon(0, tag_icons.pixmap_for(r["icon"], r["color"]))
             pai = itens.get(r["parent_id"])
             if pai is not None:

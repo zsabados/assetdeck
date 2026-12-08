@@ -5,8 +5,11 @@ from __future__ import annotations
 import logging
 import sqlite3
 
-from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem, QTreeWidgetItemIterator
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import QTreeWidgetItem, QTreeWidgetItemIterator
+
+from assetdeck.db.repos import assets as assets_repo
+from assetdeck.ui.sidebar_tree import COUNT_ROLE, ICON_NAME_ROLE, NavegadorTreeWidget
 
 log = logging.getLogger(__name__)
 
@@ -37,7 +40,7 @@ def list_dirs(conn: sqlite3.Connection, library_id: int | None = None) -> list[s
     return sorted(dirs)
 
 
-class FolderTree(QTreeWidget):
+class FolderTree(NavegadorTreeWidget):
     """Seleção de pasta emite dir_selected('' = biblioteca inteira)."""
 
     dir_selected = Signal(str)
@@ -51,13 +54,11 @@ class FolderTree(QTreeWidget):
         super().__init__(parent)
         self.setObjectName("folderTree")
         self.setHeaderHidden(True)
-        self.setIconSize(QSize(16, 16))
-        self.setUniformRowHeights(True)
         self.currentItemChanged.connect(self._on_current)
         # Só RECEBE arrasto; a árvore nunca inicia um (arrastar pasta pra
         # pasta é outra história, e bem mais arriscada).
         self.setAcceptDrops(True)
-        self.setDragDropMode(QTreeWidget.DragDropMode.DropOnly)
+        self.setDragDropMode(NavegadorTreeWidget.DragDropMode.DropOnly)
         self.viewport().setAcceptDrops(True)
 
     # ---- receber assets da grade (Fatia 85) ----
@@ -105,8 +106,12 @@ class FolderTree(QTreeWidget):
     def reload(self, conn: sqlite3.Connection, library_id: int | None = None) -> None:
         self.blockSignals(True)  # recarregar árvore não deve refiltar a grid
         self.clear()
+        total_root, dir_counts = assets_repo.dir_asset_counts(conn, library_id=library_id)
+
         root = QTreeWidgetItem([self.tr("Biblioteca (tudo)")])
         root.setData(0, _DIR_ROLE, "")
+        root.setData(0, ICON_NAME_ROLE, "nav-pastas")
+        root.setData(0, COUNT_ROLE, total_root)
         self.addTopLevelItem(root)
 
         items: dict[str, QTreeWidgetItem] = {"": root}
@@ -114,6 +119,8 @@ class FolderTree(QTreeWidget):
             parent_path = d.rsplit("/", 1)[0] if "/" in d else ""
             item = QTreeWidgetItem([d.rsplit("/", 1)[-1]])
             item.setData(0, _DIR_ROLE, d)
+            item.setData(0, ICON_NAME_ROLE, "nav-pastas")
+            item.setData(0, COUNT_ROLE, dir_counts.get(d, 0))
             items[parent_path].addChild(item)
             items[d] = item
 

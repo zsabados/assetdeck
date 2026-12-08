@@ -57,6 +57,22 @@ def list_tree(conn: sqlite3.Connection) -> list[sqlite3.Row]:
     ).fetchall()
 
 
+def counts_by_collection(
+    conn: sqlite3.Connection, library_id: int | None = None
+) -> dict[int, int]:
+    """Contagem de assets ativos por coleção numa única consulta."""
+    sql = """SELECT ci.collection_id, COUNT(*) AS n
+             FROM collection_items ci
+             JOIN assets a ON a.id = ci.asset_id
+             WHERE a.deleted_at IS NULL"""
+    params: list = []
+    if library_id is not None:
+        sql += " AND a.library_id = ?"
+        params.append(library_id)
+    sql += " GROUP BY ci.collection_id"
+    return {r["collection_id"]: int(r["n"]) for r in conn.execute(sql, params)}
+
+
 def descendants(conn: sqlite3.Connection, collection_id: int) -> list[int]:
     """Ids da coleção + toda a subárvore (para soft delete em cascata)."""
     filhos: dict[int | None, list[int]] = {}
