@@ -20,6 +20,7 @@ from PySide6.QtWidgets import QStyle, QStyledItemDelegate
 from assetdeck.ui import categories, icons, theme
 from assetdeck.ui.asset_grid import (
     CARD_GAP,
+    CARD_INFO_ROLE,
     CARD_MARGIN,
     CARD_PAD,
     CELL,
@@ -33,27 +34,14 @@ from assetdeck.ui.asset_grid import (
     STARRED_ROLE,
     TYPE_ROLE,
     cell_for_icon,
+    thumb_height_for_icon,
 )
 
-_BADGE = 20              # lado do selo (estrela / oculto)
-_BADGE_BG = QColor(0, 0, 0, 140)   # fundo dos selos sobre a miniatura
+_BADGE = 18              # lado do selo (estrela / oculto)
+_BADGE_BG = QColor(30, 30, 30, 214)   # rgba(30, 30, 30, 0.84)
 
-# Espessura do contorno de SELEÇÃO (Fatia 47) — o único estado que ainda usa
-# contorno. Repouso e hover pararam de ter contorno na Fatia 74: quem separa
-# o card do fundo em hover é o FUNDO próprio do card (`theme.SURFACE_RAISED`),
-# que aparece só sob o cursor, crescendo de leve.
 _BORDA_SELECAO = 2.0
-
-# O quanto a pastilha de fundo CRESCE em hover, em px por lado (Fatia 74).
-#
-# Isto era uma ELEVAÇÃO (o card inteiro subia 2px) e virou crescimento por um
-# motivo concreto, relatado pelo Rafael: "a animação parece meio travada".
-# Subir o card exigia deslocar `card_rect`, que é um `QRect` INTEIRO — 2px de
-# curso davam só 3 posições possíveis (0, -1, -2), ou seja, a animação toda
-# acontecia em 3 saltos visíveis, e a miniatura era redesenhada em Y diferente
-# a cada salto. Crescer a pastilha usa `QRectF` (float) com antialiasing: o
-# movimento é subpixel e contínuo, e a miniatura fica parada — nada "pula".
-_CRESCIMENTO_HOVER = 2.0
+_CRESCIMENTO_HOVER = 1.0
 
 # Duração da transição de hover, em ms (ajuste da Fatia 74: "a animação
 # poderia ser um pouco mais suave" — antes o card saltava direto de repouso
@@ -96,23 +84,23 @@ class AssetCardDelegate(QStyledItemDelegate):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
 
-        self._font_name = QFont()
-        self._font_name.setPixelSize(12)  # px, não pt: mais previsível entre telas
+        self._font_name = theme.sans_font(12, weight=500)
+        self._font_name_sel = theme.sans_font(12, weight=600)
         self._fm_name = QFontMetrics(self._font_name)
+        self._fm_name_sel = QFontMetrics(self._font_name_sel)
 
-        self._font_type = QFont()
-        self._font_type.setPixelSize(10)
+        self._font_type = theme.sans_font(10, weight=400)
         self._fm_type = QFontMetrics(self._font_type)
 
-        self._font_chip = QFont()
-        self._font_chip.setPixelSize(10)
-        self._font_chip.setBold(True)
+        self._font_info = theme.mono_font(10, bold=False)
+        self._fm_info = QFontMetrics(self._font_info)
+
+        self._font_chip = theme.mono_font(10, bold=True)
         self._fm_chip = QFontMetrics(self._font_chip)
 
         self._pen_chip = QPen(QColor("#FFFFFF"))  # texto do chip sobre o selo escuro — fixo
-        self._icon_star = icons.pixmap("star-filled", "#FFFFFF", 12)
-        self._icon_hidden = icons.pixmap("eye-off", "#FFFFFF", 12)
-        self._icon_tags = icons.pixmap("nav-tags", "#FFFFFF", 12)
+        self._icon_hidden = icons.pixmap("eye-off", "#FFFFFF", 11)
+        self._icon_tags = icons.pixmap("nav-tags", "#FFFFFF", 11)
 
         self._cell = CELL  # tamanho devolvido por sizeHint(); ver set_icon_size
         # Índice sob o botão do mouse pressionado (Fatia 74) — estado de
@@ -155,40 +143,34 @@ class AssetCardDelegate(QStyledItemDelegate):
         # compostos, e compor sobre `bg` daria uma pastilha de tom errado.
         base = pal["surface"]
         self._pen_name = QPen(QColor(pal["text"]))
+        self._pen_name_selected = QPen(QColor(pal["accent_pressed_text"]))
         self._pen_type = QPen(QColor(pal["text_muted"]))
         self._brush_selected = QColor(theme.blend(pal["selection"], base))
+        self._brush_card_selected = QColor(pal["accent_tint"])
         self._pen_selected_border = QColor(pal["accent"])
+        self._pen_frame = QColor(pal["border_frame"])
+        self._pen_frame_hover = QColor(pal["border_hover"])
+        self._pen_thumb_border = QColor(pal["border_divider"])
+        self._thumb_bg = QColor(pal["bg_subtle"])
         self._type_tint_color = QColor(pal["type_tint"])
+        self._icon_star = icons.pixmap("star-filled", pal["accent"], 11)
+        fav_bg = QColor(pal["surface"])
+        fav_bg.setAlpha(235)
+        self._fav_bg = fav_bg
+        self._fav_border = QColor(theme.blend(pal["border_control"], pal["surface"]))
 
-        # Fundo do card por estado (Fatia 74) — ver `theme.SURFACE_RAISED` pro
-        # porquê disto ter substituído a sombra pintada à mão. `_brush_base`
-        # é a cor do PAINEL: pintar ela é o mesmo que não pintar nada, e é o
-        # ponto de partida da animação (o fundo de hover nasce dela).
         self._brush_base = QColor(base)
         self._brush_card_hover = QColor(pal["surface_raised"])
         self._brush_card_press = QColor(pal["surface_sunken"])
-        # Mesmos três, já com o véu de seleção composto por cima — assim um
-        # card selecionado também responde ao mouse, sem precisar compor cor
-        # (operação de string) dentro do `paint()`.
         self._brush_selected_hover = QColor(
-            theme.blend(pal["selection"], pal["surface_raised"]))
+            theme.blend(pal["selection"], pal["accent_tint"]))
         self._brush_selected_press = QColor(
-            theme.blend(pal["selection"], pal["surface_sunken"]))
+            theme.blend(pal["selection"], pal["accent_tint"]))
 
-        # O raio acompanha a variante ATIVA. Era constante de módulo, avaliada
-        # no import a partir de `theme.DEFAULT` — trocar de variante ao vivo
-        # (a vitrine faz isso) deixava o card com o raio da variante antiga.
-        self._radius = theme.RADII[theme.current_variant().radius][1]
-
-        # Selos (estrela/oculto/tags) e o chip de extensão acompanham o raio
-        # do card (Fatia 74, ajuste pedido pelo Rafael: "as bordas das tags
-        # deveriam acompanhar de acordo com a borda atual do grid do
-        # asset") — antes eram valores fixos (6 e 4) escolhidos quando o
-        # raio "marcante" era 12; ficaram pequenos demais depois dele virar
-        # 16 na Fatia 73 e iam continuar errados em qualquer raio futuro.
-        radius_thumb = self._radius - 2  # mesmo raio que _paint_thumb usa
-        self._radius_badge = max(4.0, radius_thumb * 0.5)
-        self._radius_chip = max(3.0, radius_thumb * 0.35)
+        self._radius = theme.RADII[theme.current_variant().radius][2]
+        self._radius_thumb = 4.0
+        self._radius_badge = 4.0
+        self._radius_chip = 4.0
 
     def set_icon_size(self, px: int) -> None:
         """Chamado pela AssetGridView quando o slider de tamanho muda."""
@@ -331,35 +313,40 @@ class AssetCardDelegate(QStyledItemDelegate):
         if pressed:
             fundo = self._brush_selected_press if selected else self._brush_card_press
         elif selected:
-            fundo = _lerp_color(self._brush_selected, self._brush_selected_hover, suave)
+            fundo = _lerp_color(self._brush_card_selected, self._brush_selected_hover, suave)
         else:
             fundo = _lerp_color(self._brush_base, self._brush_card_hover, suave)
 
-        # Em repouso e sem seleção o fundo é IGUAL ao do painel — pintar
-        # seria desenhar o invisível em cada célula, a cada frame.
-        if selected or pressed or progresso_hover > 0.0:
-            # `QRectF` (float) de propósito: o crescimento é subpixel e sai
-            # antialiasado, então a pastilha "respira" de forma contínua. Com
-            # `QRect` inteiro seriam 3 saltos visíveis — era exatamente o que
-            # deixava a animação "travada".
-            cresce = 0.0 if pressed else _CRESCIMENTO_HOVER * suave
-            alvo = QRectF(card_rect).adjusted(-cresce, -cresce, cresce, cresce)
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(fundo)
-            painter.drawRoundedRect(alvo, self._radius + cresce, self._radius + cresce)
+        cresce = 0.0 if (pressed or selected) else _CRESCIMENTO_HOVER * suave
+        alvo = QRectF(card_rect).adjusted(-cresce, -cresce, cresce, cresce)
 
-        # Miniatura sempre QUADRADA (pedido do Rafael: "sem achatar nada") —
-        # o lado vem da LARGURA do card, que é o que cell_for_icon() garante
-        # bater exatamente com o tamanho que o modelo escalou a imagem para.
-        lado = card_rect.width() - 2 * CARD_PAD
-        thumb_rect = QRect(card_rect.x() + CARD_PAD, card_rect.y() + CARD_PAD, lado, lado)
+        if selected:
+            meia = _BORDA_SELECAO / 2.0
+            painter.setPen(QPen(self._pen_selected_border, _BORDA_SELECAO))
+            painter.setBrush(fundo)
+            painter.drawRoundedRect(
+                alvo.adjusted(meia, meia, -meia, -meia),
+                self._radius, self._radius,
+            )
+        else:
+            borda = _lerp_color(self._pen_frame, self._pen_frame_hover, 1.0 if pressed else suave)
+            painter.setPen(QPen(borda, 1.0))
+            painter.setBrush(fundo)
+            painter.drawRoundedRect(
+                alvo.adjusted(0.5, 0.5, -0.5, -0.5),
+                self._radius + cresce, self._radius + cresce,
+            )
+
+        lado_w = card_rect.width() - 2 * CARD_PAD
+        lado_h = thumb_height_for_icon(lado_w)
+        thumb_rect = QRect(card_rect.x() + CARD_PAD, card_rect.y() + CARD_PAD, lado_w, lado_h)
         self._paint_thumb(painter, index, thumb_rect, selected=selected)
 
         name_rect = QRect(
-            card_rect.x() + CARD_PAD, thumb_rect.bottom() + CARD_GAP,
-            card_rect.width() - 2 * CARD_PAD, NAME_HEIGHT,
+            card_rect.x() + CARD_PAD + 1, thumb_rect.bottom() + CARD_GAP,
+            card_rect.width() - 2 * CARD_PAD - 2, NAME_HEIGHT,
         )
-        self._paint_name(painter, index, name_rect)
+        self._paint_name(painter, index, name_rect, selected=selected)
 
         painter.restore()
 
@@ -367,18 +354,14 @@ class AssetCardDelegate(QStyledItemDelegate):
 
     def _paint_thumb(self, painter: QPainter, index, rect: QRect, *,
                      selected: bool = False) -> None:
-        # ORDEM IMPORTA: HAS_THUMB_ROLE só fica correto DEPOIS que
-        # DecorationRole rodou nesta mesma pintura (é _pixmap_for, chamado
-        # por DecorationRole, quem marca "isto é placeholder ou não" no
-        # modelo — ver asset_grid.py). Pedir na ordem trocada lia sempre o
-        # valor da pintura ANTERIOR (ou o padrão "sem miniatura" na primeira).
         pix = index.data(Qt.ItemDataRole.DecorationRole)
         has_thumb = bool(index.data(HAS_THUMB_ROLE))
 
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(self._thumb_bg if has_thumb else self._type_tint_color)
+        painter.drawRoundedRect(QRectF(rect), self._radius_thumb, self._radius_thumb)
+
         if has_thumb and pix is not None and not pix.isNull():
-            # Rede de segurança: o modelo já escala para caber, mas se algum
-            # dia sair de sincronia (ex.: o slider muda no meio de um paint),
-            # NUNCA deixa a imagem vazar por cima do nome — encolhe aqui.
             if pix.width() > rect.width() or pix.height() > rect.height():
                 pix = pix.scaled(
                     rect.size(), Qt.AspectRatioMode.KeepAspectRatio,
@@ -386,46 +369,24 @@ class AssetCardDelegate(QStyledItemDelegate):
                 )
             x = rect.x() + (rect.width() - pix.width()) // 2
             y = rect.y() + (rect.height() - pix.height()) // 2
-            # Recorte arredondado de verdade (Fatia 60): antes a borda fina
-            # era só um contorno desenhado POR CIMA da imagem, nunca uma
-            # máscara — os cantos retos de uma imagem quadrada apareciam
-            # vazando por baixo dela. `setClipPath` recorta o desenho da
-            # miniatura no mesmo raio da borda, então os cantos somem de
-            # verdade.
             path = QPainterPath()
-            path.addRoundedRect(QRectF(rect), self._radius - 2, self._radius - 2)
+            path.addRoundedRect(QRectF(rect), self._radius_thumb, self._radius_thumb)
             painter.save()
             painter.setClipPath(path)
             painter.drawPixmap(x, y, pix)
             painter.restore()
-        else:
-            painter.setPen(Qt.PenStyle.NoPen)
-            painter.setBrush(self._type_tint_color)
-            painter.drawRoundedRect(QRectF(rect), self._radius - 2, self._radius - 2)
 
-        # A borda da MINIATURA agora só aparece pra SELEÇÃO (Fatia 74) — o
-        # contorno de repouso/hover morreu junto com a borda dura do card
-        # inteiro; hover é a sombra crescendo (`paint()`), não um contorno
-        # mudando de cor. Continua desenhada DEPOIS do drawPixmap, por cima
-        # da imagem.
-        if selected:
-            meia = _BORDA_SELECAO / 2
-            painter.setPen(QPen(self._pen_selected_border, _BORDA_SELECAO))
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.drawRoundedRect(
-                QRectF(rect).adjusted(meia, meia, -meia, -meia),
-                self._radius - 2, self._radius - 2,
-            )
+        painter.setPen(QPen(self._pen_thumb_border, 1.0))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawRoundedRect(
+            QRectF(rect).adjusted(0.5, 0.5, -0.5, -0.5),
+            self._radius_thumb, self._radius_thumb,
+        )
 
         if bool(index.data(HIDDEN_ROLE)):
-            self._badge(painter, rect.x() + 4, rect.y() + 4, self._icon_hidden)
+            self._badge(painter, rect.x() + 5, rect.y() + 5, self._icon_hidden)
         if bool(index.data(STARRED_ROLE)):
-            self._badge(painter, rect.right() - _BADGE - 4, rect.y() + 4, self._icon_star)
-        # Canto inferior-direito (Fatia 61) — o único que ainda estava livre:
-        # oculto = superior-esquerdo, favorito = superior-direito, extensão =
-        # inferior-esquerdo (`_chip`, mais abaixo). Fica fora do `_chip` de
-        # extensão de propósito: são informações diferentes, não competem
-        # pelo mesmo canto.
+            self._fav_badge(painter, rect.right() - _BADGE - 4, rect.y() + 5)
         if bool(index.data(HAS_TAGS_ROLE)):
             self._badge(painter, rect.right() - _BADGE - 4, rect.bottom() - _BADGE - 4,
                         self._icon_tags)
@@ -433,6 +394,17 @@ class AssetCardDelegate(QStyledItemDelegate):
         ext = index.data(EXT_ROLE)
         if ext:
             self._chip(painter, rect, ext)
+
+    def _fav_badge(self, painter: QPainter, x: int, y: int) -> None:
+        painter.setPen(QPen(self._fav_border, 1.0))
+        painter.setBrush(self._fav_bg)
+        painter.drawRoundedRect(
+            QRectF(x + 0.5, y + 0.5, _BADGE - 1, _BADGE - 1),
+            self._radius_badge, self._radius_badge,
+        )
+        gx = x + (_BADGE - self._icon_star.width()) // 2
+        gy = y + (_BADGE - self._icon_star.height()) // 2
+        painter.drawPixmap(gx, gy, self._icon_star)
 
     def _badge(self, painter: QPainter, x: int, y: int, glyph) -> None:
         painter.setPen(Qt.PenStyle.NoPen)
@@ -444,8 +416,8 @@ class AssetCardDelegate(QStyledItemDelegate):
 
     def _chip(self, painter: QPainter, thumb_rect: QRect, texto: str) -> None:
         largura = self._fm_chip.horizontalAdvance(texto) + 10
-        altura = self._fm_chip.height() + 3
-        x = thumb_rect.x() + 4
+        altura = 16
+        x = thumb_rect.x() + 5
         y = thumb_rect.bottom() - altura - 4
         rect = QRectF(x, y, largura, altura)
 
@@ -457,33 +429,46 @@ class AssetCardDelegate(QStyledItemDelegate):
         painter.setPen(self._pen_chip)
         painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, texto)
 
-    def _paint_name(self, painter: QPainter, index, rect: QRect) -> None:
-        """Nome em 1 linha, alinhado à ESQUERDA, com reticências no final
-        quando não cabe (Fatia 59). Antes era centralizado com quebra em até
-        2 linhas: um nome comprido cortava tanto o começo quanto o fim sem
-        aviso nenhum de que havia mais texto. Alinhado à esquerda pelo menos
-        mostra o início do nome, e a elisão deixa claro que foi cortado.
-        Continua verticalmente centrado no espaço reservado (mesmo motivo de
-        antes: nome curto não pode ficar colado no topo)."""
+    def _paint_name(self, painter: QPainter, index, rect: QRect, *,
+                    selected: bool = False) -> None:
         nome = index.data(Qt.ItemDataRole.DisplayRole) or ""
-        painter.setFont(self._font_name)
-        painter.setPen(self._pen_name)
-        linha_nome = QRect(rect.x(), rect.y(), rect.width(), 19)
-        elidido = self._fm_name.elidedText(
+        font_nome = self._font_name_sel if selected else self._font_name
+        fm_nome = self._fm_name_sel if selected else self._fm_name
+        painter.setFont(font_nome)
+        painter.setPen(self._pen_name_selected if selected else self._pen_name)
+        linha_nome = QRect(rect.x(), rect.y(), rect.width(), 17)
+        elidido = fm_nome.elidedText(
             nome, Qt.TextElideMode.ElideRight, linha_nome.width())
         painter.drawText(
             linha_nome, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, elidido
         )
 
         tipo = categories.type_label_of(index.data(TYPE_ROLE) or "")
+        info = index.data(CARD_INFO_ROLE) or ""
+        linha_sub = QRect(rect.x(), rect.y() + 17, rect.width(), 15)
+
+        right_edge = linha_sub.right()
+        if info:
+            info_w = self._fm_info.horizontalAdvance(info)
+            info_rect = QRect(linha_sub.right() - info_w, linha_sub.y(), info_w, linha_sub.height())
+            painter.setFont(self._font_info)
+            painter.setPen(self._pen_type)
+            painter.drawText(
+                info_rect,
+                Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+                info,
+            )
+            right_edge = info_rect.left() - 4
+
         if tipo:
-            linha_tipo = QRect(rect.x(), rect.y() + 18, rect.width(), 15)
+            avail_w = max(12, right_edge - linha_sub.x())
+            tipo_rect = QRect(linha_sub.x(), linha_sub.y(), avail_w, linha_sub.height())
             painter.setFont(self._font_type)
             painter.setPen(self._pen_type)
             elidido_tipo = self._fm_type.elidedText(
-                tipo, Qt.TextElideMode.ElideRight, linha_tipo.width())
+                tipo, Qt.TextElideMode.ElideRight, avail_w)
             painter.drawText(
-                linha_tipo,
+                tipo_rect,
                 Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
                 elidido_tipo,
             )

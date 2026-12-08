@@ -31,24 +31,24 @@ log = logging.getLogger(__name__)
 # retângulo da miniatura em paint()). Antes eram três números fixos que
 # podiam sair de sincronia — foi exatamente essa falta de sincronia que
 # fazia a miniatura vazar por cima do nome (bug relatado pelo Rafael).
-CARD_MARGIN = 3    # respiro entre células, além do spacing(8) da view
-CARD_PAD = 10       # margem interna do card, em volta da miniatura
-CARD_GAP = 8        # entre a miniatura e o nome
-NAME_HEIGHT = 36    # nome + tipo/categoria exibidos em linhas próprias
+CARD_MARGIN = 2    # respiro entre células, além do spacing(4) da view
+CARD_PAD = 5        # margem interna do card (mockup-v2: 5px)
+CARD_GAP = 5        # entre a miniatura e o nome
+NAME_HEIGHT = 33    # nome (18px) + tipo/resolução (15px)
 MIN_ICON = 96        # menor tamanho de miniatura no slider (Fatia 28)
 MAX_ICON = 240        # maior tamanho de miniatura no slider
 DEFAULT_ICON = 160
 
 
-def cell_for_icon(icon_px: int) -> QSize:
-    """Tamanho da célula da grade para uma miniatura QUADRADA de `icon_px`.
+def thumb_height_for_icon(icon_px: int) -> int:
+    """Altura proporcional da área da miniatura no card compacto (160 -> 118px)."""
+    return max(68, round(icon_px * 0.74))
 
-    A miniatura é sempre quadrada (pedido do Rafael: "sem achatar nada") — é
-    o `KeepAspectRatio` no `.scaled()` do modelo quem encaixa a imagem real
-    dentro desse quadrado sem esticar.
-    """
+
+def cell_for_icon(icon_px: int) -> QSize:
+    """Tamanho da célula da grade para uma miniatura de largura `icon_px`."""
     largura = icon_px + 2 * CARD_PAD + 2 * CARD_MARGIN
-    altura = icon_px + 2 * CARD_PAD + CARD_GAP + NAME_HEIGHT + 2 * CARD_MARGIN
+    altura = thumb_height_for_icon(icon_px) + 2 * CARD_PAD + CARD_GAP + NAME_HEIGHT + 2 * CARD_MARGIN
     return QSize(largura, altura)
 
 
@@ -56,15 +56,37 @@ ICON = DEFAULT_ICON
 CELL = cell_for_icon(ICON)
 
 # Papéis extras que o AssetCardDelegate (Fatia 27) lê para desenhar o card.
-# Antes o "★ " e o "[oculto] " eram prefixo de string no DisplayRole — além de
-# feio, isso quebrava a busca-por-digitação do QListView. Agora DisplayRole
-# devolve só o nome, e cada estado vira um papel próprio.
 STARRED_ROLE = Qt.ItemDataRole.UserRole + 1
 HIDDEN_ROLE = Qt.ItemDataRole.UserRole + 2
 TYPE_ROLE = Qt.ItemDataRole.UserRole + 3
 EXT_ROLE = Qt.ItemDataRole.UserRole + 4       # ".FBX", ".EXR"... para o chip
 HAS_THUMB_ROLE = Qt.ItemDataRole.UserRole + 5  # False = decoração é placeholder
 HAS_TAGS_ROLE = Qt.ItemDataRole.UserRole + 6  # True = asset tem 1+ tag (Fatia 61)
+CARD_INFO_ROLE = Qt.ItemDataRole.UserRole + 7  # resolução ou tamanho em mono
+
+
+def _compact_size(n: int) -> str:
+    if n <= 0:
+        return ""
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            if unit == "B":
+                return f"{n} B"
+            return f"{n:.0f} {unit}" if n >= 10 else f"{n:.1f} {unit}"
+        n /= 1024
+    return f"{n:.1f} GB"
+
+
+def format_card_info(row: dict) -> str:
+    """Informação técnica curta do card (só dados reais do banco)."""
+    w = row.get("width")
+    h = row.get("height")
+    if w and h and w > 0 and h > 0:
+        return f"{w}²" if w == h else f"{w}×{h}"
+    if row.get("asset_type") == "vector":
+        return Path(row["rel_path"]).suffix.lstrip(".").upper()
+    size_bytes = row.get("size_bytes") or 0
+    return _compact_size(int(size_bytes))
 
 
 class AssetGridModel(QAbstractListModel):
@@ -260,6 +282,8 @@ class AssetGridModel(QAbstractListModel):
             return Path(row["rel_path"]).suffix.upper()
         if role == HAS_TAGS_ROLE:
             return bool(row.get("has_tags"))
+        if role == CARD_INFO_ROLE:
+            return format_card_info(row)
         if role == HAS_THUMB_ROLE:
             # A pintura sempre pede DecorationRole antes (é o delegate quem
             # decide a ordem), então esta chave já está populada.
@@ -342,11 +366,12 @@ class AssetGridModel(QAbstractListModel):
             self._is_placeholder[row["id"]] = False
             return cached
 
+        thumb_h = thumb_height_for_icon(self._icon_px)
         if material_path is not None:
             pix = QPixmap(str(material_path))
             if not pix.isNull():
                 pix = pix.scaled(
-                    self._icon_px, self._icon_px, Qt.AspectRatioMode.KeepAspectRatio,
+                    self._icon_px, thumb_h, Qt.AspectRatioMode.KeepAspectRatio,
                     Qt.TransformationMode.SmoothTransformation,
                 )
                 QPixmapCache.insert(key, pix)
@@ -362,11 +387,8 @@ class AssetGridModel(QAbstractListModel):
             if path is not None:
                 pix = QPixmap(str(path))
                 if not pix.isNull():
-                    # FIT: encaixa inteira dentro do quadrado (sem esticar,
-                    # sem cortar — pedido do Rafael); o delegate ainda
-                    # reencolhe na hora de pintar se sobrar alguma folga.
                     pix = pix.scaled(
-                        self._icon_px, self._icon_px, Qt.AspectRatioMode.KeepAspectRatio,
+                        self._icon_px, thumb_h, Qt.AspectRatioMode.KeepAspectRatio,
                         Qt.TransformationMode.SmoothTransformation,
                     )
                     QPixmapCache.insert(key, pix)
@@ -395,7 +417,7 @@ class AssetGridModel(QAbstractListModel):
         chave = (asset_type, self._icon_px)
         pix = self._placeholders.get(chave)
         if pix is None:
-            pix = QPixmap(self._icon_px, self._icon_px)
+            pix = QPixmap(self._icon_px, thumb_height_for_icon(self._icon_px))
             pix.fill(QColor(theme.current_colors()["type_tint"]))
             self._placeholders[chave] = pix
         return pix
@@ -475,7 +497,7 @@ class AssetGridView(QListView):
         self.setGridSize(CELL)
         self.setIconSize(QSize(ICON, ICON))
         self.setWordWrap(True)
-        self.setSpacing(8)
+        self.setSpacing(4)
         self.setMouseTracking(True)  # hover do card (Fatia 27)
         # Import tardio: evita ciclo (o delegate importa CELL/papéis daqui).
         from assetdeck.ui.asset_card_delegate import AssetCardDelegate

@@ -247,11 +247,8 @@ def test_os_tres_estados_do_card_diferem_na_tela(grid, qapp):
     assert repouso != pressionado, "repouso e pressionado têm de pintar imagens diferentes"
     assert hover != pressionado, "hover e pressionado têm de pintar imagens diferentes"
 
-    # Seleção continua tendo um sinal LOCAL e óbvio: é o único estado que
-    # ainda desenha um contorno de verdade, na borda da miniatura (Fatia 74,
-    # `_paint_thumb`). O contorno é centrado na aresta e o retângulo é
-    # encolhido meia espessura, então o traço vive uma unidade para dentro.
-    x = asset_grid.CARD_MARGIN + asset_grid.CARD_PAD + 1
+    # Seleção desenha a moldura azul de 2px na borda do card (Redesign v2).
+    x = asset_grid.CARD_MARGIN + 1
     y = CELL.height() // 2
     repouso_borda = _cor(repouso, x, y)
     selecao_borda = _cor(_pintar(delegate, idx, view, selecionado=True), x, y)
