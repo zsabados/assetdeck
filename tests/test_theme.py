@@ -201,6 +201,16 @@ def _regra_qss(qss: str, seletor: str) -> str:
     return qss[abre:qss.index("}", abre)]
 
 
+def test_menus_usam_raio_de_menu_e_item_de_menu():
+    """PROPOSTA D8: QMenu com raio 9 no corpo e itens com raio 5 (inclui o
+    filterPopup e os popups de combo)."""
+    qss = _sem_comentarios(theme.build_qss())
+    assert "border-radius: 9px" in _regra_qss(qss, "QMenu {")
+    assert "border-radius: 5px" in _regra_qss(qss, "QMenu::item {")
+    assert "border-radius: 5px" in _regra_qss(qss, "QMenu#filterPopup::item {")
+    assert "border-radius: 9px" in _regra_qss(qss, "QComboBox QAbstractItemView {")
+
+
 def test_itens_da_lateral_usam_raio_de_item_nos_dois_modos():
     """D5: pastas, tags, coleções, smart collections e os botões de seção da
     lateral usam o raio de item (5px), não o de controle (6px)."""
