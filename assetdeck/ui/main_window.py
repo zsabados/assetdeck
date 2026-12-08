@@ -63,6 +63,7 @@ from assetdeck.ui.scan_worker import ScanController
 from assetdeck.ui.smart_collection_panel import SmartCollectionPanel
 from assetdeck.ui import icons, theme
 from assetdeck.ui.sidebar import Sidebar
+from assetdeck.ui.status_bar import BarraDeStatus
 from assetdeck.ui.status_led import StatusLed
 from assetdeck.ui.tag_dialogs import QuickTagDialog
 from assetdeck.ui.tag_tree import TagTree
@@ -114,6 +115,7 @@ class MainWindow(QMainWindow):
     def __init__(self, conn: sqlite3.Connection, library_root: str,
                  db_path: Path, thumbs_dir: Path) -> None:
         super().__init__()
+        self.setStatusBar(BarraDeStatus(self))
         self._conn = conn  # conexão da thread da UI: SÓ leitura
         raw_root = str(library_root or "").strip()
         self._has_library = bool(raw_root and raw_root != ".")
@@ -339,7 +341,7 @@ class MainWindow(QMainWindow):
         self.details.property_value_changed.connect(self._on_property_value_changed)
         self.details.manage_properties_requested.connect(self._manage_properties)
         self.details.aviso.connect(
-            lambda recado: self.statusBar().showMessage(recado, 8000))
+            lambda recado: self.statusBar().showMessage(recado))
         self.details.check_textures_requested.connect(self._check_textures)
 
         self.favorite_nav = QToolButton()
@@ -576,11 +578,9 @@ class MainWindow(QMainWindow):
         # encolhia a barra até o texto encostar em cima e embaixo; com altura
         # fixa sobra folga, e o respiro lateral vem do `padding` do
         # `QStatusBar` no QSS. Continua enxuto — só não espremido.
-        # 46 = os 32 de antes + os 14 de margem que saíram do layout central
-        # (ver `setContentsMargins` acima). O espaço embaixo é o mesmo de
-        # sempre; a diferença é que agora ele pertence todo à barra, e o texto
-        # cai no meio dele.
-        self.statusBar().setFixedHeight(34)
+        # 26 px (Redesign D7, ref 09): altura de uma linha de status. Os
+        # widgets da direita (tamanho, contagem) cabem nela com a fonte pequena.
+        self.statusBar().setFixedHeight(26)
         self.statusBar().setSizeGripEnabled(False)  # o canto pontilhado comia a margem direita
         # Margem lateral do rodapé (Fatia 78, "colocar margens maiores das
         # bordas"). Vale para os widgets permanentes da direita — contagem,
@@ -2195,10 +2195,11 @@ class MainWindow(QMainWindow):
 
     def _stop_render(self) -> None:
         self._render.shutdown()
+        self._reset_render_ui()  # antes da mensagem: o reset limpa o estado
         self.statusBar().showMessage(self.tr("Geração de capas interrompida."))
-        self._reset_render_ui()
 
     def _reset_render_ui(self) -> None:
+        self.statusBar().clearMessage()  # fim do estado "renderizando capa"
         self.render_action.setEnabled(True)
         self.cancel_render_action.setEnabled(False)
         self.progress.setVisible(False)
@@ -2206,7 +2207,7 @@ class MainWindow(QMainWindow):
     def _on_render_progress(self, feitos: int, total: int, nome: str) -> None:
         self.progress.setRange(0, total)
         self.progress.setValue(feitos)
-        self.statusBar().showMessage(self.tr("Renderizando capa %1/%2: %3").arg(feitos).arg(total).arg(nome))
+        self.statusBar().showMessage(self.tr("Renderizando capa %1/%2: %3").arg(feitos).arg(total).arg(nome), 0)
 
     def _on_render_finished(self, ok: int, falhas: int) -> None:
         self._reset_render_ui()
@@ -2219,7 +2220,7 @@ class MainWindow(QMainWindow):
 
     def _on_render_failed(self, mensagem: str) -> None:
         self._reset_render_ui()
-        self.statusBar().showMessage(self.tr("ERRO no render: %1 (ver log)").arg(mensagem))
+        self.statusBar().showMessage(self.tr("ERRO no render: %1 (ver log)").arg(mensagem), 0)
 
     def _install_addon(self) -> None:
         from PySide6.QtWidgets import QMessageBox
@@ -2483,15 +2484,15 @@ class MainWindow(QMainWindow):
         self._estado_biblioteca = estado
         self.details.definir_leitura_de_originais(estado == "ok")
         if estado == "checando":
-            self.statusBar().showMessage(self.tr("Conferindo a biblioteca… a varredura começa depois."))
+            self.statusBar().showMessage(self.tr("Conferindo a biblioteca… a varredura começa depois."), 0)
         elif estado == "indisponivel":
-            self.statusBar().showMessage(self.tr("Biblioteca indisponível: varredura bloqueada até ela voltar."))
+            self.statusBar().showMessage(self.tr("Biblioteca indisponível: varredura bloqueada até ela voltar."), 0)
         else:
             self.statusBar().clearMessage()
 
     def start_scan(self) -> None:
         if not self._has_library:
-            self.statusBar().showMessage(self.tr("Nenhuma biblioteca configurada para indexar."))
+            self.statusBar().showMessage(self.tr("Nenhuma biblioteca configurada para indexar."), 0)
             return
         if self._estado_biblioteca != "ok":
             # Ctrl+R, botão e pedido do Blender passam todos por aqui
@@ -2503,7 +2504,7 @@ class MainWindow(QMainWindow):
         self.rescan_btn.setEnabled(False)
         self.progress.setVisible(True)
         self.progress.setRange(0, 0)
-        self.statusBar().showMessage(self.tr("Preparando varredura…"))
+        self.statusBar().showMessage(self.tr("Preparando varredura…"), 0)
         self._scan.start(self._on_progress, self._on_finished, self._on_failed)
 
     def _on_progress(self, done: int, total: int, live_count: int) -> None:
@@ -2538,9 +2539,10 @@ class MainWindow(QMainWindow):
         if total > 0:
             self.progress.setValue(done)
         self.footer_count.setText(self.tr("%1 assets").arg(live_count))
-        self.statusBar().showMessage(message)
+        self.statusBar().showMessage(message, 0)
 
     def _on_finished(self, stats: ScanStats) -> None:
+        self.statusBar().clearMessage()  # fim do estado "varredura em andamento"
         self._pipeline.set_scan_active(False)
         self.progress.setVisible(False)
         self.rescan_btn.setEnabled(True)
@@ -2572,10 +2574,11 @@ class MainWindow(QMainWindow):
         log.info("UI: indexação concluída — %s", stats.summary())
 
     def _on_failed(self, message: str) -> None:
+        self.statusBar().clearMessage()
         self._pipeline.set_scan_active(False)
         self.progress.setVisible(False)
         self.rescan_btn.setEnabled(True)
-        self.statusBar().showMessage(self.tr("ERRO na indexação: %1 (detalhes no log)").arg(message))
+        self.statusBar().showMessage(self.tr("ERRO na indexação: %1 (detalhes no log)").arg(message), 0)
         log.error("UI: indexação falhou — %s", message)
 
     # ---- estado de tela entre sessões (Fatia 54) ----
@@ -2769,7 +2772,7 @@ class MainWindow(QMainWindow):
             event.ignore()
             self._closing_after_scan = True
             self.statusBar().showMessage(
-                self.tr("Encerrando a varredura antes de fechar… aguarde.")
+                self.tr("Encerrando a varredura antes de fechar… aguarde."), 0
             )
             self._scan.stopped.connect(self._close_after_scan_stops)
             # A thread pode terminar entre o timeout e a conexão do sinal.
