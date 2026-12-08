@@ -10,6 +10,7 @@ from PySide6.QtCore import QSize, Qt, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QFormLayout,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QPlainTextEdit,
@@ -109,21 +110,22 @@ class _Secao(QWidget):
         self._aberta = aberta
 
         self._seta = QLabel()
-        self._seta.setFixedWidth(12)
-        self._titulo = QLabel(titulo.upper())
+        self._seta.setFixedWidth(10)
+        self._titulo = QLabel(titulo)
         self._titulo.setObjectName("secTitulo")
-        # Título longo quebra em vez de alargar a seção (painel no mínimo de 224 px)
         self._titulo.setWordWrap(True)
         self._contador = QLabel()
         self._contador.setObjectName("secContador")
+        self._contador.setFont(theme.mono_font(10))
         self._contador.setVisible(False)
 
         self._cabecalho = QWidget()
         self._cabecalho.setObjectName("secHeader")
+        self._cabecalho.setFixedHeight(25)
         self._cabecalho.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self._cabecalho.setCursor(Qt.CursorShape.PointingHandCursor)
         ch = QHBoxLayout(self._cabecalho)
-        ch.setContentsMargins(6, 5, 6, 5)
+        ch.setContentsMargins(12, 0, 12, 0)
         ch.setSpacing(6)
         ch.addWidget(self._seta)
         ch.addWidget(self._titulo)
@@ -132,9 +134,11 @@ class _Secao(QWidget):
         self._cabecalho.mouseReleaseEvent = self._clique
 
         self.corpo = QWidget()
+        self.corpo.setObjectName("inspectorSectionBody")
+        self.corpo.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self._corpo_layout = QVBoxLayout(self.corpo)
-        self._corpo_layout.setContentsMargins(6, 0, 0, 8)
-        self._corpo_layout.setSpacing(6)
+        self._corpo_layout.setContentsMargins(12, 5, 12, 7)
+        self._corpo_layout.setSpacing(4)
 
         raiz = QVBoxLayout(self)
         raiz.setContentsMargins(0, 0, 0, 0)
@@ -180,7 +184,7 @@ class _Secao(QWidget):
 
         nome = "chevron-down" if self._aberta else "chevron-right"
         self._seta.setPixmap(
-            _icons.pixmap(nome, theme.current_colors()["text_muted"], 11))
+            _icons.pixmap(nome, theme.current_colors()["text_muted"], 10))
 
     # ---- interno ----
 
@@ -219,18 +223,18 @@ class DetailsPanel(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setObjectName("inspectorPanel")
 
-        # Moldura da miniatura (Fatia 48). Era um QLabel solto: sem asset
-        # selecionado sobrava um buraco de 220px de altura no topo do painel,
-        # com um texto boiando no meio e nada dizendo que ali é o lugar da
-        # imagem. Agora é uma pastilha com fundo e contorno próprios — cheia
-        # ou vazia, o bloco existe.
         self.preview = QLabel(self.tr("Selecione um asset"))
         self.preview.setObjectName("previewTile")
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
         )
-        self.preview.setFixedHeight(156)
+        self.preview.setFixedHeight(118)
+        self.preview_res_badge = QLabel(self.preview)
+        self.preview_res_badge.setObjectName("previewResBadge")
+        self.preview_res_badge.setFont(theme.mono_font(10, bold=True))
+        self.preview_res_badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self.preview_res_badge.hide()
 
         # Elidido à DIREITA: o começo do nome é o que identifica o asset.
         self.name = _RotuloElidido(Qt.TextElideMode.ElideRight)
@@ -238,31 +242,56 @@ class DetailsPanel(QWidget):
         self.name.setObjectName("title")
 
         self.f_type = QLabel("—")
+        self.f_folder_sub = _RotuloElidido(Qt.TextElideMode.ElideMiddle)
+        self.f_folder_sub.setObjectName("inspectorCategory")
+        self.f_folder_sub.setVisible(False)
         self.f_dims = QLabel("—")
         self.f_size = QLabel("—")
         self.f_format = QLabel("—")
         self.f_path = _RotuloElidido(Qt.TextElideMode.ElideMiddle)
         self.f_path.setText("—")
 
-
         self.f_type.setObjectName("inspectorCategory")
         self.f_type.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        for valor in (self.f_format, self.f_size):
+        for valor in (self.f_format, self.f_dims, self.f_size):
             valor.setObjectName("kvValue")
+            valor.setFont(theme.mono_font(11))
             valor.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
-        self.inspector_heading = QLabel(self.tr("DETALHES"))
-        self.inspector_heading.setObjectName("inspectorHeading")
+        self.header_bar = QFrame(self)
+        self.header_bar.setObjectName("panelHeaderBar")
+        self.header_bar.setFixedHeight(30)
+        hb_layout = QHBoxLayout(self.header_bar)
+        hb_layout.setContentsMargins(12, 0, 12, 0)
+        hb_layout.setSpacing(6)
+        self._insp_icon = QLabel()
+        self._insp_icon.setFixedSize(13, 13)
+        self.inspector_heading = QLabel(self.tr("Detalhes"))
+        self.inspector_heading.setObjectName("panelHeaderTitle")
+        self.ext_badge = QLabel("—")
+        self.ext_badge.setObjectName("badgeMono")
+        self.ext_badge.setFont(theme.mono_font(10, bold=True))
+        hb_layout.addWidget(self._insp_icon)
+        hb_layout.addWidget(self.inspector_heading)
+        hb_layout.addStretch(1)
+        hb_layout.addWidget(self.ext_badge)
+
+        sub_row = QHBoxLayout()
+        sub_row.setContentsMargins(0, 0, 0, 0)
+        sub_row.setSpacing(4)
+        sub_row.addWidget(self.f_type, 0)
+        sub_row.addWidget(self.f_folder_sub, 1)
+
         overview_text = QVBoxLayout()
         overview_text.setContentsMargins(0, 0, 0, 0)
-        overview_text.setSpacing(4)
+        overview_text.setSpacing(2)
         overview_text.addWidget(self.name)
-        overview_text.addWidget(self.f_type)
+        overview_text.addLayout(sub_row)
         overview_text_widget = QWidget()
         overview_text_widget.setLayout(overview_text)
         overview = QVBoxLayout()
         overview.setContentsMargins(0, 0, 0, 0)
-        overview.setSpacing(9)
+        overview.setSpacing(8)
         overview.addWidget(self.preview)
         overview.addWidget(overview_text_widget)
         self._overview_row = QWidget()
@@ -289,15 +318,11 @@ class DetailsPanel(QWidget):
         self.open_folder_btn.setObjectName("acaoIcone")
         self.open_folder_btn.setToolTip(self.tr("Abrir pasta"))
         self.open_folder_btn.setAccessibleName(self.tr("Abrir pasta"))
-        # Largura fixa: sem isto o QPushButton reserva a largura mínima de um
-        # botão COM TEXTO e sobra um retângulo vazio do lado do "Abrir".
-        self.open_folder_btn.setFixedWidth(38)
+        self.open_folder_btn.setFixedSize(25, 25)
         self.open_folder_btn.clicked.connect(self._open_folder)
         self.open_file_btn = QPushButton(self.tr("Abrir"))
-        # UM botão principal por tela (regra do tema): abrir o arquivo é a
-        # ação que se espera de um gerenciador de assets — as outras são
-        # apoio.
         self.open_file_btn.setObjectName("primary")
+        self.open_file_btn.setFixedHeight(25)
         self.open_file_btn.clicked.connect(self._open_file)
         # Só faz sentido pra .blend (Fatia 40) — os outros formatos de
         # modelo (.fbx/.obj/.rvt/.skp/.usd*/.abc, Fatia 37) não têm esse
@@ -334,8 +359,8 @@ class DetailsPanel(QWidget):
         self.fav_btn.setObjectName("acaoIcone")
         self.fav_btn.setToolTip(self.tr("Favorito"))
         self.fav_btn.setAccessibleName(self.tr("Favorito"))
-        self.fav_btn.setIconSize(_QSize(16, 16))
-        self.fav_btn.setFixedWidth(38)   # mesmo motivo do "Abrir pasta"
+        self.fav_btn.setIconSize(_QSize(13, 13))
+        self.fav_btn.setFixedSize(25, 25)
         self.fav_btn.setCheckable(True)
         self.fav_btn.toggled.connect(self._on_fav_toggled)
 
@@ -382,26 +407,27 @@ class DetailsPanel(QWidget):
         # é rolar o CONTEÚDO aqui dentro, não encolher nenhum widget.
         content = QWidget()
         layout = QVBoxLayout(content)
-        # A margem da direita reserva espaço para a barra de rolagem (12px no
-        # tema). Estava em 8 e a barra passava por cima do fim dos botões.
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(11)
-        layout.addWidget(self.inspector_heading)
-        layout.addWidget(self._overview_row)
+        layout.setSpacing(0)
 
-        # Linha de ação: principal + dois ícones. Antes eram QUATRO botões de
-        # largura cheia empilhados — a hierarquia sumia porque todos tinham o
-        # mesmo peso na tela.
+        head_box = QFrame()
+        head_box.setObjectName("inspectorHeadBox")
+        head_lay = QVBoxLayout(head_box)
+        head_lay.setContentsMargins(12, 10, 12, 10)
+        head_lay.setSpacing(8)
+        head_lay.addWidget(self._overview_row)
+
         acoes = QHBoxLayout()
-        acoes.setSpacing(6)
+        acoes.setSpacing(5)
         acoes.setContentsMargins(0, 0, 0, 0)
         acoes.addWidget(self.open_file_btn, 1)
         acoes.addWidget(self.open_folder_btn)
         acoes.addWidget(self.fav_btn)
         self._acoes_row = QWidget()
         self._acoes_row.setLayout(acoes)
-        layout.addWidget(self._acoes_row)
-        layout.addWidget(self.multi_label)
+        head_lay.addWidget(self._acoes_row)
+        head_lay.addWidget(self.multi_label)
+        layout.addWidget(head_box)
 
         # As seções, na ordem em que o Rafael aprovou no mockup. As duas
         # primeiras nascem abertas: são as que ele consulta sempre. O estado
@@ -443,7 +469,7 @@ class DetailsPanel(QWidget):
 
         layout.addStretch()
 
-        from PySide6.QtWidgets import QFrame, QScrollArea
+        from PySide6.QtWidgets import QScrollArea
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -466,9 +492,10 @@ class DetailsPanel(QWidget):
         content.setAutoFillBackground(False)
 
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(18, 18, 16, 14)
+        outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
-        outer.addWidget(scroll)
+        outer.addWidget(self.header_bar)
+        outer.addWidget(scroll, 1)
 
         self.fav_btn.setIcon(self._star_outline)
 
@@ -533,20 +560,40 @@ class DetailsPanel(QWidget):
             self.preview.setText(self.tr("(sem preview ainda)"))
 
         self.name.setText(row["name"])
-        # O `asset_type` cru do banco ("hdri", "pbr_set", "psd") é vocabulário
-        # de schema, não de tela — aparecia em minúsculas na ficha. Aqui vira
-        # o mesmo rótulo que a barra de categorias usa; tipo desconhecido cai
-        # no valor cru em vez de sumir.
         self.f_type.setText(categories.type_label_of(row["asset_type"]))
-        self.f_dims.setText(self._read_dims(path))
+        pasta_rel = row["rel_path"].rpartition("/")[0]
+        if pasta_rel:
+            self.f_folder_sub.setText(f"· {pasta_rel}")
+            self.f_folder_sub.setVisible(True)
+        else:
+            self.f_folder_sub.setText("")
+            self.f_folder_sub.setVisible(False)
+        dims = self._read_dims(path)
+        self.f_dims.setText(dims)
+        if dims and dims != "—":
+            self.preview_res_badge.setText(dims)
+            self.preview_res_badge.adjustSize()
+            self.preview_res_badge.show()
+            self._position_preview_badge()
+        else:
+            self.preview_res_badge.hide()
         self.f_size.setText(human_size(row["size_bytes"]))
-        self.f_format.setText(path.suffix.lstrip(".").upper() or "—")
+        ext = path.suffix.lstrip(".").upper()
+        self.f_format.setText(ext or "—")
+        self.ext_badge.setText(f".{ext}" if ext else "—")
+        self.sec_ficha.set_contador(4)
         sumido = row["missing_since"] is not None
-        # `_RotuloElidido` guarda o texto inteiro e desenha elidido sozinho —
-        # aqui é só atribuir.
         self.f_path.setText(
             f"{row['rel_path']}  ⚠ " + self.tr("ARQUIVO SUMIDO") if sumido else row["rel_path"])
         self._set_buttons(not sumido, path)
+
+    def _position_preview_badge(self) -> None:
+        if not self.preview_res_badge.isVisible():
+            return
+        bs = self.preview_res_badge.sizeHint()
+        x = max(0, self.preview.width() - bs.width() - 6)
+        y = max(0, self.preview.height() - bs.height() - 6)
+        self.preview_res_badge.setGeometry(x, y, bs.width(), bs.height())
 
     def _refresh_preview_pixmap(self) -> None:
         if self._preview_source.isNull():
@@ -558,10 +605,16 @@ class DetailsPanel(QWidget):
             area, Qt.AspectRatioMode.KeepAspectRatio,
             Qt.TransformationMode.SmoothTransformation,
         ))
+        self._position_preview_badge()
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
+        target_h = max(118, round(self.width() * 118 / 264))
+        if self.preview.minimumHeight() != target_h or self.preview.maximumHeight() != target_h:
+            self.preview.setMinimumHeight(target_h)
+            self.preview.setMaximumHeight(target_h)
         self._refresh_preview_pixmap()
+        self._position_preview_badge()
 
     def definir_leitura_de_originais(self, ligada: bool) -> None:
         self._ler_originais = ligada
@@ -645,12 +698,13 @@ class DetailsPanel(QWidget):
         43) e redesenha o estado atual de favorito com eles."""
         from assetdeck.ui import icons as _icons
 
-        self._star_filled = _icons.icon("star-filled", theme.current_colors()["accent"])
-        self._star_outline = _icons.icon("star-outline", theme.current_colors()["text_muted"])
+        pal = theme.current_colors()
+        self._insp_icon.setPixmap(_icons.pixmap("tune", pal["text_secondary"], 13))
+        self._star_filled = _icons.icon("star-filled", pal["accent"])
+        self._star_outline = _icons.icon("star-outline", pal["text_muted"])
         self.fav_btn.setIcon(self._star_filled if self.fav_btn.isChecked() else self._star_outline)
         self.open_folder_btn.setIcon(
-            _icons.icon("nav-pastas", theme.current_colors()["text_muted"], 16))
-        # As setas das seções também são tingidas à mão (Fatia 79).
+            _icons.icon("nav-pastas", pal["text_secondary"], 13))
         for secao in self._secoes:
             secao.refresh_theme()
 

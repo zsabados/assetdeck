@@ -74,7 +74,7 @@ def test_a_moldura_da_miniatura_ocupa_o_painel_mesmo_vazia(painel):
     from PySide6.QtWidgets import QSizePolicy
 
     assert painel.preview.objectName() == "previewTile"
-    assert painel.preview.minimumHeight() == 156
+    assert painel.preview.minimumHeight() == 118
     assert painel.preview.sizePolicy().horizontalPolicy() == QSizePolicy.Policy.Expanding
     assert painel.preview.parentWidget() is painel._overview_row
 
