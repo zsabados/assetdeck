@@ -31,7 +31,8 @@ class FilterButton(QToolButton):
 
     def __init__(self, icon_name: str, options: list[tuple[str, object]],
                  parent=None, swatch: bool = False,
-                 caption: str | None = None) -> None:
+                 caption: str | None = None,
+                 show_value: bool = False) -> None:
         """`options`: [(rótulo, valor), ...] — o PRIMEIRO é o padrão/"sem filtro".
 
         `swatch`: True faz cada opção (exceto a padrão) mostrar um
@@ -44,16 +45,18 @@ class FilterButton(QToolButton):
         self._default = options[0][1]
         self._value = self._default
         self._icon_name = icon_name  # guardado pra refresh_theme() (Fatia 43)
+        self._caption = caption or ""
+        self._show_value = show_value
 
-        self.setIcon(icons.icon(icon_name, theme.current_colors()["text_muted"]))
-        self.setIconSize(QSize(16, 16))
-        self.setText(caption or "")
+        self.setIcon(icons.icon(icon_name, theme.current_colors()["text_secondary"], 12))
+        self.setIconSize(QSize(12, 12))
+        self.setText(self._caption)
         self.setToolButtonStyle(
             Qt.ToolButtonStyle.ToolButtonTextBesideIcon
             if caption else Qt.ToolButtonStyle.ToolButtonIconOnly
         )
         self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
-        self.setFixedHeight(34)
+        self.setFixedHeight(24)
         self.setAccessibleName(caption or options[0][0])
         self.setCheckable(True)  # reaproveita QToolButton:checked do tema —
         # um filtro ativo já se destaca sozinho, sem QSS novo.
@@ -79,7 +82,9 @@ class FilterButton(QToolButton):
     def refresh_theme(self) -> None:
         """Reaplica o ícone com a cor do modo atual (Fatia 43) — chamado
         depois de `theme.apply_theme()` trocar claro/escuro ao vivo."""
-        self.setIcon(icons.icon(self._icon_name, theme.current_colors()["text_muted"]))
+        pal = theme.current_colors()
+        cor = pal["accent_pressed_text"] if self.isChecked() else pal["text_secondary"]
+        self.setIcon(icons.icon(self._icon_name, cor, 12))
 
     def value(self):
         return self._value
@@ -99,9 +104,18 @@ class FilterButton(QToolButton):
         self._sync_visual()
         self.changed.emit()
 
+    def _short_label(self, rotulo: str) -> str:
+        if ":" in rotulo:
+            parte = rotulo.split(":", 1)[1].strip()
+            return parte[:1].upper() + parte[1:] if parte else rotulo
+        return rotulo
+
     def _sync_visual(self) -> None:
         self.setChecked(self._value != self._default)
         for rotulo, v in self._options:
             if v == self._value:
                 self.setToolTip(rotulo)
+                if self._show_value and self._caption:
+                    self.setText(f"{self._caption}  {self._short_label(rotulo)}")
                 break
+        self.refresh_theme()

@@ -19,6 +19,7 @@ def barra(qapp):
     b = CategoryBar()
     for key, botao in b.buttons.items():
         botao.reload(EXTS.get(key, {}), CONTAGEM[key])
+    b.update_counts(CONTAGEM)
     return b
 
 
@@ -26,28 +27,26 @@ def test_um_botao_por_categoria(barra):
     assert list(barra.buttons) == [c.key for c in CATEGORIES]
 
 
-def test_botao_mostra_so_a_contagem_quando_desligado(barra):
-    """Variante V3 (Fatia 46), escolhida pelo Rafael entre três esboços.
-
-    Substitui o contrato da Fatia 31 ("botão só com ícone, nome e contagem no
-    tooltip"): ele reclamou de não saber o que cada botão fazia sem passar o
-    mouse. A contagem passou a ficar sempre visível; o nome, só na categoria
-    ativa — a variante com todos os nomes visíveis ficou larga demais.
-    """
+def test_botao_mostra_nome_e_contagem_em_todos_os_estados(barra):
+    """Redesign v2: cada chip exibe sempre o ícone, o nome e a contagem em mono."""
     botao = barra.buttons["modelos"]
-    assert botao.text().strip() == "85"
-    assert "Modelos" not in botao.text()
+    assert botao.text().strip() == "Modelos"
+    assert botao._count_label.text() == "85"
+    assert barra.all_btn.isChecked() is True
+    assert barra.all_btn._count_label.text() == str(sum(CONTAGEM.values()))
     assert botao.toolTip() == "Modelos — 85 assets (todas as extensões)"
 
 
-def test_botao_ganha_o_nome_quando_ligado(barra):
+def test_chip_tudo_desmarca_categorias_e_acompanha_selecao(barra):
     botao = barra.buttons["modelos"]
     botao.setChecked(True)
-    assert "Modelos" in botao.text()
-    assert "85" in botao.text()
+    assert botao.text().strip() == "Modelos"
+    assert botao._count_label.text() == "85"
+    assert barra.all_btn.isChecked() is False
 
-    botao.setChecked(False)
-    assert "Modelos" not in botao.text()
+    barra.all_btn.click()
+    assert botao.isChecked() is False
+    assert barra.all_btn.isChecked() is True
 
 
 def _imagem_do_icone(botao):

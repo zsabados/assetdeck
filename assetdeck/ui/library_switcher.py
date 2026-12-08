@@ -99,24 +99,62 @@ class LibrarySwitcher(QToolButton):
     def __init__(self, conn: sqlite3.Connection, active_library_id: int | None,
                  parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        # objectName próprio (Fatia 77): era "ghost", o mesmo dos ícones
-        # soltos do painel — um texto sem ícone nem contorno, que não parecia
-        # clicável. Agora tem estilo próprio no QSS, com ícone à esquerda e a
-        # seta do menu centrada à direita.
         self.setObjectName("libSwitch")
+        self.setFixedHeight(24)
         self._menu = QMenu(self)
         self.setMenu(self._menu)
         self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        self.setIconSize(QSize(15, 15))
+        self.setIconSize(QSize(13, 13))
         self._active_library_id = active_library_id
+        self._active_count: int = 0
+        self._count_badge = QLabel("", self)
+        self._count_badge.setObjectName("libCountBadge")
+        self._count_badge.setFont(theme.mono_font(10, bold=True))
+        self._count_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._count_badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        self._count_badge.hide()
         self.refresh_theme()
         self.refresh(conn, active_library_id)
+
+    def set_active_count(self, count: int | None) -> None:
+        if count is None or count < 0:
+            self._count_badge.hide()
+        else:
+            self._active_count = count
+            self._count_badge.setText(str(count))
+            self._count_badge.adjustSize()
+            self._count_badge.show()
+        self.updateGeometry()
+        self._position_badge()
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        base = super().sizeHint()
+        if self._count_badge.isVisible():
+            return QSize(base.width() + self._count_badge.sizeHint().width() + 10, 24)
+        return QSize(base.width(), 24)
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        return self.sizeHint()
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        self._position_badge()
+
+    def _position_badge(self) -> None:
+        if not self._count_badge.isVisible():
+            return
+        bsize = self._count_badge.sizeHint()
+        bw = max(bsize.width(), 18)
+        bh = 16
+        x = max(0, self.width() - 20 - bw)
+        y = (self.height() - bh) // 2
+        self._count_badge.setGeometry(x, y, bw, bh)
 
     def refresh_theme(self) -> None:
         """Reaplica o ícone na cor do modo atual (mesmo padrão dos outros
         widgets que pintam à mão — ver `CategoryButton.refresh_theme`)."""
-        self.setIcon(icons.icon("nav-colecoes", theme.current_colors()["text_muted"], 15))
+        self.setIcon(icons.icon("nav-pastas", theme.current_colors()["text_secondary"], 13))
 
     def refresh(self, conn: sqlite3.Connection, active_library_id: int | None) -> None:
         """Repopula o menu — chamado no início e depois de "Adicionar
@@ -124,6 +162,7 @@ class LibrarySwitcher(QToolButton):
         self._active_library_id = active_library_id
         self._menu.clear()
         found_active = False
+        active_count: int | None = None
         for lib in libraries_repo.list_all(conn):
             n = assets_repo.count_for_library(conn, lib["id"])
             ativa = lib["id"] == active_library_id
@@ -139,9 +178,13 @@ class LibrarySwitcher(QToolButton):
             self._menu.addAction(acao)
             if ativa:
                 self.setText(lib["name"])
+                active_count = n
                 found_active = True
         if not found_active:
             self.setText(self.tr("Sem biblioteca"))
+            self.set_active_count(None)
+        else:
+            self.set_active_count(active_count)
         self._menu.addSeparator()
         # Continua `QAction` normal de propósito: é a única entrada que o
         # teclado ainda alcança (um `QWidgetAction` sai da navegação por
