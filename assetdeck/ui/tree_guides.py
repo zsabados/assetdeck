@@ -31,7 +31,6 @@ class GuideTreeWidget(QTreeWidget):
             return
         pal = theme.current_colors()
         model = self.model()
-        selecionado = self.selectionModel() is not None and self.selectionModel().isSelected(index)
 
         # Cadeia de ancestrais do topo até o item.
         cadeia = []
@@ -45,10 +44,9 @@ class GuideTreeWidget(QTreeWidget):
         painter.save()
         # Apaga o realce do item (a faixa de ramo herda a seleção azul) com o fundo da lateral.
         painter.fillRect(rect, QColor(pal["bg_subtle"]))
-        cor = QColor(pal["on_accent"] if selecionado else pal["border_frame"])
-        if selecionado:
-            cor.setAlpha(90)
-        painter.setPen(QPen(cor, 1))
+        # A faixa do ramo é o fundo da lateral também no item ativo: a linha usa
+        # a cor de divisória em todos os casos (branca sobre #FAFAFA sumia).
+        painter.setPen(QPen(QColor(pal["border_frame"]), 1))
         cy = rect.center().y()
         for nivel in range(profundidade):
             ancestral = cadeia[nivel + 1]
