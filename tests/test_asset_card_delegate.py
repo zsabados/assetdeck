@@ -217,8 +217,9 @@ def test_o_veu_de_selecao_e_composto_sobre_a_superficie(grid):
     delegate.refresh_theme()
     pal = theme.current_colors()
 
-    assert delegate._brush_selected.name().upper() == \
-        theme.blend(pal["selection"], pal["surface"]).upper()
+    # Mockup v4: card selecionado é tinta do destaque (não véu cinza); o anel
+    # de 2 px do destaque é desenhado em `_paint_thumb`/`paint`.
+    assert delegate._brush_selected.name().upper() == pal["accent_tint"].upper()
 
 
 def test_os_tres_estados_do_card_diferem_na_tela(grid, qapp):

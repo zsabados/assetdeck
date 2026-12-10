@@ -144,7 +144,8 @@ def test_contraste_do_destaque_sobre_a_pastilha_suave():
 # Quem tem cor no tema: o destaque (azul, DECISOES item 1) e os status de
 # perigo e OK. Todo o resto é neutro, para o azul não competir com cinza
 # colorido. Aviso é cinza (DECISOES item 5).
-CROMATICOS = {"accent", "accent_hover", "accent_press", "focus", "danger", "ok"}
+# accent_tint: fundo do card selecionado (mockup v4), tom do próprio destaque.
+CROMATICOS = {"accent", "accent_hover", "accent_press", "accent_tint", "focus", "danger", "ok"}
 # Cinza "frio" do tema (ex.: #101116, croma 6) ainda é neutro. O azul do
 # destaque tem croma acima de 200, então o limite fica bem longe dos dois.
 CROMA_NEUTRO_MAX = 12
