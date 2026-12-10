@@ -695,7 +695,23 @@ def test_apply_theme_configura_o_app(tema_isolado):
     assert theme.MONO_FONT in QFontDatabase.families()
     assert "Regular" in QFontDatabase.styles(theme.FONTS["inter"])
     assert qapp.font().family() == theme.FONTS["inter"]
-    assert theme.MONO_FONT in QFontDatabase.families()
+
+
+def test_apply_theme_com_manrope_registra_os_quatro_pesos(tema_isolado):
+    """Manrope continua selecionável na vitrine: o registro dela não pode regredir."""
+    from PySide6.QtGui import QFontDatabase
+
+    qapp = tema_isolado
+    theme.apply_theme(qapp, theme.Variant(font="manrope"))
+
+    assert all(font_file.is_file() for font_file in theme.MANROPE_FONT_FILES.values())
+    assert theme.FONTS["manrope"] in QFontDatabase.families()
+    assert set(theme.MANROPE_FONT_FILES) <= set(QFontDatabase.styles(theme.FONTS["manrope"]))
+    assert {
+        style: QFontDatabase.weight(theme.FONTS["manrope"], style)
+        for style in theme.MANROPE_FONT_FILES
+    } == {"Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
+    assert qapp.font().family() == theme.FONTS["manrope"]
 
 
 def test_tokens_tipograficos_tornam_hierarquia_legivel_e_compacta():
@@ -713,6 +729,10 @@ def test_tokens_tipograficos_tornam_hierarquia_legivel_e_compacta():
     assert "font-size: 16px" in qss
     assert "font-size: 25px" in qss
     assert 'font-family: "Inter Variable"' in qss
+    manrope = theme.build_tokens(theme.Variant(font="manrope"))
+    assert manrope["font_family"] == '"Manrope"'
+    assert manrope["font_family_display"] == '"Manrope"'
+    assert 'font-family: "Manrope"' in theme.build_qss(theme.Variant(font="manrope"))
     assert theme.build_tokens(theme.Variant(font="sistema"))["font_family_display"] \
         == "inherit"
 

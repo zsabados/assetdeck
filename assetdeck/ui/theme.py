@@ -572,7 +572,7 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
         "font_family": f'"{familia}"' if familia else "inherit",
         "font_family_mono": f'"{MONO_FONT}"',
         "font_family_display": (
-            f'"{DISPLAY_FONT}"' if familia else "inherit"
+            f'"{familia}"' if familia else "inherit"
         ),
         "font_size": "13px",
         "font_size_small": "11px",
