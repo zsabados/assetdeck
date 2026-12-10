@@ -688,14 +688,12 @@ def test_apply_theme_configura_o_app(tema_isolado):
     assert qapp.style().metaObject().className() == "QStyleSheetStyle"
     assert QStyleFactory.create("Fusion") is not None
 
-    assert all(font_file.is_file() for font_file in theme.MANROPE_FONT_FILES.values())
-    assert theme.FONTS["manrope"] in QFontDatabase.families()
-    assert set(theme.MANROPE_FONT_FILES) <= set(QFontDatabase.styles(theme.FONTS["manrope"]))
-    assert {
-        style: QFontDatabase.weight(theme.FONTS["manrope"], style)
-        for style in theme.MANROPE_FONT_FILES
-    } == {"Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
-    assert qapp.font().family() == theme.FONTS["manrope"]
+    assert theme.INTER_FONT_FILE.is_file() and theme.JETBRAINS_MONO_FONT_FILE.is_file()
+    assert theme.FONTS["inter"] in QFontDatabase.families()
+    assert theme.MONO_FONT in QFontDatabase.families()
+    assert "Regular" in QFontDatabase.styles(theme.FONTS["inter"])
+    assert qapp.font().family() == theme.FONTS["inter"]
+    assert theme.MONO_FONT in QFontDatabase.families()
 
 
 def test_tokens_tipograficos_tornam_hierarquia_legivel_e_compacta():
@@ -708,11 +706,11 @@ def test_tokens_tipograficos_tornam_hierarquia_legivel_e_compacta():
     assert tokens["font_size_page_title"] == "25px"
     assert tokens["radius_panel"] == "10px"
     assert tokens["radius_card"] == "8px"
-    assert tokens["font_family"] == '"Manrope"'
-    assert tokens["font_family_display"] == '"Manrope"'
+    assert tokens["font_family"] == '"Inter Variable"'
+    assert tokens["font_family_display"] == '"Inter Variable"'
     assert "font-size: 16px" in qss
     assert "font-size: 25px" in qss
-    assert 'font-family: "Manrope"' in qss
+    assert 'font-family: "Inter Variable"' in qss
     assert theme.build_tokens(theme.Variant(font="sistema"))["font_family_display"] \
         == "inherit"
 

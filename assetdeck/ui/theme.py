@@ -239,11 +239,15 @@ RADII = {  # (painel, card, controle)
     "marcante": (20, 16, 10),
 }
 FONTS = {
+    "inter": "Inter Variable",  # família registrada pelo arquivo da Inter (Qt)
     "manrope": "Manrope",
-    "inter": "Inter",
     "sistema": "",  # vazio = mantém a fonte padrão do sistema
 }
-DISPLAY_FONT = "Manrope"
+DISPLAY_FONT = "Inter Variable"
+# Números, extensões, contagens e tamanhos. Sempre carregada, em qualquer variante.
+MONO_FONT = "JetBrains Mono"
+INTER_FONT_FILE = _UI_DIR / "fonts" / "InterVariable.ttf"
+JETBRAINS_MONO_FONT_FILE = _UI_DIR / "fonts" / "JetBrainsMono-Regular.ttf"
 
 # A fonte da prévia aprovada acompanha o app. Arquivos estáticos separados
 # fazem o Qt reconhecer os pesos que a interface usa, sem síntese de negrito.
@@ -271,7 +275,7 @@ class Variant:
     background: str = "liso"      # liso | grao
     separation: str = "media"     # sutil | media | forte (opacidade da linha)
     radius: str = "discreto"     # discreto | marcante
-    font: str = "manrope"         # manrope | inter | sistema
+    font: str = "inter"           # inter | manrope | sistema
     mode: str = "claro"           # claro | escuro (Fatia 43)
 
     def __post_init__(self) -> None:
@@ -555,6 +559,7 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
         "pad_l": "12px",
 
         "font_family": f'"{familia}"' if familia else "inherit",
+        "font_family_mono": f'"{MONO_FONT}"',
         "font_family_display": (
             f'"{DISPLAY_FONT}"' if familia else "inherit"
         ),
@@ -703,9 +708,61 @@ def _available_font_families() -> set[str]:
     return _FONT_FAMILIES_CACHE
 
 
+def _registrar_fontes_arquivo(font_file: Path, familia_esperada: str) -> int | None:
+    """Registra um arquivo de fonte no Qt. `None` (com log) se não der certo."""
+    from PySide6.QtGui import QFontDatabase
+
+    if not font_file.is_file():
+        log.error("Fonte %s não encontrada em %s", familia_esperada, font_file)
+        return None
+    font_id = QFontDatabase.addApplicationFont(str(font_file))
+    if font_id < 0:
+        log.error("Qt não conseguiu registrar a fonte %s em %s", familia_esperada, font_file)
+        return None
+    familias = QFontDatabase.applicationFontFamilies(font_id)
+    if familia_esperada not in familias:
+        log.error("A fonte em %s registrou as famílias %s; esperava %r.",
+                  font_file, familias, familia_esperada)
+        return None
+    return font_id
+
+
+def _registrar_fontes(app, variant: Variant) -> None:
+    """Registra Inter e JetBrains Mono (sempre) e Manrope (quando escolhida), uma vez."""
+    global _FONT_FAMILIES_CACHE
+    from PySide6.QtGui import QFontDatabase
+
+    if not app.property("assetdeck_core_fonts_registered"):
+        ids = [
+            fid for fid in (
+                _registrar_fontes_arquivo(INTER_FONT_FILE, FONTS["inter"]),
+                _registrar_fontes_arquivo(JETBRAINS_MONO_FONT_FILE, MONO_FONT),
+            ) if fid is not None
+        ]
+        app.setProperty("assetdeck_core_font_ids", ids)
+        app.setProperty("assetdeck_core_fonts_registered", True)
+        _FONT_FAMILIES_CACHE = None
+
+    familia = FONTS[variant.font]
+    if variant.font == "manrope" and not app.property("assetdeck_manrope_font_registered"):
+        font_ids = [
+            fid for style, font_file in MANROPE_FONT_FILES.items()
+            if (fid := _registrar_fontes_arquivo(font_file, familia)) is not None
+        ]
+        app.setProperty("assetdeck_manrope_font_ids", font_ids)
+        app.setProperty("assetdeck_manrope_font_registered", True)
+        _FONT_FAMILIES_CACHE = None
+        estilos_disponiveis = set(QFontDatabase.styles(familia))
+        if estilos_faltantes := set(MANROPE_FONT_FILES) - estilos_disponiveis:
+            log.error(
+                "Estilos Manrope ausentes após registro: %s (disponíveis: %s)",
+                sorted(estilos_faltantes), sorted(estilos_disponiveis),
+            )
+
+
 def apply_theme(app, variant: Variant = DEFAULT) -> None:
     """Aplica estilo, paleta, fonte e QSS na aplicação inteira."""
-    from PySide6.QtGui import QFont, QFontDatabase
+    from PySide6.QtGui import QFont
     from PySide6.QtWidgets import QStyleFactory
 
     if not app.property("assetdeck_fusion_style_set"):
@@ -717,36 +774,7 @@ def apply_theme(app, variant: Variant = DEFAULT) -> None:
             app.setProperty("assetdeck_fusion_style_set", True)
 
     familia = FONTS[variant.font]
-    if variant.font == "manrope" and not app.property("assetdeck_manrope_font_registered"):
-        font_ids = []
-        for style, font_file in MANROPE_FONT_FILES.items():
-            if not font_file.is_file():
-                log.error("Fonte Manrope %s não encontrada em %s", style, font_file)
-                continue
-            font_id = QFontDatabase.addApplicationFont(str(font_file))
-            if font_id < 0:
-                log.error("Qt não conseguiu registrar a fonte Manrope %s em %s", style, font_file)
-                continue
-            familias_registradas = QFontDatabase.applicationFontFamilies(font_id)
-            if familia not in familias_registradas:
-                log.error(
-                    "A fonte em %s registrou as famílias %s; esperava %r.",
-                    font_file, familias_registradas, familia,
-                )
-                continue
-            font_ids.append(font_id)
-
-        app.setProperty("assetdeck_manrope_font_ids", font_ids)
-        app.setProperty("assetdeck_manrope_font_registered", True)
-        global _FONT_FAMILIES_CACHE
-        _FONT_FAMILIES_CACHE = None
-        estilos_disponiveis = set(QFontDatabase.styles(familia))
-        estilos_esperados = set(MANROPE_FONT_FILES)
-        if estilos_faltantes := estilos_esperados - estilos_disponiveis:
-            log.error(
-                "Estilos Manrope ausentes após registro: %s (disponíveis: %s)",
-                sorted(estilos_faltantes), sorted(estilos_disponiveis),
-            )
+    _registrar_fontes(app, variant)
     if familia:
         familias = _available_font_families()
         if familia in familias:
