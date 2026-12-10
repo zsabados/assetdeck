@@ -1028,10 +1028,17 @@ class MainWindow(QMainWindow):
         contexto_divider = QFrame()
         contexto_divider.setObjectName("topContextDivider")
         contexto_divider.setFixedSize(1, 20)
+        # LED e texto do Blender dentro da mesma pílula (ref 03).
+        pilula_blender = QFrame()
+        pilula_blender.setObjectName("topBlenderPill")
+        pilula_blender.setFixedHeight(25)
+        pilula_layout = QHBoxLayout(pilula_blender)
+        pilula_layout.setContentsMargins(10, 0, 10, 0)
+        pilula_layout.setSpacing(6)
+        pilula_layout.addWidget(self._bridge_led, 0, Qt.AlignmentFlag.AlignVCenter)
+        pilula_layout.addWidget(self.bridge_status, 0, Qt.AlignmentFlag.AlignVCenter)
         contexto_layout.addWidget(
-            self._bridge_led, 0, Qt.AlignmentFlag.AlignVCenter)
-        contexto_layout.addWidget(
-            self.bridge_status, 0, Qt.AlignmentFlag.AlignVCenter)
+            pilula_blender, 0, Qt.AlignmentFlag.AlignVCenter)
         contexto_layout.addWidget(
             contexto_divider, 0, Qt.AlignmentFlag.AlignVCenter)
         # AlignVCenter explícito (Fatia 78, pedido do Rafael: "deixe a parte
