@@ -201,6 +201,7 @@ QLabel#chip, QLabel#chipForte {
     padding: 2px 10px;
     color: $text_muted;
     font-size: $font_size_small;
+    font-family: $font_family_mono;
 }
 
 QLabel#chipForte {
@@ -238,6 +239,7 @@ QLabel#secContador {
     padding: 0 7px;
     font-size: $font_size_small;
     font-weight: 600;
+    font-family: $font_family_mono;
 }
 
 /* Ações em ícone ao lado do botão principal (Fatia 79) — quadradas, pra não
@@ -265,6 +267,7 @@ QLabel#listScope {
 QLabel#listCount {
     color: $text_muted;
     font-size: $font_size_small;
+    font-family: $font_family_mono;
 }
 
 QLabel#gridSizeValue {
@@ -275,6 +278,7 @@ QLabel#gridSizeValue {
     font-size: $font_size_small;
     font-weight: 600;
     padding: 2px 6px;
+    font-family: $font_family_mono;
 }
 
 QLabel#pageTitle {
@@ -433,6 +437,7 @@ QLabel#sidebarCount {
     color: $text_disabled;
     font-size: $font_size_small;
     font-weight: 400;
+    font-family: $font_family_mono;
 }
 
 /* QScrollArea em si (moldura/fundo do viewport é responsabilidade do Python
@@ -915,6 +920,7 @@ QLabel#chipMini {
     color: $text_muted;
     font-size: 11px;
     font-weight: 600;
+    font-family: $font_family_mono;
 }
 
 /* A setinha do menu (categoria) fica no MESMO retângulo arredondado; sem isto
