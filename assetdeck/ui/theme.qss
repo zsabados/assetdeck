@@ -332,7 +332,7 @@ QWidget#sidebarRail {
 }
 
 QWidget#sidebarPanel {
-    background: $bg;
+    background: $bg_subtle;
     border-right: 1px solid $hairline;
 }
 
@@ -364,9 +364,11 @@ QToolButton#sidebarNavItem:hover, QToolButton#sidebarSettings:hover {
     color: $text;
 }
 
+/* Item ativo da lateral: azul cheio com texto branco (mockup v4, DECISOES). */
 QToolButton#sidebarNavItem:checked {
-    background: $accent_soft;
-    color: $title;
+    background: $accent;
+    border-color: $accent;
+    color: $on_accent;
     font-weight: 600;
 }
 
@@ -706,6 +708,12 @@ QPushButton, QToolButton {
     color: $text;
 }
 
+/* Controle de 32 px de altura (mockup v4). Só QPushButton: os ícones do
+ * QToolButton têm tamanho próprio e não podem crescer. */
+QPushButton {
+    min-height: 32px;
+}
+
 /* Hover e clique usam os DEGRAUS DE ELEVAÇÃO (Fatia 75), os mesmos do card da
  * grade — "levantado" e "afundado" querem dizer a mesma coisa em qualquer
  * lugar da tela. Antes eram `$surface_hover`/`$selection`, véus de 3,5% e 6,5%
@@ -872,6 +880,38 @@ QToolButton#toolbarFilter:checked, QToolButton#toolbarCategory:checked {
     border-radius: $radius_control;
     color: $accent_text;
     font-weight: 600;
+}
+
+/* Os seis tipos formam UM grupo segmentado (mockup v4): moldura comum no
+ * `#typeSegment` e botões sem contorno próprio. O seletor com dois IDs vence
+ * os de `#toolbarCategory` acima, sem precisar mexer neles. */
+QWidget#typeSegment {
+    background-color: $surface;
+    border: 1px solid $border_control;
+    border-radius: $radius_control;
+}
+
+QWidget#typeSegment QToolButton#toolbarCategory {
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 2px 8px;
+}
+
+QWidget#typeSegment QToolButton#toolbarCategory:hover {
+    background-color: $surface_raised;
+    border: none;
+}
+
+QWidget#typeSegment QToolButton#toolbarCategory:pressed {
+    background-color: $surface_sunken;
+    border: none;
+}
+
+QWidget#typeSegment QToolButton#toolbarCategory:checked {
+    background-color: $accent_soft;
+    border: none;
+    border-radius: 0;
 }
 
 QToolButton#toolbarFilter::menu-indicator {
@@ -1323,7 +1363,16 @@ QTreeWidget#inspectorTagsTree::item:hover {
     border: 1px solid $border;
 }
 
-QTreeWidget#folderTree::item:selected,
+/* Linha ativa da pasta: azul cheio, texto branco (mockup v4). Tags, coleções
+ * e o painel de tags do inspetor mantêm a pastilha neutra: uma seleção azul
+ * por lateral é o que o mockup mostra. */
+QTreeWidget#folderTree::item:selected {
+    background-color: $accent;
+    color: $on_accent;
+    border: 1px solid transparent;
+    font-weight: 600;
+}
+
 QTreeWidget#tagTree::item:selected,
 QTreeWidget#inspectorTagsTree::item:selected {
     background-color: $accent_soft;
@@ -1574,7 +1623,7 @@ QSplitter::handle:hover {
  * embaixo — com o teto de 24px que havia antes, o Qt encolhia a barra até o
  * texto colar nas duas bordas. */
 QStatusBar {
-    background: transparent;
+    background: $bg_subtle;
     color: $text_muted;
     padding: 0 20px;
     font-size: $font_size_small;

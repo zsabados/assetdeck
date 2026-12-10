@@ -182,9 +182,13 @@ class CategoryBar(QWidget):
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
+        # Grupo segmentado (mockup v4): os botões encostam e a moldura comum
+        # é desenhada pelo QSS em `#typeSegment`. Sem espaço entre eles.
+        self.setObjectName("typeSegment")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(4)
+        layout.setSpacing(0)
         self.buttons: dict[str, CategoryButton] = {}
         for categoria in CATEGORIES:
             b = CategoryButton(categoria)
