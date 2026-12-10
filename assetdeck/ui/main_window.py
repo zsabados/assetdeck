@@ -14,7 +14,7 @@ from PySide6.QtCore import (
     Qt,
     QTimer,
 )
-from PySide6.QtGui import QPixmap, QPixmapCache
+from PySide6.QtGui import QIcon, QPixmap, QPixmapCache
 from PySide6.QtWidgets import (
     QApplication,
     QFrame,
@@ -80,6 +80,19 @@ ALTURA_FAIXA_TOPO = 42
 
 # Largura padrão do painel de detalhes (redesign D6, ref 07). Era 244.
 PAINEL_DETALHES_LARGURA = 264
+
+
+def _icone_favorito() -> QIcon:
+    """Estrela da lateral: contorno cinza quando desligado; cheia e BRANCA sobre
+    o azul quando o item está marcado (estado On do QIcon). Refeita a cada
+    troca de tema, porque é pintada à mão."""
+    pal = theme.current_colors()
+    icone = QIcon()
+    icone.addPixmap(icons.pixmap("star-outline", pal["text_muted"], 16),
+                    QIcon.Mode.Normal, QIcon.State.Off)
+    icone.addPixmap(icons.pixmap("star-filled", pal["on_accent"], 16),
+                    QIcon.Mode.Normal, QIcon.State.On)
+    return icone
 # Padrão antigo: só uma sessão salva com ele é migrada para o novo (ver
 # `_restore_ui_state`). Largura que o Rafael arrastou para outro valor fica.
 PAINEL_DETALHES_LARGURA_ANTIGA = 244
@@ -347,9 +360,7 @@ class MainWindow(QMainWindow):
         self.favorite_nav = QToolButton()
         self.favorite_nav.setObjectName("sidebarNavItem")
         self.favorite_nav.setText(self.tr("Favoritos"))
-        self.favorite_nav.setIcon(
-            icons.icon("star-outline", theme.current_colors()["text_muted"], 16)
-        )
+        self.favorite_nav.setIcon(_icone_favorito())
         self.favorite_nav.setIconSize(QSize(16, 16))
         self.favorite_nav.setToolButtonStyle(
             Qt.ToolButtonStyle.ToolButtonTextBesideIcon
@@ -1243,10 +1254,7 @@ class MainWindow(QMainWindow):
         self.color_filter.refresh_theme()
         self.details.refresh_theme()
         self.sidebar.refresh_theme()
-        self.favorite_nav.setIcon(
-            icons.icon("star-filled" if self.favorite_nav.isChecked() else "star-outline",
-                       pal["text"] if self.favorite_nav.isChecked() else pal["text_muted"], 16)
-        )
+        self.favorite_nav.setIcon(_icone_favorito())
         self._bridge_led.refresh_theme()
         self.library_switcher.refresh_theme()  # ícone tingido à mão (Fatia 77)
         self.settings_window.refresh_theme()   # ícones da lateral (Fatia 80)
