@@ -52,7 +52,7 @@ QLabel#dialogHeading {
     color: $title;
     font-family: $font_family_display;
     font-size: $font_size_title;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 QLabel#dialogDescription {
@@ -158,10 +158,9 @@ QLabel#cfgDesc {
 }
 
 QLabel#cfgGrupo {
-    color: $text_muted;
-    font-size: $font_size_small;
-    font-weight: 700;
-    letter-spacing: 1px;
+    color: $text;
+    font-size: 12px;
+    font-weight: 600;
     padding: 14px 10px 2px 10px;
 }
 
@@ -232,10 +231,9 @@ QWidget#secHeader:hover {
 }
 
 QLabel#secTitulo {
-    color: $text_muted;
-    font-size: $font_size_small;
+    color: $text;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: .5px;
 }
 
 /* Contador da seção: é ele que faz FECHAR valer a pena — dá pra saber que há
@@ -280,13 +278,12 @@ QLabel#listCount {
 }
 
 QLabel#gridSizeValue {
-    background-color: $field;
-    border: 1px solid $border;
-    border-radius: $radius_pill_small;
+    background-color: transparent;
+    border: none;
     color: $text;
     font-size: $font_size_small;
-    font-weight: 600;
-    padding: 2px 6px;
+    font-weight: 400;
+    padding: 0;
     font-family: $font_family_mono;
 }
 
@@ -318,9 +315,12 @@ QWidget#assetToolbar {
 }
 
 #pageHeader QLineEdit {
-    min-height: 34px;
+    min-height: 32px;
+    max-height: 32px;
     padding: 0 10px;
+    border: 1px solid $border_control;
     border-radius: $radius_control;
+    background-color: $surface;
 }
 
 QWidget#typeFiltersRow {
@@ -467,8 +467,8 @@ QLabel {
 }
 
 QLabel#sectionTitle {
-    color: $text_muted;
-    font-size: $font_size_small;
+    color: $text;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -485,10 +485,9 @@ QWidget#inspectorPanel {
 }
 
 QLabel#inspectorHeading {
-    color: $text_muted;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
+    color: $text;
+    font-size: 12px;
+    font-weight: 600;
     padding-bottom: 9px;
     border-bottom: 1px solid $hairline;
 }
@@ -661,7 +660,7 @@ QLabel:disabled {
 /* -------------------------------------------------------------- campos -- */
 
 QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QDateEdit {
-    background-color: $field;
+    background-color: $surface;
     border: 1px solid $border_control;
     border-radius: $radius_control;
     padding: $pad_m;
@@ -717,6 +716,13 @@ QPushButton, QToolButton {
     color: $text;
 }
 
+/* Botão de 32 px no total (mockup v4): 7 + linha + 7 + borda. O teto corta
+ * qualquer altura herdada do layout (as linhas de Configurações estiravam). */
+QPushButton {
+    padding: 7px 12px;
+    max-height: 32px;
+}
+
 
 
 /* Hover e clique usam os DEGRAUS DE ELEVAÇÃO (Fatia 75), os mesmos do card da
@@ -747,8 +753,8 @@ QPushButton:pressed, QToolButton:pressed {
     background-color: $surface_sunken;
     border: 1px solid $border_strong;
     color: $text;
-    padding-top: 9px;
-    padding-bottom: 7px;
+    padding-top: 8px;
+    padding-bottom: 6px;
 }
 
 /* Marcado (persistente) usa pastilha neutra com texto de alto contraste. É o
@@ -767,6 +773,7 @@ QPushButton:disabled, QToolButton:disabled {
 
 /* Só UM botão principal por tela (é o que dá hierarquia). */
 QPushButton#primary {
+    max-height: 32px;
     background-color: $accent;
     border: 1px solid $accent;
     color: $on_accent;
@@ -781,8 +788,8 @@ QPushButton#primary:hover {
 QPushButton#primary:pressed {
     background-color: $accent_press;
     border: 1px solid $accent_press;
-    padding-top: 9px;
-    padding-bottom: 7px;
+    padding-top: 8px;
+    padding-bottom: 6px;
 }
 
 /* Desabilitado PRECISA estar aqui, repetindo o que `QPushButton:disabled` já
@@ -857,8 +864,14 @@ QToolButton#pill:checked, QToolButton#pillMini:checked {
 }
 
 /* Categorias e filtros finos compartilham geometria, altura e estados. */
+/* QSS mede min/max-height SEM padding e borda: 30 + 2 de borda = 32 px. */
+QToolButton#toolbarFilter {
+    min-height: 30px;
+    max-height: 30px;
+}
+
 QToolButton#toolbarFilter, QToolButton#toolbarCategory {
-    padding: 2px 10px;
+    padding: 0 10px;
     border: 1px solid $border_control;
     border-radius: $radius_control;
     background-color: $surface;
@@ -1424,11 +1437,12 @@ QTreeView::branch:open:has-children:has-siblings {
 }
 
 QHeaderView::section {
-    background-color: $bg_tint;
+    background-color: $surface;
     border: none;
-    border-bottom: 1px solid $border;
+    border-bottom: 1px solid $hairline;
     padding: 6px 8px;
-    color: $text_muted;
+    color: $text;
+    font-size: 12px;
     font-weight: 600;
 }
 

@@ -110,7 +110,7 @@ class _Secao(QWidget):
 
         self._seta = QLabel()
         self._seta.setFixedWidth(12)
-        self._titulo = QLabel(titulo.upper())
+        self._titulo = QLabel(titulo)
         self._titulo.setObjectName("secTitulo")
         # Título longo quebra em vez de alargar a seção (painel no mínimo de 224 px)
         self._titulo.setWordWrap(True)
@@ -251,7 +251,7 @@ class DetailsPanel(QWidget):
             valor.setObjectName("kvValue")
             valor.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
 
-        self.inspector_heading = QLabel(self.tr("DETALHES"))
+        self.inspector_heading = QLabel(self.tr("Detalhes"))
         self.inspector_heading.setObjectName("inspectorHeading")
         overview_text = QVBoxLayout()
         overview_text.setContentsMargins(0, 0, 0, 0)

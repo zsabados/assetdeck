@@ -212,74 +212,74 @@ If the external drive is disconnected, close the app, connect it and open it aga
         <translation type="vanished">(no collection filter)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="49"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="50"/>
         <source>Todas as coleções</source>
         <translation>All collections</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="118"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="119"/>
         <source>Nova coleção raiz…</source>
         <translation>New root collection…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="120"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="121"/>
         <source>Nova subcoleção…</source>
         <translation>New subcollection…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="122"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="123"/>
         <source>Renomear…</source>
         <translation>Rename…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="124"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="125"/>
         <source>Excluir (com subcoleções)</source>
         <translation>Delete (with subcollections)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="130"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="131"/>
         <source>Nova coleção</source>
         <translation>New collection</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="130"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="131"/>
         <source>Nome da coleção:</source>
         <translation>Collection name:</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="130"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="131"/>
         <source>Criar</source>
         <translation>Create</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="138"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="139"/>
         <source>Renomear coleção</source>
         <translation>Rename collection</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="138"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="139"/>
         <source>Novo nome:</source>
         <translation>New name:</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="138"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="139"/>
         <source>Renomear</source>
         <translation>Rename</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="147"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="148"/>
         <source>Excluir coleção</source>
         <translation>Delete collection</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="149"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="150"/>
         <source>Excluir a coleção &apos;%1&apos; e todas as subcoleções?
 (Os assets continuam intactos; é soft delete, como tudo aqui.)</source>
         <translation>Delete collection &apos;%1&apos; and all subcollections?
 (Assets remain intact; it is a soft delete, like everything here.)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/collection_tree.py" line="152"/>
+        <location filename="../assetdeck/ui/collection_tree.py" line="153"/>
         <source>Excluir</source>
         <translation>Delete</translation>
     </message>
@@ -292,9 +292,8 @@ If the external drive is disconnected, close the app, connect it and open it aga
         <translation>Select an asset</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/details_panel.py" line="254"/>
         <source>DETALHES</source>
-        <translation>DETAILS</translation>
+        <translation type="vanished">DETAILS</translation>
     </message>
     <message>
         <location filename="../assetdeck/ui/details_panel.py" line="278"/>
@@ -369,6 +368,11 @@ If the external drive is disconnected, close the app, connect it and open it aga
     <message>
         <source>Galeria de previews</source>
         <translation type="vanished">Preview gallery</translation>
+    </message>
+    <message>
+        <location filename="../assetdeck/ui/details_panel.py" line="254"/>
+        <source>Detalhes</source>
+        <translation>Details</translation>
     </message>
     <message>
         <location filename="../assetdeck/ui/details_panel.py" line="281"/>
@@ -516,7 +520,7 @@ If the external drive is disconnected, close the app, connect it and open it aga
         <translation type="vanished">Library (all)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/folder_tree.py" line="108"/>
+        <location filename="../assetdeck/ui/folder_tree.py" line="110"/>
         <source>Toda a biblioteca</source>
         <translation>Entire library</translation>
     </message>
@@ -811,55 +815,55 @@ If the external drive is disconnected, close the app, connect it and open it aga
         <translation>%1 asset(s) removed from collection</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1038"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1041"/>
         <source>Escuro</source>
         <translation>Dark</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1038"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1041"/>
         <source>Claro</source>
         <translation>Light</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1056"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1059"/>
         <source>Nenhuma biblioteca selecionada</source>
         <translation>No library selected</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1061"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1064"/>
         <source>Escolha uma pasta no seu computador para indexar e gerenciar seus modelos 3D, materiais e texturas.</source>
         <translation>Choose a folder on your computer to index and manage your 3D models, materials, and textures.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1069"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1072"/>
         <source>Escolher pasta da biblioteca…</source>
         <translation>Choose library folder…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1089"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1092"/>
         <source>Onde está a biblioteca?</source>
         <translation>Where is the library?</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1104"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1107"/>
         <source>Nenhuma pasta selecionada</source>
         <translation>No folder selected</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1106"/>
-        <location filename="../assetdeck/ui/main_window.py" line="1107"/>
-        <location filename="../assetdeck/ui/main_window.py" line="1679"/>
-        <location filename="../assetdeck/ui/main_window.py" line="1680"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1109"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1110"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1682"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1683"/>
         <source>0 assets</source>
         <translation>0 assets</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1123"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1126"/>
         <source>Trocar de biblioteca</source>
         <translation>Switch library</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1125"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1128"/>
         <source>Trocar a biblioteca ativa para &quot;%1&quot;?
 
 %2
@@ -872,17 +876,17 @@ O AssetDeck precisa fechar e abrir de novo pra aplicar — a próxima abertura r
 AssetDeck needs to restart to apply - the next launch will reindex this folder (may take time if it is large).</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1130"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1133"/>
         <source>Trocar e fechar</source>
         <translation>Switch and close</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1133"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1136"/>
         <source>Definir biblioteca</source>
         <translation>Set library</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1135"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1138"/>
         <source>Definir a pasta da biblioteca como &quot;%1&quot;?
 
 %2
@@ -895,63 +899,63 @@ O AssetDeck precisa reiniciar para indexar os arquivos desta pasta.</source>
 AssetDeck needs to restart to index the files in this folder.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1138"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1141"/>
         <source>Usar esta pasta</source>
         <translation>Use this folder</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1197"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1200"/>
         <source>Modo %1 aplicado.</source>
         <translation>%1 mode applied.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1210"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1213"/>
         <source>reduzido</source>
         <translation>reduced</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1210"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1213"/>
         <source>normal</source>
         <translation>normal</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1211"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1214"/>
         <source>Movimento %1 aplicado.</source>
         <translation>%1 motion applied.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1294"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1297"/>
         <source>Layout restaurado ao padrão</source>
         <translation>Layout restored to default</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1301"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1304"/>
         <source>Selecione exatamente 1 asset para copiar as tags.</source>
         <translation>Select exactly 1 asset to copy tags.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1308"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1311"/>
         <source>Selecione ao menos 1 asset antes de colar tags.</source>
         <translation>Select at least 1 asset before pasting tags.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1311"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1314"/>
         <source>Nenhuma tag copiada ainda.</source>
         <translation>No tags copied yet.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1318"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1321"/>
         <source>Selecione ao menos 1 asset para renomear em lote.</source>
         <translation>Select at least 1 asset to batch rename.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2061"/>
-        <location filename="../assetdeck/ui/main_window.py" line="2072"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2064"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2075"/>
         <source>Blender: aguardando conexão, porta %1</source>
         <translation>Blender: waiting for connection, port %1</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2154"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2157"/>
         <source>%1 modelo(s) sem capa serão renderizados pelo Blender, um por vez, em segundo plano.
 
 Leva alguns segundos por modelo e você pode continuar usando o AssetDeck normalmente.</source>
@@ -960,24 +964,24 @@ Leva alguns segundos por modelo e você pode continuar usando o AssetDeck normal
 It takes a few seconds per model and you can continue using AssetDeck normally.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2345"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2348"/>
         <source>A(s) imagem(ns) agora são preview de &apos;%1&apos;.
 Ocultar da grade? (reversível em &apos;Mostrar ocultos&apos;)</source>
         <translation>The image(s) are now a preview of &apos;%1&apos;.
 Hide from the grid? (reversible in &apos;Show hidden&apos;)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2348"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2351"/>
         <source>Ocultar da grade</source>
         <translation>Hide from grid</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2352"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2355"/>
         <source>Manter visível</source>
         <translation>Keep visible</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2426"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2429"/>
         <source>%1 asset(s) têm TODOS os arquivos sumidos do caminho esperado (você os moveu ou apagou fora do AssetDeck).
 
 Eles vão sumir da grade e da busca. Os arquivos no disco, onde quer que estejam agora, não são tocados — isto só arruma o que o AssetDeck mostra.</source>
@@ -986,12 +990,12 @@ Eles vão sumir da grade e da busca. Os arquivos no disco, onde quer que estejam
 They will disappear from the grid and search. Files on disk, wherever they are now, are not touched - this only cleans up what AssetDeck displays.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2431"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2434"/>
         <source>Esquecer %1 asset(s)</source>
         <translation>Forget %1 asset(s)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1354"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1357"/>
         <source>a raiz da biblioteca</source>
         <translation>the library root</translation>
     </message>
@@ -1011,12 +1015,12 @@ They will disappear from the grid and search. Files on disk, wherever they are n
         <translation>Thumbnails</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1360"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1363"/>
         <source>Nada para mover</source>
         <translation>Nothing to move</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1361"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1364"/>
         <source>Nenhum dos assets selecionados pode ir para %1.
 
 %2</source>
@@ -1025,17 +1029,17 @@ They will disappear from the grid and search. Files on disk, wherever they are n
 %2</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1364"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1367"/>
         <source>• %1  (%2 arquivo(s))</source>
         <translation>• %1  (%2 file(s))</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1366"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1369"/>
         <source>…e mais %1</source>
         <translation>…and %1 more</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1368"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1371"/>
         <source>Mover %1 asset(s) para %2?
 
 </source>
@@ -1044,84 +1048,84 @@ They will disappear from the grid and search. Files on disk, wherever they are n
 </translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1371"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1374"/>
         <source>Total: %1 arquivos, %2.
 A pasta de cada asset vai inteira — texturas e previews junto.</source>
         <translation>Total: %1 files, %2.
 Each asset folder moves entirely - textures and previews included.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1375"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1378"/>
         <source>%1 asset(s) ficam onde estão:</source>
         <translation>%1 asset(s) stay where they are:</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1380"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1383"/>
         <source>Mover assets</source>
         <translation>Move assets</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1382"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1385"/>
         <source>Mover %1 asset(s)</source>
         <translation>Move %1 asset(s)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1393"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1396"/>
         <source>%1 asset(s) movidos para %2 — %3 falharam (ver log)</source>
         <translation>%1 asset(s) moved to %2 - %3 failed (see log)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1395"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1398"/>
         <source>%1 asset(s) movidos para %2</source>
         <translation>%1 asset(s) moved to %2</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1405"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1408"/>
         <source>Nada para religar</source>
         <translation>Nothing to relink</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1406"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1409"/>
         <source>Nenhum arquivo sumido bate com um arquivo encontrado em outro lugar da biblioteca (mesmo conteúdo).</source>
         <translation>No missing file matches a file found elsewhere in the library (same content).</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1424"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1427"/>
         <source>%1 asset(s) religados ao novo caminho</source>
         <translation>%1 asset(s) relinked to new path</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1435"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1438"/>
         <source>Nada encontrado</source>
         <translation>Nothing found</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1436"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1439"/>
         <source>Nenhum grupo de assets com o mesmo conteúdo visual (phash) foi encontrado.</source>
         <translation>No group of assets with matching visual content (phash) was found.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1451"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1454"/>
         <source>%1 asset(s) duplicado(s) ocultado(s) da grade (&apos;Mostrar ocultos&apos; traz de volta)</source>
         <translation>%1 duplicate asset(s) hidden from grid (&apos;Show hidden&apos; restores them)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1466"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1469"/>
         <source>Nada para limpar</source>
         <translation>Nothing to clean up</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1467"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1470"/>
         <source>Todas as cópias de preview na pasta do app estão em uso por algum asset.</source>
         <translation>All preview copies in the app folder are in use by an asset.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1473"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1476"/>
         <source>Previews órfãos</source>
         <translation>Orphan previews</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1475"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1478"/>
         <source>%1 arquivo(s) de preview não pertencem a nenhum asset — sobra de trocas de capa e de &quot;assinalar por nome&quot; rodado várias vezes.
 
 Apagar libera %2.
@@ -1134,218 +1138,218 @@ Deleting frees %2.
 Originals in the library are untouched. Each deleted file is logged.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1482"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1485"/>
         <source>Apagar %1</source>
         <translation>Delete %1</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1488"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1491"/>
         <source>%1 preview(s) órfão(s) apagado(s) · %2 liberados</source>
         <translation>%1 orphan preview(s) deleted · %2 freed</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1490"/>
-        <location filename="../assetdeck/ui/main_window.py" line="1510"/>
-        <location filename="../assetdeck/ui/main_window.py" line="2202"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1493"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1513"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2205"/>
         <source> · %1 falharam (ver log)</source>
         <translation> · %1 failed (see log)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1508"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1511"/>
         <source>%1 arquivo(s) renomeado(s)</source>
         <translation>%1 file(s) renamed</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1518"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1521"/>
         <source>Coleção inteligente &apos;%1&apos; salva</source>
         <translation>Smart collection &apos;%1&apos; saved</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1525"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1528"/>
         <source>Filtros voltaram ao padrão</source>
         <translation>Filters reset to default</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1531"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1534"/>
         <source>Coleção inteligente &apos;%1&apos; aplicada</source>
         <translation>Smart collection &apos;%1&apos; applied</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1575"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1578"/>
         <source>Selecione asset(s) antes do Ctrl+T.</source>
         <translation>Select asset(s) before Ctrl+T.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1582"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1585"/>
         <source>Tags atualizadas em %1 asset(s)</source>
         <translation>Tags updated on %1 asset(s)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1594"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1597"/>
         <source>Propriedade salva</source>
         <translation>Property saved</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1614"/>
-        <location filename="../assetdeck/ui/main_window.py" line="2109"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1617"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2112"/>
         <source>Blender não encontrado</source>
         <translation>Blender not found</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1615"/>
-        <location filename="../assetdeck/ui/main_window.py" line="2110"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1618"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2113"/>
         <source>Não achei o Blender nesta máquina. Instale-o (blender.org ou &apos;flatpak install flathub org.blender.Blender&apos;) e garanta que o comando &apos;blender&apos; esteja no PATH.</source>
         <translation>Could not find Blender on this machine. Install it (blender.org or &apos;flatpak install flathub org.blender.Blender&apos;) and ensure the &apos;blender&apos; command is in your PATH.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1631"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1634"/>
         <source>Checagem falhou</source>
         <translation>Check failed</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1634"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1637"/>
         <source>Nenhuma textura faltando.</source>
         <translation>No textures missing.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1636"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1639"/>
         <source> (%1 estavam com caminho quebrado, mas foram religadas automaticamente.)</source>
         <translation> (%1 had broken paths, but were relinked automatically.)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1637"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1640"/>
         <source>Texturas em ordem</source>
         <translation>Textures OK</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1650"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1653"/>
         <source>Nota salva e espelhada em %1</source>
         <translation>Note saved and mirrored to %1</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1653"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1656"/>
         <source>Nota salva no banco; sidecar adiado (arquivo sumido — ver log)</source>
         <translation>Note saved in database; sidecar deferred (missing file - see log)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1685"/>
-        <location filename="../assetdeck/ui/main_window.py" line="1706"/>
-        <location filename="../assetdeck/ui/main_window.py" line="2530"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1688"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1709"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2533"/>
         <source>%1 assets</source>
         <translation>%1 assets</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1685"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1688"/>
         <source>%1 de %2 assets</source>
         <translation>%1 of %2 assets</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1688"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1691"/>
         <source> · %1 selecionados</source>
         <translation> · %1 selected</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1698"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1701"/>
         <source> · %1 sumidos</source>
         <translation> · %1 missing</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1912"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1915"/>
         <source>Editar tags…  (Ctrl+T)</source>
         <translation>Edit tags…  (Ctrl+T)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1914"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1917"/>
         <source>Copiar tags</source>
         <translation>Copy tags</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1917"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1920"/>
         <source>Colar tags (adicionar %1)</source>
         <translation>Paste tags (add %1)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1919"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1922"/>
         <source>Substituir tags (colar %1 por cima)</source>
         <translation>Replace tags (overwrite with %1)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1926"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1929"/>
         <source>Reexibir %1 oculto(s)</source>
         <translation>Show %1 hidden again</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1933"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1936"/>
         <source>Remover da coleção atual (%1)</source>
         <translation>Remove from current collection (%1)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1952"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1955"/>
         <source>Gerar capa (%1)…</source>
         <translation>Generate cover (%1)…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1952"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1955"/>
         <source>Gerar capa…</source>
         <translation>Generate cover…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1959"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1962"/>
         <source>Regenerar capa (%1)…</source>
         <translation>Regenerate cover (%1)…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1959"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1962"/>
         <source>Regenerar capa…</source>
         <translation>Regenerate cover…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1969"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1972"/>
         <source>Renomear em lote…</source>
         <translation>Batch rename…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1975"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1978"/>
         <source>Agrupar %1 assets como um set</source>
         <translation>Group %1 assets as a set</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1979"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1982"/>
         <source>Desagrupar (%1 arquivos)</source>
         <translation>Ungroup (%1 files)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1987"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1990"/>
         <source>%1 asset(s) reexibidos</source>
         <translation>%1 asset(s) unhidden</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1991"/>
+        <location filename="../assetdeck/ui/main_window.py" line="1994"/>
         <source>%1 tag(s) copiadas</source>
         <translation>%1 tag(s) copied</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="1999"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2002"/>
         <source>Tags substituídas em %1 asset(s)</source>
         <translation>Tags replaced on %1 asset(s)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2001"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2004"/>
         <source>Tags coladas em %1 asset(s)</source>
         <translation>Tags pasted on %1 asset(s)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2011"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2014"/>
         <source>%1 assets agrupados à mão (travado contra reagrupamento)</source>
         <translation>%1 assets grouped manually (locked against regrouping)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2019"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2022"/>
         <source>Set desfeito em %1 assets (travados: o agrupador não refaz)</source>
         <translation>Set ungrouped across %1 assets (locked: auto-grouper will not remake)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2053"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2056"/>
         <source>Blender: ponte desligada</source>
         <translation>Blender: bridge off</translation>
     </message>
@@ -1354,118 +1358,118 @@ Originals in the library are untouched. Each deleted file is logged.</translatio
         <translation type="vanished">Blender: listening :%1</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2063"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2066"/>
         <source>Blender: porta ocupada (ver log)</source>
         <translation>Blender: port busy (see log)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2068"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2071"/>
         <source>Blender: conectado</source>
         <translation>Blender: connected</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2103"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2106"/>
         <source>Já tem um render em andamento</source>
         <translation>A render is already in progress</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2104"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2107"/>
         <source>Espere a fila atual terminar (ou clique em Parar) antes de pedir outra.</source>
         <translation>Wait for current queue to finish (or click Stop) before requesting another.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2131"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2134"/>
         <source>Nenhum asset selecionado é um modelo .blend disponível para renderizar.</source>
         <translation>None of the selected assets is a .blend model available to render.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2133"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2136"/>
         <source>Nenhum dos assets selecionados é modelo .blend sem capa.</source>
         <translation>None of the selected assets is an uncovered .blend model.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2135"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2138"/>
         <source>Todos os modelos .blend já têm capa.</source>
         <translation>All .blend models already have covers.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2136"/>
-        <location filename="../assetdeck/ui/main_window.py" line="2418"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2139"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2421"/>
         <source>Nada a fazer</source>
         <translation>Nothing to do</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2141"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2144"/>
         <source>%1 modelo(s) selecionado(s) terão a capa regenerada pelo Blender, um por vez, em segundo plano.</source>
         <translation>%1 selected model(s) will have covers regenerated by Blender, one by one, in the background.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2144"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2147"/>
         <source>A capa atual de 1 asset será substituída; a capa anterior continuará na galeria.</source>
         <translation>The current cover of 1 asset will be replaced; previous cover remains in gallery.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2147"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2150"/>
         <source>As capas atuais de %1 assets serão substituídas; as capas anteriores continuarão na galeria.</source>
         <translation>Current covers of %1 assets will be replaced; previous covers remain in gallery.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2150"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2153"/>
         <source>%1 modelo(s) selecionado(s) sem capa serão renderizados pelo Blender, um por vez, em segundo plano.</source>
         <translation>%1 selected model(s) without covers will be rendered by Blender, one by one, in the background.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2159"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2162"/>
         <source>Regenerar capas dos modelos</source>
         <translation>Regenerate model covers</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2160"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2163"/>
         <source>Gerar capas dos modelos</source>
         <translation>Generate model covers</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2161"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2164"/>
         <source>Regenerar capas</source>
         <translation>Regenerate covers</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2162"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2165"/>
         <source>Gerar capas</source>
         <translation>Generate covers</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2184"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2187"/>
         <source>Geração de capas interrompida.</source>
         <translation>Cover generation stopped.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2195"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2198"/>
         <source>Renderizando capa %1/%2: %3</source>
         <translation>Rendering cover %1/%2: %3</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2200"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2203"/>
         <source>Capas geradas: %1</source>
         <translation>Covers generated: %1</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2208"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2211"/>
         <source>ERRO no render: %1 (ver log)</source>
         <translation>ERROR in render: %1 (see log)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2221"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2224"/>
         <source>Não consegui instalar o add-on</source>
         <translation>Could not install add-on</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2226"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2229"/>
         <source>Add-on instalado</source>
         <translation>Add-on installed</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2227"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2230"/>
         <source>Add-on copiado para:
 
 %1
@@ -1488,12 +1492,12 @@ Now, in Blender:
 If Blender was already open, restart it.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2237"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2240"/>
         <source>Ponte com o Blender</source>
         <translation>Blender Bridge</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2238"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2241"/>
         <source>O AssetDeck escuta em 127.0.0.1:%1 (apenas nesta máquina, com token — nada sai do seu computador).
 
 No Blender: aperte N na viewport 3D → aba &apos;AssetDeck&apos; → &apos;Conectar / Atualizar&apos;.
@@ -1506,162 +1510,162 @@ In Blender: press N in 3D viewport -&gt; &apos;AssetDeck&apos; tab -&gt; &apos;C
 AssetDeck must be OPEN for the add-on to work.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2255"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2258"/>
         <source>Não consegui usar essa imagem: %1</source>
         <translation>Could not use this image: %1</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2259"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2262"/>
         <source>Preview definido como capa (imagem copiada — seu arquivo original não é tocado)</source>
         <translation>Preview set as cover (image copied - your original file is untouched)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2291"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2294"/>
         <source>&apos;%1&apos; já tem uma miniatura de verdade — preview manual só vale para assets sem preview nativo</source>
         <translation>&apos;%1&apos; already has a real thumbnail - manual preview is only for assets without native preview</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2326"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2329"/>
         <source>Falha ao copiar a imagem de origem: %1 (confira se a biblioteca está no caminho certo — ver log)</source>
         <translation>Failed to copy source image: %1 (check if library is at correct path - see log)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2331"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2334"/>
         <source>Nenhuma das origens era uma imagem utilizável como preview.</source>
         <translation>None of the sources was a usable preview image.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2343"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2346"/>
         <source>Ocultar preview de origem?</source>
         <translation>Hide source preview?</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2356"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2359"/>
         <source>Não perguntar de novo (lembrar esta escolha)</source>
         <translation>Do not ask again (remember this choice)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2373"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2376"/>
         <source> (origens ocultadas)</source>
         <translation> (sources hidden)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2375"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2378"/>
         <source>Preview de &apos;%1&apos; definido a partir de %2 asset(s)%3</source>
         <translation>Preview of &apos;%1&apos; set from %2 asset(s)%3</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2383"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2386"/>
         <source>Escolher imagem de preview</source>
         <translation>Choose preview image</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2384"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2387"/>
         <source>Imagens (*.jpg *.jpeg *.png *.tif *.tiff *.webp *.bmp *.tga *.gif)</source>
         <translation>Images (*.jpg *.jpeg *.png *.tif *.tiff *.webp *.bmp *.tga *.gif)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2393"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2396"/>
         <source>Capa atualizada</source>
         <translation>Cover updated</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2399"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2402"/>
         <source>Preview removido da galeria</source>
         <translation>Preview removed from gallery</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2419"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2422"/>
         <source>Nenhum asset está totalmente sumido no momento.</source>
         <translation>No assets are completely missing at the moment.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2425"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2428"/>
         <source>Esquecer assets sumidos</source>
         <translation>Forget missing assets</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2439"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2442"/>
         <source>%1 asset(s) sumido(s) removido(s) da grade</source>
         <translation>%1 missing asset(s) removed from grid</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2461"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2464"/>
         <source>%1 modelo(s) ganharam preview automático por nome igual</source>
         <translation>%1 model(s) assigned automatic preview by matching name</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2465"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2468"/>
         <source>Nenhum modelo sem capa casou com uma imagem de mesmo nome</source>
         <translation>No coverless model matched an image with the same name</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2476"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2479"/>
         <source>Conferindo a biblioteca… a varredura começa depois.</source>
         <translation>Checking the library… the scan starts afterwards.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2478"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2481"/>
         <source>Biblioteca indisponível: varredura bloqueada até ela voltar.</source>
         <translation>Library unavailable: scanning is blocked until it comes back.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2484"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2487"/>
         <source>Nenhuma biblioteca configurada para indexar.</source>
         <translation>No library configured to index.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2496"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2499"/>
         <source>Preparando varredura…</source>
         <translation>Preparing scan…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2501"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2504"/>
         <source>Descobrindo arquivos… %1 encontrados</source>
         <translation>Discovering files… %1 found</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2504"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2507"/>
         <source>Processando arquivos… %1 processados</source>
         <translation>Processing files… %1 processed</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2508"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2511"/>
         <source>Calculando fingerprints… 0/%1 neste lote</source>
         <translation>Calculating fingerprints… 0/%1 in this batch</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2513"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2516"/>
         <source>Calculando fingerprints… %1/%2 neste lote</source>
         <translation>Calculating fingerprints… %1/%2 in this batch</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2517"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2520"/>
         <source>Varredura em andamento… %1 arquivos percorridos</source>
         <translation>Scan in progress… %1 files scanned</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2520"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2523"/>
         <source>Indexando… %1/%2 arquivos</source>
         <translation>Indexing… %1/%2 files</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2557"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2560"/>
         <source>Sincronizando biblioteca…</source>
         <translation>Syncing library…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2562"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2565"/>
         <source>Indexação concluída: %1</source>
         <translation>Indexing completed: %1</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2570"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2573"/>
         <source>ERRO na indexação: %1 (detalhes no log)</source>
         <translation>ERROR in indexing: %1 (details in log)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/main_window.py" line="2764"/>
+        <location filename="../assetdeck/ui/main_window.py" line="2767"/>
         <source>Encerrando a varredura antes de fechar… aguarde.</source>
         <translation>Finishing scan before closing… please wait.</translation>
     </message>
@@ -2130,376 +2134,376 @@ AssetDeck must be OPEN for the add-on to work.</translation>
     <name>SettingsWindow</name>
     <message>
         <location filename="../assetdeck/ui/settings_window.py" line="123"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="164"/>
         <source>Configurações</source>
         <translation>Settings</translation>
     </message>
     <message>
         <location filename="../assetdeck/ui/settings_window.py" line="135"/>
-        <location filename="../assetdeck/ui/settings_window.py" line="276"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="281"/>
         <source>Manutenção</source>
         <translation>Maintenance</translation>
     </message>
     <message>
         <location filename="../assetdeck/ui/settings_window.py" line="136"/>
-        <location filename="../assetdeck/ui/settings_window.py" line="359"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="364"/>
         <source>Blender</source>
         <translation>Blender</translation>
     </message>
     <message>
         <location filename="../assetdeck/ui/settings_window.py" line="137"/>
-        <location filename="../assetdeck/ui/settings_window.py" line="449"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="454"/>
         <source>Aparência</source>
         <translation>Appearance</translation>
     </message>
     <message>
         <location filename="../assetdeck/ui/settings_window.py" line="138"/>
-        <location filename="../assetdeck/ui/settings_window.py" line="476"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="481"/>
         <source>Painéis</source>
         <translation>Panels</translation>
     </message>
     <message>
         <location filename="../assetdeck/ui/settings_window.py" line="139"/>
-        <location filename="../assetdeck/ui/settings_window.py" line="527"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="532"/>
         <source>Filtros</source>
         <translation>Filters</translation>
     </message>
     <message>
         <location filename="../assetdeck/ui/settings_window.py" line="140"/>
-        <location filename="../assetdeck/ui/settings_window.py" line="620"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="625"/>
         <source>Sistema</source>
         <translation>System</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="159"/>
         <source>CONFIGURAÇÕES</source>
-        <translation>SETTINGS</translation>
+        <translation type="vanished">SETTINGS</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="276"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="281"/>
         <source>Indexação e organização.</source>
         <translation>Indexing and organization.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="289"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="294"/>
         <source>%1 processo(s)</source>
         <translation>%1 process(es)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="297"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="302"/>
         <source>Abrir…</source>
         <translation>Open…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="299"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="304"/>
         <source>Esquecer…</source>
         <translation>Forget…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="301"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="306"/>
         <source>Procurar…</source>
         <translation>Search…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="303"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="308"/>
         <source>Analisar…</source>
         <translation>Analyze…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="305"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="310"/>
         <source>Aplicar…</source>
         <translation>Apply…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="307"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="312"/>
         <source>Rodar agora</source>
         <translation>Run now</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="309"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="314"/>
         <source>Gerenciar…</source>
         <translation>Manage…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="312"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="317"/>
         <source>Varredura</source>
         <translation>Scan</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="314"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="319"/>
         <source>Varrer a biblioteca ao abrir</source>
         <translation>Scan library on startup</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="315"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="320"/>
         <source>Indexa a biblioteca ao iniciar. Pode levar alguns minutos.</source>
         <translation>Indexes the library on startup. May take a few minutes.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="318"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="323"/>
         <source>Processos para calcular fingerprints</source>
         <translation>Processes for fingerprint calculation</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="319"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="324"/>
         <source>Afeta arquivos novos ou alterados; a escolha vale na próxima varredura.</source>
         <translation>Affects new or modified files; choice takes effect on next scan.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="322"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="327"/>
         <source>Arquivos</source>
         <translation>Files</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="324"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="329"/>
         <source>Relocalizar assets perdidos</source>
         <translation>Relocate lost assets</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="325"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="330"/>
         <source>Religa arquivos que mudaram de pasta.</source>
         <translation>Relinks files that moved to another folder.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="328"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="333"/>
         <source>Esquecer assets sumidos</source>
         <translation>Forget missing assets</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="329"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="334"/>
         <source>Oculta da grade assets ausentes. Não altera o disco.</source>
         <translation>Hides missing assets from grid. Does not alter disk.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="332"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="337"/>
         <source>Duplicados por conteúdo visual</source>
         <translation>Visual duplicates</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="333"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="338"/>
         <source>Encontra imagens iguais com nomes diferentes.</source>
         <translation>Finds identical images with different names.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="336"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="341"/>
         <source>Previews órfãos</source>
         <translation>Orphan previews</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="337"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="342"/>
         <source>Remove previews sem asset associado.</source>
         <translation>Removes previews without associated asset.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="340"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="345"/>
         <source>Organização</source>
         <translation>Organization</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="342"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="347"/>
         <source>Template de tags</source>
         <translation>Tag templates</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="343"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="348"/>
         <source>Aplica um conjunto de tags à biblioteca.</source>
         <translation>Applies a set of tags to the library.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="346"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="351"/>
         <source>Assinalar previews por nome</source>
         <translation>Assign previews by name</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="347"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="352"/>
         <source>Associa imagem e modelo com o mesmo nome.</source>
         <translation>Associates image and model with the same name.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="350"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="355"/>
         <source>Propriedades customizadas</source>
         <translation>Custom properties</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="351"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="356"/>
         <source>Adiciona campos como fabricante e coleção.</source>
         <translation>Adds fields such as manufacturer and collection.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="359"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="364"/>
         <source>Ponte e geração de capas.</source>
         <translation>Bridge and cover generation.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="363"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="368"/>
         <source>Instalar…</source>
         <translation>Install…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="365"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="370"/>
         <source>Como usar</source>
         <translation>How to use</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="367"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="372"/>
         <source>Gerar…</source>
         <translation>Generate…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="370"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="375"/>
         <source>Parar</source>
         <translation>Stop</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="376"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="381"/>
         <source>Escolher…</source>
         <translation>Choose…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="425"/>
-        <location filename="../assetdeck/ui/settings_window.py" line="439"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="430"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="444"/>
         <source>Cor da luz ambiente</source>
         <translation>Ambient light color</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="426"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="431"/>
         <source>Vale na próxima vez que gerar capas — não precisa reabrir o app.</source>
         <translation>Takes effect next time covers are generated - no need to restart app.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="429"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="434"/>
         <source>Intensidade da luz ambiente</source>
         <translation>Ambient light intensity</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="431"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="436"/>
         <source>Intensidade da luz principal</source>
         <translation>Main light intensity</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="483"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="488"/>
         <source>Coleções inteligentes</source>
         <translation>Smart collections</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="620"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="625"/>
         <source>Idioma, pastas e backups.</source>
         <translation>Language, folders and backups.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="632"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="637"/>
         <source>Idioma</source>
         <translation>Language</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="634"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="639"/>
         <source>Idioma da interface</source>
         <translation>Interface language</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="405"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="410"/>
         <source>Conexão</source>
         <translation>Connection</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="407"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="412"/>
         <source>Ponte com o Blender</source>
         <translation>Blender bridge</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="408"/>
-        <location filename="../assetdeck/ui/settings_window.py" line="635"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="413"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="640"/>
         <source>Vale depois de reabrir o AssetDeck.</source>
         <translation>Takes effect after restarting AssetDeck.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="410"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="415"/>
         <source>Porta da ponte</source>
         <translation>Bridge port</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="412"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="417"/>
         <source>Add-on no Blender</source>
         <translation>Blender add-on</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="413"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="418"/>
         <source>Instala ou atualiza o add-on receptor.</source>
         <translation>Installs or updates receiver add-on.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="415"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="420"/>
         <source>Como a ponte funciona</source>
         <translation>How the bridge works</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="417"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="422"/>
         <source>Capas dos modelos</source>
         <translation>Model covers</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="419"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="424"/>
         <source>Gerar capas (render)</source>
         <translation>Generate covers (render)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="420"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="425"/>
         <source>Renderiza modelos sem capa.</source>
         <translation>Renders models without cover.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="423"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="428"/>
         <source>Interromper geração</source>
         <translation>Stop generation</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="449"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="454"/>
         <source>Tema e movimento.</source>
         <translation>Theme and motion.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="457"/>
-        <location filename="../assetdeck/ui/settings_window.py" line="468"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="462"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="473"/>
         <source>Reduzir movimento</source>
         <translation>Reduce motion</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="462"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="467"/>
         <source>Tema</source>
         <translation>Theme</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="464"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="469"/>
         <source>Modo escuro</source>
         <translation>Dark mode</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="465"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="470"/>
         <source>Aplicado imediatamente.</source>
         <translation>Applied immediately.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="469"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="474"/>
         <source>Desativa as transições da interface.</source>
         <translation>Disables interface transitions.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="476"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="481"/>
         <source>Áreas visíveis na biblioteca.</source>
         <translation>Visible areas in library.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="480"/>
-        <location filename="../assetdeck/ui/settings_window.py" line="643"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="485"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="648"/>
         <source>Pastas</source>
         <translation>Folders</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="481"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="486"/>
         <source>Tags</source>
         <translation>Tags</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="482"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="487"/>
         <source>Coleções</source>
         <translation>Collections</translation>
     </message>
@@ -2508,203 +2512,203 @@ AssetDeck must be OPEN for the add-on to work.</translation>
         <translation type="vanished">Smart Collections</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="488"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="493"/>
         <source>Painel de detalhes</source>
         <translation>Details panel</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="494"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="499"/>
         <source>Lateral</source>
         <translation>Sidebar</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="500"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="505"/>
         <source>Direita</source>
         <translation>Right</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="513"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="518"/>
         <source>Restaurar</source>
         <translation>Restore</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="515"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="520"/>
         <source>Layout</source>
         <translation>Layout</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="517"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="522"/>
         <source>Restaurar layout padrão</source>
         <translation>Restore default layout</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="518"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="523"/>
         <source>Restaura tamanhos e visibilidade padrão.</source>
         <translation>Restores default sizes and visibility.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="527"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="532"/>
         <source>Preferências de exibição.</source>
         <translation>Display preferences.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="545"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="550"/>
         <source>O que aparece na grade</source>
         <translation>What appears in the grid</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="547"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="552"/>
         <source>Agrupar PBR</source>
         <translation>Group PBR</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="548"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="553"/>
         <source>Agrupa os mapas de cada material.</source>
         <translation>Groups maps for each material.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="551"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="556"/>
         <source>Só favoritos</source>
         <translation>Favorites only</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="551"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="556"/>
         <source>Oculta assets não favoritados.</source>
         <translation>Hides non-favorited assets.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="553"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="558"/>
         <source>Mostrar dependências</source>
         <translation>Show dependencies</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="554"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="559"/>
         <source>Inclui texturas associadas aos modelos.</source>
         <translation>Includes textures associated with models.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="557"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="562"/>
         <source>Mostrar assets sumidos</source>
         <translation>Show missing assets</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="558"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="563"/>
         <source>Arquivos não encontrados na última varredura.</source>
         <translation>Files not found during last scan.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="561"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="566"/>
         <source>Mostrar ocultos</source>
         <translation>Show hidden</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="562"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="567"/>
         <source>Inclui imagens usadas como previews.</source>
         <translation>Includes images used as previews.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="582"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="587"/>
         <source>Perguntar sempre</source>
         <translation>Always ask</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="583"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="588"/>
         <source>Sempre ocultar a origem</source>
         <translation>Always hide source</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="584"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="589"/>
         <source>Nunca ocultar a origem</source>
         <translation>Never hide source</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="596"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="601"/>
         <source>Previews automáticos</source>
         <translation>Automatic previews</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="598"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="603"/>
         <source>Assinalar previews por nome igual</source>
         <translation>Assign previews by matching name</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="599"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="604"/>
         <source>Associa imagens e modelos com nomes iguais.</source>
         <translation>Associates images and models with matching names.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="602"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="607"/>
         <source>Ocultar a imagem usada como preview</source>
         <translation>Hide image used as preview</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="603"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="608"/>
         <source>Oculta da grade a imagem usada como preview.</source>
         <translation>Hides image used as preview from grid.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="606"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="611"/>
         <source>Ao usar imagem da biblioteca como preview</source>
         <translation>When using library image as preview</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="607"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="612"/>
         <source>Pergunta, oculta ou mantém a imagem.</source>
         <translation>Asks, hides, or keeps the image.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="638"/>
-        <location filename="../assetdeck/ui/settings_window.py" line="640"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="643"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="645"/>
         <source>Abrir</source>
         <translation>Open</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="645"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="650"/>
         <source>Configuração</source>
         <translation>Configuration</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="646"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="651"/>
         <source>Logs</source>
         <translation>Logs</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="652"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="657"/>
         <source> dias</source>
         <translation> days</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="656"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="661"/>
         <source>Backups do banco</source>
         <translation>Database backups</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="658"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="663"/>
         <source>Manter backups diários</source>
         <translation>Keep daily backups</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="659"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="664"/>
         <source>Mantém um por dia e remove os mais antigos.</source>
         <translation>Keeps one per day and removes older ones.</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="662"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="667"/>
         <source>Sair</source>
         <translation>Exit</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="668"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="673"/>
         <source>Zona de risco</source>
         <translation>Danger zone</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="672"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="677"/>
         <source>Sair do AssetDeck</source>
         <translation>Exit AssetDeck</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/settings_window.py" line="673"/>
+        <location filename="../assetdeck/ui/settings_window.py" line="678"/>
         <source>Salva o estado da janela e fecha o app.</source>
         <translation>Saves window state and closes the app.</translation>
     </message>
@@ -2857,99 +2861,99 @@ AssetDeck must be OPEN for the add-on to work.</translation>
         <translation type="vanished">(no tag filter)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="58"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="59"/>
         <source>Todas as tags</source>
         <translation>All tags</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="163"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="164"/>
         <source>Nova tag raiz…</source>
         <translation>New root tag…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="166"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="167"/>
         <source>Aplicar template…</source>
         <translation>Apply template…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="168"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="169"/>
         <source>Nova subtag…</source>
         <translation>New subtag…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="170"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="171"/>
         <source>Renomear…</source>
         <translation>Rename…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="171"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="172"/>
         <source>Cor…</source>
         <translation>Color…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="172"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="173"/>
         <source>Ícone…</source>
         <translation>Icon…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="173"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="174"/>
         <source>Aliases (PT/EN)…</source>
         <translation>Aliases (PT/EN)…</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="175"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="176"/>
         <source>Excluir (com subtags)</source>
         <translation>Delete (with subtags)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="180"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="181"/>
         <source>Nova tag</source>
         <translation>New tag</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="180"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="181"/>
         <source>Nome da tag:</source>
         <translation>Tag name:</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="180"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="181"/>
         <source>Criar</source>
         <translation>Create</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="188"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="189"/>
         <source>Renomear tag</source>
         <translation>Rename tag</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="188"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="189"/>
         <source>Novo nome:</source>
         <translation>New name:</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="188"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="189"/>
         <source>Renomear</source>
         <translation>Rename</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="195"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="196"/>
         <source>Cor da tag</source>
         <translation>Tag color</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="225"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="226"/>
         <source>Excluir tag</source>
         <translation>Delete tag</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="227"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="228"/>
         <source>Excluir a tag &apos;%1&apos; e todas as subtags?
 (Os assets continuam intactos; é soft delete, como tudo aqui.)</source>
         <translation>Delete tag &apos;%1&apos; and all subtags?
 (Assets remain intact; it is a soft delete, like everything here.)</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/tag_tree.py" line="230"/>
+        <location filename="../assetdeck/ui/tag_tree.py" line="231"/>
         <source>Excluir</source>
         <translation>Delete</translation>
     </message>
@@ -2957,57 +2961,57 @@ AssetDeck must be OPEN for the add-on to work.</translation>
 <context>
     <name>Theme</name>
     <message>
-        <location filename="../assetdeck/ui/theme.py" line="822"/>
+        <location filename="../assetdeck/ui/theme.py" line="861"/>
         <source>Cancelar</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/theme.py" line="823"/>
+        <location filename="../assetdeck/ui/theme.py" line="862"/>
         <source>Fechar</source>
         <translation>Close</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/theme.py" line="824"/>
+        <location filename="../assetdeck/ui/theme.py" line="863"/>
         <source>Aplicar</source>
         <translation>Apply</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/theme.py" line="825"/>
+        <location filename="../assetdeck/ui/theme.py" line="864"/>
         <source>Salvar</source>
         <translation>Save</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/theme.py" line="826"/>
+        <location filename="../assetdeck/ui/theme.py" line="865"/>
         <source>Descartar</source>
         <translation>Discard</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/theme.py" line="827"/>
+        <location filename="../assetdeck/ui/theme.py" line="866"/>
         <source>Interromper</source>
         <translation>Abort</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/theme.py" line="828"/>
+        <location filename="../assetdeck/ui/theme.py" line="867"/>
         <source>Tentar novamente</source>
         <translation>Retry</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/theme.py" line="829"/>
+        <location filename="../assetdeck/ui/theme.py" line="868"/>
         <source>Ignorar</source>
         <translation>Ignore</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/theme.py" line="830"/>
+        <location filename="../assetdeck/ui/theme.py" line="869"/>
         <source>Abrir</source>
         <translation>Open</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/theme.py" line="831"/>
+        <location filename="../assetdeck/ui/theme.py" line="870"/>
         <source>Redefinir</source>
         <translation>Reset</translation>
     </message>
     <message>
-        <location filename="../assetdeck/ui/theme.py" line="832"/>
+        <location filename="../assetdeck/ui/theme.py" line="871"/>
         <source>Restaurar padrão</source>
         <translation>Restore defaults</translation>
     </message>
