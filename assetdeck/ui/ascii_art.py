@@ -1,8 +1,8 @@
 """Gravura ASCII oficial (design/refs/ascii-art-01.svg) em tamanho de cabeçalho.
 
-Um único recorte denso (6 linhas de `+ # ·`) é pintado em três lugares: a faixa
-da barra superior (6 linhas), o cabeçalho de Configurações e os cabeçalhos de
-diálogo (3 linhas). Nunca vai dentro de menu flutuante nem de QMessageBox.
+Um único recorte denso (6 linhas de `+ # ·`, faixa das ondas da arte oficial) é
+pintado em três lugares: a faixa da barra superior, o cabeçalho de Configurações
+e os cabeçalhos de diálogo. Nunca vai dentro de menu flutuante nem de QMessageBox.
 """
 
 from __future__ import annotations
@@ -13,60 +13,81 @@ from PySide6.QtWidgets import QLabel
 
 from assetdeck.ui import theme
 
+# Recorte da arte oficial, linhas 54 a 59 (232 colunas). Só tem 1% de espaço
+# vazio e os quatro glifos aparecem em cada quarto da largura.
 ARTE_DENSA = (
-    "###############################################+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++",
-    "#####################################################+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++",
-    "############################################################++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++",
-    "##################################################################++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++",
-    "########################################################################++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++",
-    "############################################################################++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++###@##",
+    "++++++++++++++++++++++++##++##################++++++++++++++++++++++++++++++++++++··············++++++++++++++++++++++++++++++++++#++++++++++#++++#+++++##+++++###++++++++++##+++++++++++++++++++++++++·································",
+    "··+++·····++++++++++#######+#####################+++++++++++++++++++++++++++++++++++··············++++++++++++++++·····+++++++###++++++++++#######++####+###++###++#++++++++++++++++++++++++++++++++++·+++······························",
+    "++++···········++###################################+++++++++++++++++++++++++++++++++++············+++··+++++++·······+++++#+++++++++++++++++++#####################++##++++++++++++++++++++++++++++++++++++····························",
+    "++···· ·····+++######################################++++++++++++++++++++++++++++++++++++++············++++++++·++···+++++++····++····++++###++++#######################+####++#+++++++++++++++++++++++++++++++·························",
+    "·······++++++++##################################++++++++++++++++++++++++++++++++++++++++++++++++·+++++++++++++++++++++····················+++++++#++#################+####+###++####++####++++++++++++++++++++++·······················",
+    "++··+++++++++++++##################################+++++++++####++++++++++++++++++++++++++++++++++++++++++++++++#++++··  ·               ····+++++#+++#######################+####+#####+#####++#++++++++++++++++++·····················",
 )
 
 _TAMANHO_FONTE_PX = 8
+_RAIO_BLOCO = 6      # = radius_control do theme.py (cantos do bloco do título)
+_ALTURA_CABECALHO = 52
 
 
-def desenhar_arte(pintor: QPainter, area: QRectF, linhas: int = len(ARTE_DENSA)) -> None:
-    """Pinta as primeiras `linhas` do recorte, esticado na altura de `area`.
+def _cor_fg(alfa: float) -> QColor:
+    """Token `ascii_fg` (claro/escuro) com o alfa pedido por quem pinta."""
+    r, g, b, a = theme.current_colors()["ascii_fg"]
+    cor = QColor(int(r), int(g), int(b))
+    cor.setAlphaF(a * alfa)
+    return cor
 
-    A cor vem do token `ascii_fg` do tema (claro e escuro). A arte é repetida na
-    horizontal quando a área é mais larga que o recorte.
+
+def desenhar_arte(pintor: QPainter, area: QRectF, alfa: float = 1.0) -> None:
+    """Pinta o recorte esticado na altura de `area` e repetido na horizontal.
+
+    Cada repetição é espelhada na vertical para não formar um bloco idêntico
+    que se repete (a largura de 1920 px pede mais de 4 repetições).
     """
     fonte = QFont(theme.MONO_FONT)
     fonte.setPixelSize(_TAMANHO_FONTE_PX)
-    fg = theme.current_colors()["ascii_fg"]
     pintor.save()
     pintor.setClipRect(area)
     pintor.setFont(fonte)
-    pintor.setPen(QColor(*_rgba(fg)))
-    passo = area.height() / linhas
+    pintor.setPen(_cor_fg(alfa))
+    passo = area.height() / len(ARTE_DENSA)
     largura_char = QFontMetricsF(fonte).horizontalAdvance("+")
     colunas = int(area.width() / largura_char) + 1
-    for i, linha in enumerate(ARTE_DENSA[:linhas]):
-        texto = (linha * (colunas // len(linha) + 1))[:colunas]
+    for i, linha in enumerate(ARTE_DENSA):
+        repetida = ""
+        k = 0
+        while len(repetida) < colunas:
+            repetida += linha if k % 2 == 0 else linha[::-1]
+            k += 1
         pintor.drawText(
             QRectF(area.left(), area.top() + i * passo, area.width(), passo),
             int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
-            texto,
+            repetida[:colunas],
         )
     pintor.restore()
 
 
-def _rgba(cor) -> tuple[int, int, int, int]:
-    """Aceita a tupla (r, g, b, alfa 0..1) da paleta e devolve inteiros 0..255."""
-    r, g, b, a = cor
-    return int(r), int(g), int(b), int(round(a * 255))
-
-
 class CabecalhoAscii(QLabel):
-    """Texto de cabeçalho com a gravura de 3 linhas atrás (diálogos e Configurações)."""
+    """Título sobre um bloco sólido, com a gravura em volta (diálogos e Configurações).
+
+    O bloco ($surface, cantos de controle) fica atrás do texto para que os glifos
+    não passem por cima das letras. A gravura é mais fraca que na barra superior.
+    """
 
     def __init__(self, texto: str = "") -> None:
         super().__init__(texto)
-        # 3 linhas de 8 px precisam de altura: abaixo disso as linhas se sobrepõem ao texto.
-        self.setMinimumHeight(30)
+        self.setContentsMargins(8, 4, 8, 4)
+        self.setMinimumHeight(_ALTURA_CABECALHO)
 
     def paintEvent(self, evento) -> None:
         pintor = QPainter(self)
-        desenhar_arte(pintor, QRectF(self.rect()), linhas=3)
+        pintor.setRenderHint(QPainter.RenderHint.Antialiasing)
+        desenhar_arte(pintor, QRectF(self.rect()), alfa=0.45)
+        fm = self.fontMetrics()
+        altura = fm.height() + 8
+        bloco = QRectF(0, (self.height() - altura) / 2,
+                       fm.horizontalAdvance(self.text()) + 16, altura)
+        pintor.setPen(Qt.PenStyle.NoPen)
+        pintor.setBrush(QColor(theme.current_colors()["surface"]))
+        pintor.drawRoundedRect(bloco, _RAIO_BLOCO, _RAIO_BLOCO)
         pintor.end()
         super().paintEvent(evento)
