@@ -52,6 +52,7 @@ from PySide6.QtWidgets import (
 
 from assetdeck import config
 from assetdeck.ui import icons, theme
+from assetdeck.ui.ascii_art import CabecalhoAscii
 
 # hide_preview_source (Fatia 10b): "ask" pergunta toda vez, "always"/"never"
 # lembram a escolha — ver _on_asset_preview_dropped em main_window.py.
@@ -167,7 +168,7 @@ class SettingsWindow(QDialog):
         nav_layout = QVBoxLayout(self.nav_panel)
         nav_layout.setContentsMargins(16, 18, 12, 16)
         nav_layout.setSpacing(12)
-        nav_title = QLabel(self.tr("Configurações"))
+        nav_title = CabecalhoAscii(self.tr("Configurações"))
         nav_title.setObjectName("settingsNavTitle")
         nav_layout.addWidget(nav_title)
         nav_layout.addWidget(self._lista, 1)

@@ -13,10 +13,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from assetdeck.ui.ascii_art import CabecalhoAscii
+
 
 def add_heading(layout, title: str, description: str = "") -> tuple[QLabel, QLabel | None]:
     """Insere um título interno e uma descrição com nomes QSS partilhados."""
-    heading = QLabel(title)
+    heading = CabecalhoAscii(title)
     heading.setObjectName("dialogHeading")
     _insert(layout, heading)
 
