@@ -1478,13 +1478,16 @@ QLabel#brandContext {
     font-size: $font_size_small;
 }
 
-/* Pílula sobre a gravura ASCII: fundo quase opaco e borda, para o texto não
- * se misturar com os glifos atrás. Altura de 25 px é fixada em Python. */
-QLabel#topBlenderStatus {
+/* Pílula sobre a gravura ASCII: fundo quase opaco e borda, para o texto e o LED
+ * não se misturarem com os glifos atrás. Altura de 25 px é fixada em Python. */
+QFrame#topBlenderPill {
     background-color: $surface;
     border: 1px solid $border_control;
     border-radius: $radius_control;
-    padding: 0 10px;
+}
+
+QLabel#topBlenderStatus {
+    background: transparent;
     color: $text_muted;
     font-size: $font_size_small;
 }
