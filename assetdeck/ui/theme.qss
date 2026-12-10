@@ -211,9 +211,10 @@ QLabel#chip, QLabel#chipForte {
     font-family: $font_family_mono;
 }
 
+/* Mono só tem Regular: peso de destaque aqui seria negrito sintetizado. */
 QLabel#chipForte {
     color: $text;
-    font-weight: 600;
+    font-weight: 400;
 }
 
 /* Cabeçalho de seção colapsável (Fatia 79). Linha inteira clicável, com o
@@ -245,14 +246,14 @@ QLabel#secContador {
     border-radius: 8px;
     padding: 0 7px;
     font-size: $font_size_small;
-    font-weight: 600;
+    font-weight: 400;
     font-family: $font_family_mono;
 }
 
 /* Ações em ícone ao lado do botão principal (Fatia 79) — quadradas, pra não
  * competirem em largura com o "Abrir". */
 QPushButton#acaoIcone {
-    padding: 8px 10px;
+    padding: 7px 10px;
     min-width: 16px;
 }
 
@@ -314,9 +315,10 @@ QWidget#assetToolbar {
     padding: 12px 0;
 }
 
+/* 30 + borda de 1 px em cima e embaixo = 32 px (ver nota em toolbarFilter). */
 #pageHeader QLineEdit {
-    min-height: 32px;
-    max-height: 32px;
+    min-height: 30px;
+    max-height: 30px;
     padding: 0 10px;
     border: 1px solid $border_control;
     border-radius: $radius_control;
@@ -720,7 +722,6 @@ QPushButton, QToolButton {
  * qualquer altura herdada do layout (as linhas de Configurações estiravam). */
 QPushButton {
     padding: 7px 12px;
-    max-height: 32px;
 }
 
 
@@ -749,10 +750,17 @@ QPushButton:hover, QToolButton:hover {
  * pra baixo — o botão "afunda" sob o dedo. A SOMA continua igual à do estado
  * normal ($pad_m em cima e embaixo), então o tamanho do botão não muda e nada
  * na tela se reposiciona ao clicar. */
+/* Pressionado afunda 1 px: a soma do padding continua igual à do repouso.
+ * Repouso de QPushButton = 7 + 7 (regra de 32 px); de QToolButton = 8 + 8. */
 QPushButton:pressed, QToolButton:pressed {
     background-color: $surface_sunken;
     border: 1px solid $border_strong;
     color: $text;
+    padding-top: 9px;
+    padding-bottom: 7px;
+}
+
+QPushButton:pressed {
     padding-top: 8px;
     padding-bottom: 6px;
 }
@@ -773,7 +781,6 @@ QPushButton:disabled, QToolButton:disabled {
 
 /* Só UM botão principal por tela (é o que dá hierarquia). */
 QPushButton#primary {
-    max-height: 32px;
     background-color: $accent;
     border: 1px solid $accent;
     color: $on_accent;
@@ -864,7 +871,8 @@ QToolButton#pill:checked, QToolButton#pillMini:checked {
 }
 
 /* Categorias e filtros finos compartilham geometria, altura e estados. */
-/* QSS mede min/max-height SEM padding e borda: 30 + 2 de borda = 32 px. */
+/* 30 px + borda de 1 px em cima e embaixo = 32 px (padding 0). Medido: o
+ * min/max-height do QSS não soma a borda, por isso 30 e não 32. */
 QToolButton#toolbarFilter {
     min-height: 30px;
     max-height: 30px;
@@ -888,8 +896,8 @@ QToolButton#toolbarFilter:pressed, QToolButton#toolbarCategory:pressed {
     background-color: $surface_sunken;
     border: 1px solid $border_strong;
     border-radius: $radius_control;
-    padding-top: 3px;
-    padding-bottom: 1px;
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 QToolButton#toolbarFilter:checked, QToolButton#toolbarCategory:checked {
@@ -977,7 +985,7 @@ QLabel#chipMini {
     padding: 1px 7px;
     color: $text_muted;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 400;
     font-family: $font_family_mono;
 }
 
