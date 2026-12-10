@@ -34,7 +34,7 @@ If you have identified a security vulnerability in AssetDeck, we appreciate your
 To report a vulnerability privately:
 
 1. Navigate to the **Security** tab of the GitHub repository.
-2. Click **Advisories** or use the direct link: [Report a vulnerability](https://github.com/zsabados3523/AssetDeck/security/advisories/new).
+2. Click **Advisories** or use the direct link: [Report a vulnerability](https://github.com/zsabados/assetdeck/security/advisories/new).
 3. Fill out the report with the following details:
    - Clear description of the vulnerability.
    - Detailed steps to reproduce the issue (including a proof of concept if applicable).
