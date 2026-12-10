@@ -187,7 +187,7 @@ def test_smart_collection_salva_e_aplica_filtros(janela):
     janela._apply_filters()
     assert janela.model.rowCount() == 1  # só o modelo.blend
 
-    salva = janela.smart_collections.item(1)  # índice 0 é "(nenhuma aplicada)"
+    salva = janela.smart_collections.item(1)  # índice 0 é "Nenhuma aplicada"
     assert salva.text() == "Só texturas"
     janela.smart_collections.setCurrentItem(salva)
 
@@ -197,7 +197,7 @@ def test_smart_collection_salva_e_aplica_filtros(janela):
 
 
 def test_smart_collection_nenhuma_aplicada_reseta_filtros(janela):
-    """Relatado pelo Rafael: voltar pro '(nenhuma aplicada)' deixava os
+    """Relatado pelo Rafael: voltar pro 'Nenhuma aplicada' deixava os
     filtros da Smart Collection anterior parados em vez de mostrar tudo."""
     janela.categories.set_selection_from_types(["texture"])
     janela._apply_filters()
@@ -209,7 +209,7 @@ def test_smart_collection_nenhuma_aplicada_reseta_filtros(janela):
     assert [g["asset_types"] for g in janela.categories.selection()] == [["texture", "cutout"]]
 
     raiz = janela.smart_collections.item(0)
-    assert raiz.text() == "(nenhuma aplicada)"
+    assert raiz.text() == "Nenhuma aplicada"
     janela.smart_collections.setCurrentItem(raiz)  # volta pra raiz — dispara o reset
 
     assert janela.categories.selection() == []

@@ -55,7 +55,7 @@ class TagTree(QTreeWidget):
         expandidas = self._tags_expandidas()
         self.blockSignals(True)
         self.clear()
-        raiz = QTreeWidgetItem([self.tr("(sem filtro de tag)")])
+        raiz = QTreeWidgetItem([self.tr("Todas as tags")])
         raiz.setData(0, _TAG_ROLE, None)
         self.addTopLevelItem(raiz)
 

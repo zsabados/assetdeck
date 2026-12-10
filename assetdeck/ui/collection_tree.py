@@ -46,7 +46,7 @@ class CollectionTree(QTreeWidget):
         self._conn = conn
         self.blockSignals(True)
         self.clear()
-        raiz = QTreeWidgetItem([self.tr("(sem filtro de coleção)")])
+        raiz = QTreeWidgetItem([self.tr("Todas as coleções")])
         raiz.setData(0, _COLLECTION_ROLE, None)
         self.addTopLevelItem(raiz)
 

@@ -199,7 +199,7 @@ def _varrer_se_pedido(win, cfg: dict) -> None:
         win.start_scan()
     else:
         log.info("Varredura automática desligada — a biblioteca só é varrida "
-                 "quando o usuário pedir (botão Reindexar).")
+                 "quando o usuário pedir (botão Atualizar biblioteca).")
 
 
 def _ao_checar_biblioteca(win, conn, cfg: dict, configurado: Path, res) -> None:
@@ -282,7 +282,7 @@ def varrer_na_abertura(cfg: dict) -> bool:
     pedido. Mesmo com a varredura já comportada (uma thread por processo e
     `nice`, Fatia 91), gastar a máquina dele sem ordem não se justifica:
     quem sabe que copiou arquivos novos pra biblioteca é ele, e o botão
-    "Reindexar" está na barra de cima.
+    "Atualizar biblioteca" está na barra de cima.
 
     Continua sendo uma CHAVE, não uma remoção: quem quiser a sincronia
     automática liga em Configurações › Manutenção.

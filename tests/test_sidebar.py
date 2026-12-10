@@ -56,7 +56,7 @@ def test_contagem_inclui_itens_aninhados(arvore):
 
 def test_contagem_de_lista(qapp):
     lista = QListWidget()
-    lista.addItem("(nenhuma aplicada)")
+    lista.addItem("Nenhuma aplicada")
     lista.addItem("4K sem tag")
     assert contar_itens(lista) == 1
 

@@ -480,7 +480,7 @@ class SettingsWindow(QDialog):
             ("pastas", self.tr("Pastas")),
             ("tags", self.tr("Tags")),
             ("colecoes", self.tr("Coleções")),
-            ("smart", self.tr("Smart Collections")),
+            ("smart", self.tr("Coleções inteligentes")),
         ]
         mw._panel_toggles = [
             (mw.sidebar.section_widget(chave), rotulo)

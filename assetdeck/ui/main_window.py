@@ -251,7 +251,7 @@ class MainWindow(QMainWindow):
         self.progress = QProgressBar()
         self.progress.setVisible(False)
         self.progress.setMaximumWidth(140)
-        self.rescan_btn = QPushButton(self.tr("Reindexar"))
+        self.rescan_btn = QPushButton(self.tr("Atualizar biblioteca"))
         self.rescan_btn.setObjectName("primary")
         self.rescan_btn.setIcon(icons.icon("refresh", theme.current_colors()["on_accent"]))
         self.rescan_btn.clicked.connect(self.start_scan)
@@ -306,7 +306,7 @@ class MainWindow(QMainWindow):
             ("pastas", self.tr("Pastas"), "nav-pastas", self.folders),
             ("tags", self.tr("Tags"), "nav-tags", self.tags),
             ("colecoes", self.tr("Coleções"), "nav-colecoes", self.collections),
-            ("smart", self.tr("Smart Collections"), "nav-smart", self.smart_collections),
+            ("smart", self.tr("Coleções inteligentes"), "nav-smart", self.smart_collections),
         ], library_name=self._library_display_name,
            library_path=str(self._library_root) if self._library_root else "")
         left = self.sidebar
@@ -471,7 +471,7 @@ class MainWindow(QMainWindow):
         grid_header.setSpacing(9)
         grid_header.addWidget(self.list_scope)
         grid_header.addStretch(1)
-        self.grid_size_label = QLabel(self.tr("Tamanho"))
+        self.grid_size_label = QLabel(self.tr("Miniaturas"))
         self.grid_size_label.setObjectName("gridSizeLabel")
         grid_header.addWidget(self.grid_size_label)
         grid_header.addWidget(self.size_value)
@@ -2058,7 +2058,7 @@ class MainWindow(QMainWindow):
         self._bridge = BridgeServer(self._conn, self._library_root or Path(""), token,
                                     thumbs_dir=self._thumbs_dir, parent=self)
         if self._bridge.start(porta):
-            self._set_bridge_status("atencao", self.tr("Blender: ouvindo :%1").arg(self._bridge.port))
+            self._set_bridge_status("atencao", self.tr("Blender: aguardando conexão, porta %1").arg(self._bridge.port))
         else:
             self._set_bridge_status("erro", self.tr("Blender: porta ocupada (ver log)"))
         # Ouvindo é ÂMBAR, conectado é VERDE: "ouvindo" quer dizer que a ponte
@@ -2069,7 +2069,7 @@ class MainWindow(QMainWindow):
         )
         self._bridge.client_disconnected.connect(
             lambda: self._set_bridge_status(
-                "atencao", self.tr("Blender: ouvindo :%1").arg(self._bridge.port))
+                "atencao", self.tr("Blender: aguardando conexão, porta %1").arg(self._bridge.port))
         )
         # O Blender salvou algo novo na biblioteca → reindexar
         self._bridge.rescan_requested.connect(self.start_scan)
