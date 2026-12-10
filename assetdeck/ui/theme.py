@@ -69,6 +69,7 @@ ON_ACCENT = "#FFFFFF"
 ACCENT_TEXT = "#202124"
 # Pastilha suave do estado ativo: cinza claro com texto quase preto.
 ACCENT_SOFT = "#E8E8EA"
+ACCENT_TINT = "#E8F5FF"  # fundo do card selecionado na grade (mockup v4)
 
 TITLE = "#101116"       # títulos: mais escuros que o corpo, é o que dá hierarquia
 TEXT = "#1F2024"
@@ -200,6 +201,7 @@ ON_TYPE_TINT_DARK = "#DEDEE3"
 _PALETA_CLARA = {
     "bg": BG, "surface": SURFACE, "bg_tint": BG_TINT, "bg_subtle": BG_SUBTLE, "field": FIELD,
     "ascii_fg": (10, 110, 199, 0.28),
+    "accent_tint": ACCENT_TINT,
     "accent": ACCENT, "accent_hover": ACCENT_HOVER, "accent_press": ACCENT_PRESS,
     "on_accent": ON_ACCENT, "accent_text": ACCENT_TEXT, "accent_soft": ACCENT_SOFT,
     "title": TITLE, "text": TEXT, "text_muted": TEXT_MUTED, "text_disabled": TEXT_DISABLED,
@@ -214,6 +216,7 @@ _PALETA_ESCURA = {
     "bg": BG_DARK, "surface": SURFACE_DARK, "bg_tint": BG_TINT_DARK,
     "bg_subtle": "#16171B", "field": FIELD_DARK,
     "ascii_fg": (61, 169, 255, 0.30),
+    "accent_tint": "#15314D",  # card selecionado no escuro: azul sobre o fundo escuro
     "accent": ACCENT_DARK, "accent_hover": ACCENT_HOVER_DARK, "accent_press": ACCENT_PRESS_DARK,
     "on_accent": ON_ACCENT_DARK, "accent_text": ACCENT_TEXT_DARK, "accent_soft": ACCENT_SOFT_DARK,
     "title": TITLE_DARK, "text": TEXT_DARK, "text_muted": TEXT_MUTED_DARK,

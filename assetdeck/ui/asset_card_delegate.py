@@ -156,7 +156,8 @@ class AssetCardDelegate(QStyledItemDelegate):
         base = pal["surface"]
         self._pen_name = QPen(QColor(pal["text"]))
         self._pen_type = QPen(QColor(pal["text_muted"]))
-        self._brush_selected = QColor(theme.blend(pal["selection"], base))
+        # Card selecionado: tinta azul + anel de 2 px (mockup v4), no lugar do véu cinza.
+        self._brush_selected = QColor(pal["accent_tint"])
         self._pen_selected_border = QColor(pal["accent"])
         self._type_tint_color = QColor(pal["type_tint"])
 
@@ -171,9 +172,9 @@ class AssetCardDelegate(QStyledItemDelegate):
         # card selecionado também responde ao mouse, sem precisar compor cor
         # (operação de string) dentro do `paint()`.
         self._brush_selected_hover = QColor(
-            theme.blend(pal["selection"], pal["surface_raised"]))
+            theme.blend(pal["selection"], pal["accent_tint"]))
         self._brush_selected_press = QColor(
-            theme.blend(pal["selection"], pal["surface_sunken"]))
+            theme.blend(pal["selection"], pal["accent_tint"]))
 
         # O raio acompanha a variante ATIVA. Era constante de módulo, avaliada
         # no import a partir de `theme.DEFAULT` — trocar de variante ao vivo

@@ -190,6 +190,14 @@ QListWidget#cfgLista {
     padding: 0;
 }
 
+/* Categoria escolhida nas Configurações: azul cheio, como a pasta ativa. */
+QListWidget#cfgLista::item:selected, QListWidget#cfgLista::item:selected:focus {
+    background-color: $accent;
+    color: $on_accent;
+    border: 1px solid transparent;
+    font-weight: 600;
+}
+
 /* Pastilhas do topo do painel (Fatia 79): formato, tipo e tamanho. Eram três
  * das cinco linhas da ficha técnica — respostas curtas demais pra ocuparem
  * uma linha inteira cada. A do FORMATO é a mais forte: é o que se procura
@@ -214,6 +222,7 @@ QLabel#chipForte {
 QWidget#secHeader {
     background: transparent;
     border: 1px solid transparent;
+    border-top-color: $hairline;
     border-radius: $radius_control;
 }
 
@@ -682,7 +691,7 @@ QLineEdit:disabled, QPlainTextEdit:disabled, QTextEdit:disabled {
 #inspectorPanel QLineEdit, #inspectorPanel QPlainTextEdit, #inspectorPanel QTextEdit,
 #inspectorPanel QSpinBox, #inspectorPanel QDoubleSpinBox, #inspectorPanel QDateEdit {
     background-color: $field_painel;
-    border: 1px solid transparent;
+    border: 1px solid $border_control;
 }
 
 #inspectorPanel QLineEdit:hover, #inspectorPanel QPlainTextEdit:hover,
@@ -708,11 +717,7 @@ QPushButton, QToolButton {
     color: $text;
 }
 
-/* Controle de 32 px de altura (mockup v4). Só QPushButton: os ícones do
- * QToolButton têm tamanho próprio e não podem crescer. */
-QPushButton {
-    min-height: 32px;
-}
+
 
 /* Hover e clique usam os DEGRAUS DE ELEVAÇÃO (Fatia 75), os mesmos do card da
  * grade — "levantado" e "afundado" querem dizer a mesma coisa em qualquer
