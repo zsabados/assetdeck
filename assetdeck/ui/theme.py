@@ -199,6 +199,7 @@ ON_TYPE_TINT_DARK = "#DEDEE3"
 # build_palette/surface_solid em duas versões.
 _PALETA_CLARA = {
     "bg": BG, "surface": SURFACE, "bg_tint": BG_TINT, "bg_subtle": BG_SUBTLE, "field": FIELD,
+    "ascii_fg": (10, 110, 199, 0.28),
     "accent": ACCENT, "accent_hover": ACCENT_HOVER, "accent_press": ACCENT_PRESS,
     "on_accent": ON_ACCENT, "accent_text": ACCENT_TEXT, "accent_soft": ACCENT_SOFT,
     "title": TITLE, "text": TEXT, "text_muted": TEXT_MUTED, "text_disabled": TEXT_DISABLED,
@@ -212,6 +213,7 @@ _PALETA_CLARA = {
 _PALETA_ESCURA = {
     "bg": BG_DARK, "surface": SURFACE_DARK, "bg_tint": BG_TINT_DARK,
     "bg_subtle": "#16171B", "field": FIELD_DARK,
+    "ascii_fg": (61, 169, 255, 0.30),
     "accent": ACCENT_DARK, "accent_hover": ACCENT_HOVER_DARK, "accent_press": ACCENT_PRESS_DARK,
     "on_accent": ON_ACCENT_DARK, "accent_text": ACCENT_TEXT_DARK, "accent_soft": ACCENT_SOFT_DARK,
     "title": TITLE_DARK, "text": TEXT_DARK, "text_muted": TEXT_MUTED_DARK,
@@ -490,6 +492,7 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
         "bg": pal["bg"],
         "bg_tint": pal["bg_tint"],
         "bg_subtle": pal["bg_subtle"],
+        "ascii_fg": rgba_css(pal["ascii_fg"]),
         "bg_image": bg_image,
 
         "surface": pal["surface"],

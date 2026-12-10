@@ -1030,6 +1030,9 @@ class MainWindow(QMainWindow):
         self._contexto_widget = contexto
         self.statusBar()  # garante a barra criada antes do primeiro update
         barra.setCornerWidget(contexto, Qt.Corner.TopRightCorner)
+        # Decorativa, fora do layout: não mexe na largura mínima (mockup v4).
+        from assetdeck.ui.ascii_strip import AsciiStrip
+        self._ascii_strip = AsciiStrip(barra, marca, contexto)
         self._update_brand_context()
 
     def _update_brand_context(self) -> None:

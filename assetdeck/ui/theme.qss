@@ -1622,6 +1622,14 @@ QSplitter::handle:hover {
  * A altura é fixada em Python (`setFixedHeight`) pra sobrar folga em cima e
  * embaixo — com o teto de 24px que havia antes, o Qt encolhia a barra até o
  * texto colar nas duas bordas. */
+/* Faixa ASCII decorativa da barra superior (ui/ascii_strip.py). Sem fundo. */
+QLabel#asciiStrip {
+    background: transparent;
+    color: $ascii_fg;
+    font-family: $font_family_mono;
+    font-size: 9px;
+}
+
 QStatusBar {
     background: $bg_subtle;
     color: $text_muted;
