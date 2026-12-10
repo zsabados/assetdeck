@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from assetdeck.db.repos import collections as collections_repo
+from assetdeck.ui.tree_guides import GuideTreeWidget
 from assetdeck.ui import dialog_chrome
 from assetdeck.ui.asset_grid import MIME_ASSETS
 
@@ -25,7 +26,7 @@ log = logging.getLogger(__name__)
 _COLLECTION_ROLE = 32  # Qt.UserRole
 
 
-class CollectionTree(QTreeWidget):
+class CollectionTree(GuideTreeWidget):
     collection_selected = Signal(object)   # int da coleção, ou None = sem filtro
     assets_dropped = Signal(int, list)     # collection_id, [asset_ids]
     structure_changed = Signal()           # criou/renomeou/excluiu
