@@ -4,4 +4,4 @@ from __future__ import annotations
 
 import assetdeck.i18n  # noqa: F401 - instala suporte a TrStr.arg()
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"

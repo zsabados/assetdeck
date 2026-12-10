@@ -9,7 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Changed
+- New visual style (this replaces the colors and header details of the D1 to D8 steps below where they differ): Inter and JetBrains Mono fonts, blue buttons and active sidebar row with white text, 32 px controls, clearer wording, icon-only brand in the top bar, ASCII art on the top bar, dialog headers and a full-width Settings banner, and the thumbnail size slider moved to the filter row.
 - Visual redesign, first step (D1): the accent is now blue (light and dark). Text on blue is dark to keep AA contrast. The active sidebar item stays a grey pill with dark text. Warnings switch from amber to grey. New theme tokens for control border and item, menu and dialog radii (not used on screen yet).
 - Visual redesign, controls and focus (D2): buttons, filter pills and fields have a softer border at rest and a stronger one on hover. The keyboard focus ring is blue in both modes. The primary (blue) button uses a dark focus ring, since a blue ring would not show on it.
 - Visual redesign, top bar (D3): the top bar is 42 px tall (was 58 px). The brand and the library selector stay centered in it.
