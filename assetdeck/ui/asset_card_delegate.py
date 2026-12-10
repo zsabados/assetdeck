@@ -173,8 +173,9 @@ class AssetCardDelegate(QStyledItemDelegate):
         # (operação de string) dentro do `paint()`.
         self._brush_selected_hover = QColor(
             theme.blend(pal["selection"], pal["accent_tint"]))
-        self._brush_selected_press = QColor(
-            theme.blend(pal["selection"], pal["accent_tint"]))
+        # Pressionado escurece mais que o hover (tinta azul mais funda), senão o
+        # clique não aparece no card selecionado.
+        self._brush_selected_press = QColor(pal["accent_tint"]).darker(112)
 
         # O raio acompanha a variante ATIVA. Era constante de módulo, avaliada
         # no import a partir de `theme.DEFAULT` — trocar de variante ao vivo
