@@ -54,12 +54,12 @@ BG = "#FFFFFF"          # fundo da janela: branco (Fatia 95). Era um cinza
                         # sombra e linha, tem contraste" — e têm mesmo,
                         # a borda e a sombra do card seguram sozinhas.
 SURFACE = "#FFFFFF"     # painel/card/lateral: branco flutuando sobre o fundo
-BG_TINT = "#EDEDF1"
-BG_SUBTLE = "#FAFAFA"    # lateral e rodapé (mockup v4)     # variação do fundo (trilho de barra de rolagem, cabeçalho)
+BG_TINT = "#EDEDF1"     # variação do fundo (trilho de barra de rolagem, cabeçalho)
+BG_SUBTLE = "#FAFAFA"   # lateral e rodapé (mockup v4)
 FIELD = "#F2F2F6"       # campo de entrada: afunda em vez de sumir no branco
 
-# Destaque AZUL (decisão do Rafael, design/DECISOES.md item 1). Texto sobre o
-# azul é escuro, não branco: branco sobre #0D99FF dá 2,99 (reprova AA).
+# Destaque AZUL de ação (design/DECISOES.md, revisão 2026-12-10, mockup v4).
+# Texto sobre o azul é BRANCO: #FFFFFF sobre #0A6EC7 dá ~5,3:1 (passa AA).
 ACCENT = "#0A6EC7"        # mockup v4: azul de ação, texto branco (AA: 5,3:1)
 ACCENT_HOVER = "#085AA3"
 ACCENT_PRESS = "#074E8F"
