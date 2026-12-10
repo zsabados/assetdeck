@@ -9,7 +9,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
 ### Alterado
+- Novo visual (substitui as cores e os detalhes de cabeçalho dos passos D1 a D8 abaixo onde houver diferença): fontes Inter e JetBrains Mono, botões e item ativo da lateral em azul com texto branco, controles de 32 px, textos mais claros, só o ícone na barra superior, gravura ASCII na barra superior, nos cabeçalhos de diálogo e numa faixa larga em Configurações, e o controle de tamanho das miniaturas na linha dos filtros.
 - Redesign visual, primeira etapa (D1): o destaque passa a ser azul (claro e escuro). Texto sobre o azul é escuro, para manter contraste AA. A pastilha de item ativo continua cinza, com texto escuro. Avisos passam de âmbar para cinza. Novos tokens de tema para contorno de controle e raios de item, menu e diálogo (ainda sem uso na tela).
 - Redesign visual, controles e foco (D2): botões, pílulas de filtro e campos têm contorno mais suave em repouso e mais forte no hover. O anel de foco do teclado é azul nos dois modos. No botão principal (azul) o anel de foco é escuro, porque um anel azul não apareceria sobre ele.
 - Redesign visual, barra superior (D3): a barra superior tem 42 px de altura (antes 58 px). A marca e o seletor de biblioteca continuam centralizados nela.
