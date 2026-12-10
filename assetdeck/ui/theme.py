@@ -200,7 +200,7 @@ ON_TYPE_TINT_DARK = "#DEDEE3"
 # build_palette/surface_solid em duas versões.
 _PALETA_CLARA = {
     "bg": BG, "surface": SURFACE, "bg_tint": BG_TINT, "bg_subtle": BG_SUBTLE, "field": FIELD,
-    "ascii_fg": (10, 110, 199, 0.28),
+    "ascii_fg": (10, 110, 199, 0.6),
     "border_frame": "#E6E6E6",  # linha-guia da árvore e divisórias (mockup v4)
     "accent_tint": ACCENT_TINT,
     "accent": ACCENT, "accent_hover": ACCENT_HOVER, "accent_press": ACCENT_PRESS,
@@ -216,7 +216,7 @@ _PALETA_CLARA = {
 _PALETA_ESCURA = {
     "bg": BG_DARK, "surface": SURFACE_DARK, "bg_tint": BG_TINT_DARK,
     "bg_subtle": "#16171B", "field": FIELD_DARK,
-    "ascii_fg": (61, 169, 255, 0.30),
+    "ascii_fg": (61, 169, 255, 0.55),
     "border_frame": "#2C2D34",
     "accent_tint": "#15314D",  # card selecionado no escuro: azul sobre o fundo escuro
     "accent": ACCENT_DARK, "accent_hover": ACCENT_HOVER_DARK, "accent_press": ACCENT_PRESS_DARK,

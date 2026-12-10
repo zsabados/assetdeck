@@ -726,7 +726,6 @@ def test_tokens_tipograficos_tornam_hierarquia_legivel_e_compacta():
     assert tokens["radius_card"] == "8px"
     assert tokens["font_family"] == '"Inter Variable"'
     assert tokens["font_family_display"] == '"Inter Variable"'
-    assert "font-size: 16px" in qss
     assert "font-size: 25px" in qss
     assert 'font-family: "Inter Variable"' in qss
     manrope = theme.build_tokens(theme.Variant(font="manrope"))

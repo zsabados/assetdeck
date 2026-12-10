@@ -1023,7 +1023,7 @@ QToolButton#libSwitch {
     background-color: $surface;
     border: 1px solid $border_control;
     border-radius: $radius_control;
-    padding: 4px 12px;
+    padding: 0 12px;
     color: $text_muted;
     font-weight: 600;
 }
@@ -1471,14 +1471,6 @@ QFrame#brandGlyph {
     border-radius: $radius_brand_tile;
 }
 
-QLabel#brandName {
-    color: $title;
-    font-family: $font_family_display;
-    font-size: $font_size_brand;
-    font-weight: 700;
-    letter-spacing: .2px;
-}
-
 /* Contexto (biblioteca aberta e modo) é apoio: apagado de propósito, para não
  * competir com os menus, que são o que se clica nesta faixa. */
 QLabel#brandContext {
@@ -1486,7 +1478,13 @@ QLabel#brandContext {
     font-size: $font_size_small;
 }
 
+/* Pílula sobre a gravura ASCII: fundo quase opaco e borda, para o texto não
+ * se misturar com os glifos atrás. Altura de 25 px é fixada em Python. */
 QLabel#topBlenderStatus {
+    background-color: $surface;
+    border: 1px solid $border_control;
+    border-radius: $radius_control;
+    padding: 0 10px;
     color: $text_muted;
     font-size: $font_size_small;
 }
