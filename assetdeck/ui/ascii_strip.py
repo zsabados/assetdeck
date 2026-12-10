@@ -1,63 +1,50 @@
-"""Faixa decorativa de ASCII no meio da barra superior (mockup v4).
+"""Faixa de ASCII da barra superior (mockup v4, ref 03).
 
-Fica sobre a barra de menus, entre a marca (canto esquerdo) e o seletor de
-biblioteca (canto direito). Não entra em layout nenhum: por isso não muda a
-largura mínima da janela, e `WA_TransparentForMouseEvents` a deixa invisível
-para o mouse. Some sozinha quando não há espaço livre suficiente.
+Ocupa da marca (canto esquerdo) até a borda direita da barra, ATRÁS dos
+controles da direita (`lower()`): as pílulas têm fundo quase opaco e cobrem a
+gravura. Não entra em layout nenhum, então não muda a largura mínima da janela.
+`WA_TransparentForMouseEvents` a deixa invisível para o mouse. Some sozinha
+quando sobra pouco espaço.
 """
 
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, QObject, Qt, QTimer
-from PySide6.QtWidgets import QLabel, QMenuBar, QWidget
+from PySide6.QtCore import QEvent, QObject, QRectF, Qt, QTimer
+from PySide6.QtGui import QPainter
+from PySide6.QtWidgets import QMenuBar, QWidget
 
-_CARACTERES = " .:-=+*#"
-_LINHAS = 3
-_COLUNAS = 150
-_FOLGA = 24          # respiro entre a faixa e os cantos
+from assetdeck.ui.ascii_art import desenhar_arte
+
 _MIN_LARGURA = 80    # abaixo disso a faixa só atrapalha: esconde
 
 
-def _gravura() -> str:
-    """Padrão de ondas em ASCII, determinístico (mesma fórmula do mockup)."""
-    import math
+class AsciiStrip(QWidget):
+    """Gravura de 6 linhas posicionada à mão sobre a barra de menus."""
 
-    linhas = []
-    for y in range(_LINHAS):
-        s = ""
-        for x in range(_COLUNAS):
-            v = (math.sin(x / 9 + y) + math.cos(x / 23 - y * 1.7) + 2) * 1.9
-            s += _CARACTERES[min(len(_CARACTERES) - 1, max(0, int(v)))]
-        linhas.append(s)
-    return "\n".join(linhas)
-
-
-class AsciiStrip(QLabel):
-    """Faixa de ASCII posicionada à mão sobre a barra de menus."""
-
-    def __init__(self, barra: QMenuBar, marca: QWidget, contexto: QWidget) -> None:
+    def __init__(self, barra: QMenuBar, marca: QWidget) -> None:
         super().__init__(barra)
-        self.setObjectName("asciiStrip")
-        self.setText(_gravura())
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, False)
         self._barra = barra
         self._marca = marca
-        self._contexto = contexto
         self._filtro = _Reposiciona(self)
         barra.installEventFilter(self._filtro)
-        self.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self._reposicionar()
+        self.lower()
+
+    def paintEvent(self, evento) -> None:
+        pintor = QPainter(self)
+        desenhar_arte(pintor, QRectF(self.rect()))
+        pintor.end()
 
     def _reposicionar(self) -> None:
-        esquerda = self._marca.geometry().right() + _FOLGA
-        direita = self._contexto.geometry().left() - _FOLGA
-        largura = direita - esquerda
+        esquerda = self._marca.width()  # marca tem largura fixa (41 px)
+        largura = self._barra.width() - esquerda
         if largura < _MIN_LARGURA:
             self.hide()
             return
         self.setGeometry(esquerda, 0, largura, self._barra.height())
         self.show()
+        self.lower()
 
 
 class _Reposiciona(QObject):

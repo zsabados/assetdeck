@@ -964,10 +964,15 @@ class MainWindow(QMainWindow):
         # margem) — o Rafael pediu pra diminuir o espaço superior.
         barra.setFixedHeight(ALTURA_FAIXA_TOPO)
 
+        # Só o símbolo (ref 03): bloco de 40 px com divisor de 1 px à direita.
+        # O nome AssetDeck fica no tooltip e no nome acessível.
         marca = QWidget()
+        marca.setFixedSize(41, ALTURA_FAIXA_TOPO)
+        marca.setToolTip(self.tr("AssetDeck"))
+        marca.setAccessibleName("AssetDeck")
         marca_layout = QHBoxLayout(marca)
-        marca_layout.setContentsMargins(10, 0, 12, 0)
-        marca_layout.setSpacing(8)
+        marca_layout.setContentsMargins(0, 0, 0, 0)
+        marca_layout.setSpacing(0)
         simbolo = QWidget()
         simbolo.setObjectName("brandMark")
         simbolo.setFixedSize(23, 23)
@@ -980,10 +985,13 @@ class MainWindow(QMainWindow):
             glifo.setObjectName("brandGlyph")
             glifo.setFixedSize(10, 10)
             simbolo_layout.addWidget(glifo, linha, coluna)
-        rotulo = QLabel("AssetDeck")
-        rotulo.setObjectName("brandName")
-        marca_layout.addWidget(simbolo)
-        marca_layout.addWidget(rotulo)
+        divisor = QFrame()
+        divisor.setObjectName("topContextDivider")
+        divisor.setFixedSize(1, ALTURA_FAIXA_TOPO)
+        marca_layout.addSpacing(9)
+        marca_layout.addWidget(simbolo, 0, Qt.AlignmentFlag.AlignVCenter)
+        marca_layout.addSpacing(8)
+        marca_layout.addWidget(divisor)  # divisor fica na borda direita do bloco (40 px)
 
         # A referência em `self` é OBRIGATÓRIA. A documentação do Qt diz que a
         # barra assume a posse do corner widget, mas o PySide não transfere a
@@ -1014,6 +1022,7 @@ class MainWindow(QMainWindow):
         contexto_layout.setSpacing(10)
         self.library_switcher = LibrarySwitcher(self._conn, self._library_id)
         self.library_switcher.switch_requested.connect(self._on_switch_library)
+        self.library_switcher.setFixedHeight(25)  # mesma altura da pílula de status
         self.brand_context = QLabel()
         self.brand_context.setObjectName("brandContext")
         contexto_divider = QFrame()
@@ -1043,7 +1052,7 @@ class MainWindow(QMainWindow):
         barra.setCornerWidget(contexto, Qt.Corner.TopRightCorner)
         # Decorativa, fora do layout: não mexe na largura mínima (mockup v4).
         from assetdeck.ui.ascii_strip import AsciiStrip
-        self._ascii_strip = AsciiStrip(barra, marca, contexto)
+        self._ascii_strip = AsciiStrip(barra, marca)
         self._update_brand_context()
 
     def _update_brand_context(self) -> None:
@@ -2045,6 +2054,7 @@ class MainWindow(QMainWindow):
         self._bridge_led = StatusLed()
         self.bridge_status = QLabel()
         self.bridge_status.setObjectName("topBlenderStatus")
+        self.bridge_status.setFixedHeight(25)   # pílula da barra superior (ref 03)
 
         # RenderController roda o Blender headless por conta própria — não
         # depende da ponte estar ligada. Bug achado nesta fatia ao mover os

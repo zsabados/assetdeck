@@ -528,15 +528,19 @@ def test_feedback_do_slider_respeita_reducao_de_movimento(janela):
     assert janela.size_value.text() == f"{janela.size_slider.value()} px"
 
 
-def test_marca_assetdeck_tem_simbolo_proprio_e_nome_visivel(janela):
+def test_marca_assetdeck_e_so_o_simbolo_com_nome_em_tooltip(janela):
+    """Barra superior sem rótulo: só o símbolo, o nome fica no tooltip e no nome acessível."""
     from PySide6.QtWidgets import QFrame, QLabel, QWidget
 
     simbolo = janela.findChild(QWidget, "brandMark")
-    nome = janela.findChild(QLabel, "brandName")
+    marca = simbolo.parentWidget()
 
     assert simbolo is not None
-    assert nome is not None and nome.text() == "AssetDeck"
     assert len(simbolo.findChildren(QFrame, "brandGlyph")) == 4
+    assert marca.toolTip() == "AssetDeck"
+    assert marca.accessibleName() == "AssetDeck"
+    assert marca.width() == 41
+    assert marca.findChildren(QLabel) == []
 
 
 def test_as_quatro_faixas_da_biblioteca_ficam_separadas_e_alinhadas(janela, qapp):
