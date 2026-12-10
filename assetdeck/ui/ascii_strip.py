@@ -68,5 +68,6 @@ class _Reposiciona(QObject):
     def eventFilter(self, obj, evento) -> bool:
         if evento.type() in (QEvent.Type.Resize, QEvent.Type.Show):
             # Adiado: o QMenuBar só posiciona os cantos depois do próprio resize.
-            QTimer.singleShot(0, self._faixa._reposicionar)
+            # Com a faixa como contexto, o Qt descarta o disparo se ela já foi destruída.
+            QTimer.singleShot(0, self._faixa, self._faixa._reposicionar)
         return False
