@@ -567,13 +567,15 @@ def test_as_quatro_faixas_da_biblioteca_ficam_separadas_e_alinhadas(janela, qapp
         assert janela.sort_filter.parentWidget().objectName() == "typeFiltersRow"
         assert janela.search_box.parentWidget().objectName() == "pageHeader"
         assert janela.search_box.geometry().right() < janela.rescan_btn.geometry().left()
-        assert all(botao.height() == 34 for botao in janela.categories.buttons.values())
+        # mockup v4: grupo segmentado de 32 px com botões de 30 px dentro da moldura
+        assert {botao.height() for botao in janela.categories.buttons.values()} == {30}
+        assert janela.categories.height() == 32
         assert all(
             botao.objectName() == "toolbarCategory"
             for botao in janela.categories.buttons.values()
         )
         assert all(
-            botao.height() == 34 and botao.objectName() == "toolbarFilter"
+            botao.height() == 32 and botao.objectName() == "toolbarFilter"
             for botao in (janela.sort_filter, janela.res_filter, janela.color_filter)
         )
         faixa_tipos = janela.sort_filter.parentWidget()

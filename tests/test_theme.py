@@ -650,7 +650,8 @@ def test_setas_de_data_e_numero_nao_viram_bloco_escuro(tema_isolado, modo, campo
 
     variante = theme.Variant(mode=modo)
     theme.apply_theme(tema_isolado, variante)
-    cor_campo = theme.build_tokens(variante)["field"]
+    # Mockup v4: campos são brancos com contorno (`$surface`), não mais o `$field` cinza.
+    cor_campo = theme.build_tokens(variante)["surface"]
 
     if campo == "data":
         widget = QDateEdit()

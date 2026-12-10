@@ -58,7 +58,7 @@ class CategoryButton(QToolButton):
         # repouso, explícita sobre o que está filtrando.
         self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.setPopupMode(QToolButton.ToolButtonPopupMode.MenuButtonPopup)
-        self.setFixedHeight(34)
+        self.setFixedHeight(30)  # dentro do grupo de 32 px (borda de 1 px em cima e embaixo)
         self.setCheckable(True)
         self.toggled.connect(self._on_toggled)
 
@@ -185,6 +185,7 @@ class CategoryBar(QWidget):
         # Grupo segmentado (mockup v4): os botões encostam e a moldura comum
         # é desenhada pelo QSS em `#typeSegment`. Sem espaço entre eles.
         self.setObjectName("typeSegment")
+        self.setFixedHeight(32)  # mesma altura dos filtros da barra (mockup v4)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)

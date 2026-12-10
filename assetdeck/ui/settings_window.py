@@ -111,7 +111,7 @@ def _indice_idioma(cfg: dict) -> int:
 
 
 def _grupo(texto: str) -> QLabel:
-    rot = QLabel(texto.upper())
+    rot = QLabel(texto)
     rot.setObjectName("cfgGrupo")
     return rot
 
@@ -141,7 +141,12 @@ class SettingsWindow(QDialog):
         ]
         for nome, icone, builder in self._categorias:
             item = QListWidgetItem(nome)
-            item.setIcon(icons.icon(icone, theme.current_colors()["text_muted"], 15))
+            # Ícone do item ativo em branco sobre o azul (modo Selected do QIcon).
+            pal = theme.current_colors()
+            icone_q = QIcon()
+            icone_q.addPixmap(icons.pixmap(icone, pal["text_muted"], 15), QIcon.Mode.Normal)
+            icone_q.addPixmap(icons.pixmap(icone, pal["on_accent"], 15), QIcon.Mode.Selected)
+            item.setIcon(icone_q)
             self._lista.addItem(item)
             self._paginas.addWidget(self._rolavel(builder()))
         self._lista.setCurrentRow(0)
@@ -156,7 +161,7 @@ class SettingsWindow(QDialog):
         nav_layout = QVBoxLayout(self.nav_panel)
         nav_layout.setContentsMargins(16, 18, 12, 16)
         nav_layout.setSpacing(12)
-        nav_title = QLabel(self.tr("CONFIGURAÇÕES"))
+        nav_title = QLabel(self.tr("Configurações"))
         nav_title.setObjectName("settingsNavTitle")
         nav_layout.addWidget(nav_title)
         nav_layout.addWidget(self._lista, 1)
