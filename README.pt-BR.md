@@ -1,6 +1,6 @@
 # AssetDeck
 
-[![CI](https://github.com/zsabados/AssetDeck/actions/workflows/ci.yml/badge.svg)](https://github.com/zsabados/AssetDeck/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/zsabados/AssetDeck)](https://github.com/zsabados/AssetDeck/releases) [![Licença MIT](https://img.shields.io/github/license/zsabados/AssetDeck)](LICENSE)
+[![CI](https://github.com/zsabados/assetdeck/actions/workflows/ci.yml/badge.svg)](https://github.com/zsabados/assetdeck/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/zsabados/assetdeck)](https://github.com/zsabados/assetdeck/releases) [![Licença MIT](https://img.shields.io/github/license/zsabados/assetdeck)](LICENSE)
 
 [English](README.md) | Português (Brasil)
 
@@ -79,7 +79,7 @@ Os metadados (tags, notas, avaliações, favoritos, coleções) ficam guardados 
 
 ## Baixar
 
-Executáveis pré-compilados para Windows, macOS e Linux estão disponíveis na página oficial de [Releases](https://github.com/zsabados/AssetDeck/releases).
+Executáveis pré-compilados para Windows, macOS e Linux estão disponíveis na página oficial de [Releases](https://github.com/zsabados/assetdeck/releases).
 
 > [!IMPORTANT]
 > **Aviso sobre executáveis não assinados:** Como o AssetDeck é um projeto open-source mantido de forma independente, os binários de release não possuem certificados comerciais pagos:
@@ -101,7 +101,7 @@ Executáveis pré-compilados para Windows, macOS e Linux estão disponíveis na 
 
 1. Clone o repositório e acesse o diretório:
    ```bash
-   git clone https://github.com/zsabados/AssetDeck.git
+   git clone https://github.com/zsabados/assetdeck.git
    cd AssetDeck
    ```
 
@@ -193,12 +193,12 @@ Contribuições são muito bem-vindas! Consulte o guia em [CONTRIBUTING.pt-BR.md
 Há diversas formas de colaborar com o projeto:
 
 - **Testar em Windows e macOS reais:** Como o desenvolvimento principal ocorre em Linux, testes em hardware e instalações reais de Windows (10/11) e macOS (Apple Silicon e Intel) são essenciais para validar atalhos de teclado, renderização de fontes, caminhos de arquivo e estabilidade da interface gráfica. Se encontrar algum problema, reporte abrindo uma issue com trechos de log (`assetdeck.log` ou `quedas.txt`).
-- **Corrigir bugs e implementar melhorias:** Confira as issues abertas no repositório, especialmente aquelas com os rótulos [`good first issue`](https://github.com/zsabados/AssetDeck/labels/good%20first%20issue) e [`help wanted`](https://github.com/zsabados/AssetDeck/labels/help%20wanted).
+- **Corrigir bugs e implementar melhorias:** Confira as issues abertas no repositório, especialmente aquelas com os rótulos [`good first issue`](https://github.com/zsabados/assetdeck/labels/good%20first%20issue) e [`help wanted`](https://github.com/zsabados/assetdeck/labels/help%20wanted).
 - **Traduções e localização da interface (i18n):** Atualmente, toda a interface gráfica do AssetDeck está em português (pt-BR) e não há infraestrutura de internacionalização implementada no código-fonte. Contribuições para introduzir um sistema de i18n (como `gettext` ou ferramentas de tradução do Qt/PySide) e traduzir o aplicativo para o inglês e outros idiomas são muito bem-vindas.
 - **Empacotamento e distribuição:** Ajuda para estruturar assinaturas digitais e notarização no macOS (Apple Developer ID / Gatekeeper), geração de instaladores no Windows (Inno Setup / MSIX) e pacotes para distribuições Linux (AppImage, Flatpak).
 - **Documentação e tutoriais:** Criação de guias passo a passo, tutoriais práticos de integração com o Blender e melhorias na documentação técnica e de arquitetura.
 - **Novos formatos de asset:** Propostas e implementação de parsers para formatos adicionais de modelos 3D, materiais, texturas ou gráficos vetoriais.
-- **Compartilhar experiências e ideias:** Participe das conversas, dê feedback ou tire dúvidas nas [Discussões do GitHub](https://github.com/zsabados/AssetDeck/discussions).
+- **Compartilhar experiências e ideias:** Participe das conversas, dê feedback ou tire dúvidas nas [Discussões do GitHub](https://github.com/zsabados/assetdeck/discussions).
 
 Para rodar a suíte de testes:
 ```bash

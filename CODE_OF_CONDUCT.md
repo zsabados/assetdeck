@@ -34,7 +34,7 @@ Project maintainers have the right and responsibility to remove, edit, or reject
 
 ## Scope and Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported confidentially directly to project maintainers via [GitHub Security Advisories](https://github.com/zsabados/AssetDeck/security/advisories/new) or through private channels on GitHub.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported confidentially directly to project maintainers via [GitHub Security Advisories](https://github.com/zsabados/assetdeck/security/advisories/new) or through private channels on GitHub.
 
 All complaints will be reviewed and investigated promptly and fairly, with confidentiality strictly maintained. All maintainers are obligated to respect the privacy and security of the reporter of any incident.
 

@@ -34,7 +34,7 @@ Os mantenedores têm o direito e a responsabilidade de remover, editar ou rejeit
 
 ## Aplicação e Contato
 
-Instâncias de comportamento abusivo, assédio ou qualquer outra conduta inaceitável podem ser relatadas de forma confidencial abrindo um relatório privado diretamente aos mantenedores por meio do [GitHub Security Advisories](https://github.com/zsabados/AssetDeck/security/advisories/new) ou através dos canais privados da organização no GitHub.
+Instâncias de comportamento abusivo, assédio ou qualquer outra conduta inaceitável podem ser relatadas de forma confidencial abrindo um relatório privado diretamente aos mantenedores por meio do [GitHub Security Advisories](https://github.com/zsabados/assetdeck/security/advisories/new) ou através dos canais privados da organização no GitHub.
 
 Todas as queixas serão avaliadas e investigadas de maneira rápida, justa e com sigilo garantido. Todos os mantenedores são obrigados a respeitar a privacidade e a segurança de quem reporta qualquer incidente.
 

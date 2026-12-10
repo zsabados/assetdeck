@@ -1,6 +1,6 @@
 # AssetDeck
 
-[![CI](https://github.com/zsabados/AssetDeck/actions/workflows/ci.yml/badge.svg)](https://github.com/zsabados/AssetDeck/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/zsabados/AssetDeck)](https://github.com/zsabados/AssetDeck/releases) [![License: MIT](https://img.shields.io/github/license/zsabados/AssetDeck)](LICENSE)
+[![CI](https://github.com/zsabados/assetdeck/actions/workflows/ci.yml/badge.svg)](https://github.com/zsabados/assetdeck/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/zsabados/assetdeck)](https://github.com/zsabados/assetdeck/releases) [![License: MIT](https://img.shields.io/github/license/zsabados/assetdeck)](LICENSE)
 
 English | [Português (Brasil)](README.pt-BR.md)
 
@@ -79,7 +79,7 @@ Metadata (tags, notes, ratings, favorites, collections) is stored in a local SQL
 
 ## Download
 
-Pre-compiled binaries for Windows, macOS, and Linux are available on the official [Releases](https://github.com/zsabados/AssetDeck/releases) page.
+Pre-compiled binaries for Windows, macOS, and Linux are available on the official [Releases](https://github.com/zsabados/assetdeck/releases) page.
 
 > [!IMPORTANT]
 > **Notice regarding unsigned executables:** Because AssetDeck is an independently maintained open-source project, release binaries are not signed with commercial developer certificates:
@@ -101,7 +101,7 @@ Pre-compiled binaries for Windows, macOS, and Linux are available on the officia
 
 1. Clone the repository and navigate into the project directory:
    ```bash
-   git clone https://github.com/zsabados/AssetDeck.git
+   git clone https://github.com/zsabados/assetdeck.git
    cd AssetDeck
    ```
 
@@ -193,12 +193,12 @@ Contributions are warmly welcomed! Please consult our [CONTRIBUTING.md](CONTRIBU
 There are many ways you can help improve AssetDeck:
 
 - **Testing on real Windows and macOS hardware:** Core development primarily targets Linux, so testing on physical Windows (10/11) and macOS (Apple Silicon and Intel) machines is vital for validating keyboard shortcuts, font rendering, path separators, and UI stability. If you encounter bugs, please file an issue including log excerpts (`assetdeck.log` or `quedas.txt`).
-- **Fixing bugs and implementing enhancements:** Check out open issues on GitHub, particularly those tagged [`good first issue`](https://github.com/zsabados/AssetDeck/labels/good%20first%20issue) and [`help wanted`](https://github.com/zsabados/AssetDeck/labels/help%20wanted).
+- **Fixing bugs and implementing enhancements:** Check out open issues on GitHub, particularly those tagged [`good first issue`](https://github.com/zsabados/assetdeck/labels/good%20first%20issue) and [`help wanted`](https://github.com/zsabados/assetdeck/labels/help%20wanted).
 - **Translations and UI localization (i18n):** Today, the entire AssetDeck interface is hardcoded in Portuguese (pt-BR) and no internationalization infrastructure exists yet in the codebase. Contributions to establish an i18n framework (such as `gettext` or Qt/PySide Linguist tooling) and translate the interface into English and other languages are especially appreciated.
 - **Packaging and distribution:** Assistance with code signing and notarization on macOS (Apple Developer ID / Gatekeeper), Windows installer generation (Inno Setup / MSIX), and Linux packages (AppImage, Flatpak).
 - **Documentation and tutorials:** Writing step-by-step guides, practical Blender integration tutorials, and improving technical/architectural documentation.
 - **New asset formats:** Proposing and writing parsers/loaders for additional 3D model, material, texture, or vector file formats.
-- **Sharing feedback and experiences:** Join conversations, provide feedback, or ask questions in our [GitHub Discussions](https://github.com/zsabados/AssetDeck/discussions).
+- **Sharing feedback and experiences:** Join conversations, provide feedback, or ask questions in our [GitHub Discussions](https://github.com/zsabados/assetdeck/discussions).
 
 To run the test suite:
 ```bash

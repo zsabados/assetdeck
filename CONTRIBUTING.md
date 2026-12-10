@@ -13,7 +13,7 @@ Thank you for your interest in contributing to AssetDeck! This document outlines
 
 If you find a bug in AssetDeck:
 
-1. Check whether the problem has already been reported in the [repository Issues](https://github.com/zsabados/AssetDeck/issues).
+1. Check whether the problem has already been reported in the [repository Issues](https://github.com/zsabados/assetdeck/issues).
 2. Open a new report using the [Bug Report](.github/ISSUE_TEMPLATE/bug.yml) form.
 3. Specify your operating system, execution mode (pre-compiled binary or from source), and detailed reproduction steps.
 4. Attach relevant log excerpts (`assetdeck.log` or `quedas.txt`). In the application, you can open the logs directory directly from **Settings → Maintenance → Open logs folder** or **Help → Open logs folder** (located at `~/.local/share/assetdeck/logs` on Linux, `%LOCALAPPDATA%\assetdeck\logs` on Windows, and `~/Library/Application Support/assetdeck/logs` on macOS).
@@ -22,7 +22,7 @@ If you find a bug in AssetDeck:
 
 New ideas and improvements are warmly welcomed:
 
-1. For conceptual discussions or design questions, consider starting a thread in [Community Discussions](https://github.com/zsabados/AssetDeck/discussions).
+1. For conceptual discussions or design questions, consider starting a thread in [Community Discussions](https://github.com/zsabados/assetdeck/discussions).
 2. For formal feature proposals, submit an issue using the [Feature Request](.github/ISSUE_TEMPLATE/feature.yml) form.
 3. Describe the practical motivation in your 3D/artistic workflow and detail the expected behavior in the app.
 
@@ -35,7 +35,7 @@ If you would like to collaborate on code or testing, here are some priority area
 - **Packaging and distribution:** Creating installers, digital code signing and notarization for Windows (SmartScreen) and macOS (Gatekeeper / Apple Developer ID), and Linux packages (AppImage / Flatpak).
 - **Documentation and tutorials:** Usage guides, Blender integration tutorials, and technical architecture documentation.
 - **New asset formats:** Loaders and importers for additional 3D model formats, materials, textures, or vector files.
-- **Bug fixing and improvements:** Check open issues tagged with [`good first issue`](https://github.com/zsabados/AssetDeck/labels/good%20first%20issue) and [`help wanted`](https://github.com/zsabados/AssetDeck/labels/help%20wanted).
+- **Bug fixing and improvements:** Check open issues tagged with [`good first issue`](https://github.com/zsabados/assetdeck/labels/good%20first%20issue) and [`help wanted`](https://github.com/zsabados/assetdeck/labels/help%20wanted).
 
 ## Running the Project
 
