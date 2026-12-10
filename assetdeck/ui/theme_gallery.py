@@ -152,7 +152,7 @@ class ThemeGallery(QWidget):
             col.addWidget(chk)
 
         botoes = QHBoxLayout()
-        principal = QPushButton(self.tr("Reindexar"))
+        principal = QPushButton(self.tr("Atualizar biblioteca"))
         principal.setObjectName("primary")
         botoes.addWidget(principal)
         botoes.addWidget(QPushButton(self.tr("Cancelar")))
@@ -216,7 +216,7 @@ class ThemeGallery(QWidget):
         col.addWidget(tags)
 
         colecoes = QListWidget()
-        colecoes.addItems([self.tr("(nenhuma aplicada)"), self.tr("HDRIs com nota ≥ 4"), self.tr("Projeto Casa X")])
+        colecoes.addItems([self.tr("Nenhuma aplicada"), self.tr("HDRIs com nota ≥ 4"), self.tr("Projeto Casa X")])
         colecoes.setCurrentRow(1)
         col.addWidget(colecoes)
         return w

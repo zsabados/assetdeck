@@ -278,7 +278,7 @@ class DetailsPanel(QWidget):
             (self.tr("Formato"), self.f_format),
             (self.tr("Resolução"), self.f_dims),
             (self.tr("Tamanho"), self.f_size),
-            (self.tr("Caminho"), self.f_path),
+            (self.tr("Local"), self.f_path),
         ):
             form.addWidget(self._kv_row(rotulo, campo))
 
@@ -406,13 +406,13 @@ class DetailsPanel(QWidget):
         # As seções, na ordem em que o Rafael aprovou no mockup. As duas
         # primeiras nascem abertas: são as que ele consulta sempre. O estado
         # real vem de `restaurar_secoes()` na abertura do app.
-        self.sec_ficha = _Secao(self.tr("Ficha técnica"), "ficha", aberta=True)
+        self.sec_ficha = _Secao(self.tr("Informações"), "ficha", aberta=True)
         self.sec_ficha.add(form)
 
         self.sec_tags = _Secao(self.tr("Tags"), "tags", aberta=True)
         self.sec_tags.add(self.tags_tree)
 
-        self.sec_galeria = _Secao(self.tr("Galeria de previews"), "galeria", aberta=False)
+        self.sec_galeria = _Secao(self.tr("Imagens de prévia"), "galeria", aberta=False)
         self.sec_galeria.add(self.gallery)
         self.sec_galeria.add(self.add_preview_btn)
 

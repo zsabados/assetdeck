@@ -41,7 +41,7 @@ class SmartCollectionPanel(QListWidget):
         self._conn = conn
         self.blockSignals(True)
         self.clear()
-        raiz = QListWidgetItem(self.tr("(nenhuma aplicada)"))
+        raiz = QListWidgetItem(self.tr("Nenhuma aplicada"))
         raiz.setData(_SMART_ROLE, None)
         self.addItem(raiz)
         for r in smart_repo.list_all(conn):

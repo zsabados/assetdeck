@@ -292,7 +292,7 @@ def test_rotulos_da_ficha_tem_coluna_fixa_de_88(painel):
     from assetdeck.ui.details_panel import KV_LABEL_WIDTH
 
     assert KV_LABEL_WIDTH == 88
-    for rotulo in ("Formato", "Resolução", "Tamanho", "Caminho"):
+    for rotulo in ("Formato", "Resolução", "Tamanho", "Local"):
         linha = painel._kv_row(rotulo, QLabel("valor"))
         rot = linha.findChild(QLabel, "kvLabel")
         assert rot.minimumWidth() == rot.maximumWidth() == 88

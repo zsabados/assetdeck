@@ -54,7 +54,7 @@ def test_reload_monta_a_hierarquia(qapp, conn):
 
 def test_raiz_sintetica_de_sem_filtro(arvore):
     raiz = arvore.topLevelItem(0)
-    assert raiz.text(0) == "(sem filtro de tag)"
+    assert raiz.text(0) == "Todas as tags"
     assert raiz.data(0, _TAG_ROLE) is None
 
 
