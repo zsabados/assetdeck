@@ -8,7 +8,9 @@ from pathlib import Path
 
 from PySide6.QtCore import (
     QEasingCurve,
+    QEvent,
     QModelIndex,
+    QObject,
     QPropertyAnimation,
     QSize,
     Qt,
@@ -17,6 +19,7 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QIcon, QPixmap, QPixmapCache
 from PySide6.QtWidgets import (
     QApplication,
+    QSizePolicy,
     QFrame,
     QGraphicsOpacityEffect,
     QHBoxLayout,
@@ -122,6 +125,19 @@ PALETA_CORES = [
     ("Branco", "#f5f5f5"),
     ("Preto", "#1a1a1a"),
 ]
+
+
+class _FiltroLinhaFiltros(QObject):
+    """Repassa o redimensionamento da linha de filtros para a janela ajustar as miniaturas."""
+
+    def __init__(self, janela: "MainWindow") -> None:
+        super().__init__(janela)
+        self._janela = janela
+
+    def eventFilter(self, obj, evento) -> bool:
+        if evento.type() == QEvent.Type.Resize:
+            self._janela._ajustar_controle_miniaturas(obj.width())
+        return False
 
 
 class MainWindow(QMainWindow):
@@ -403,7 +419,10 @@ class MainWindow(QMainWindow):
         self.size_slider.setSingleStep(1)
         self.size_slider.setPageStep(8)
         self.size_slider.setValue(asset_grid.DEFAULT_ICON)
-        self.size_slider.setFixedWidth(190)
+        # Na linha dos filtros: cresce até 190 px. Não entra no mínimo da janela
+        # (Ignored) — `_ajustar_controle_miniaturas` esconde o controle quando não há 80 px.
+        self.size_slider.setMaximumWidth(190)
+        self.size_slider.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.size_slider.setFixedHeight(34)
         self.size_slider.setToolTip(
             self.tr("Tamanho das miniaturas: %1–%2 px. Use as setas para ajustar de 1 em 1.")
@@ -446,6 +465,7 @@ class MainWindow(QMainWindow):
         page_row.setSpacing(9)
         page_row.addWidget(self.page_title)
         page_row.addWidget(self.list_count)
+        page_row.addWidget(self.list_scope)
         page_row.addStretch(1)
         page_row.addWidget(self.search_box, stretch=1)
         page_row.addWidget(self.progress)
@@ -467,29 +487,37 @@ class MainWindow(QMainWindow):
 
         category_row = QHBoxLayout()
         category_row.setContentsMargins(0, 0, 0, 0)
-        category_row.setSpacing(7)
+        # Espaçamento feito à mão: um spacing de 7 px entre todos os itens contaria
+        # no mínimo da janela a mais do que o bloco de miniaturas precisa.
+        category_row.setSpacing(0)
         category_row.addWidget(self.categories)
-        category_row.addStretch(1)
+        # Miniaturas logo ao lado do tipo (pedido do Rafael). O bloco leva o espaço
+        # livre (fator 1000) e os filtros ficam à direita, como antes. Rótulo e
+        # valor somem quando a linha aperta (`_ajustar_controle_miniaturas`).
+        self.grid_size_label = QLabel(self.tr("Miniaturas"))
+        self.grid_size_label.setObjectName("gridSizeLabel")
+        miniaturas = QWidget()
+        miniaturas.setObjectName("gridSizeBox")
+        miniaturas_layout = QHBoxLayout(miniaturas)
+        miniaturas_layout.setContentsMargins(7, 0, 0, 0)
+        miniaturas_layout.setSpacing(7)
+        miniaturas.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        miniaturas_layout.addWidget(self.grid_size_label)
+        miniaturas_layout.addWidget(self.size_value)
+        miniaturas_layout.addWidget(self.size_slider, 1000)
+        miniaturas_layout.addStretch(1)
+        category_row.addWidget(miniaturas, 1000)
+        category_row.addSpacing(7)
         category_row.addWidget(self.sort_filter)
+        category_row.addSpacing(7)
         category_row.addWidget(self.res_filter)
+        category_row.addSpacing(7)
         category_row.addWidget(self.color_filter)
         category_row_widget = QWidget()
         category_row_widget.setObjectName("typeFiltersRow")
         category_row_widget.setLayout(category_row)
-
-        grid_header = QHBoxLayout()
-        grid_header.setContentsMargins(0, 0, 0, 0)
-        grid_header.setSpacing(9)
-        grid_header.addWidget(self.list_scope)
-        grid_header.addStretch(1)
-        self.grid_size_label = QLabel(self.tr("Miniaturas"))
-        self.grid_size_label.setObjectName("gridSizeLabel")
-        grid_header.addWidget(self.grid_size_label)
-        grid_header.addWidget(self.size_value)
-        grid_header.addWidget(self.size_slider)
-        grid_header_widget = QWidget()
-        grid_header_widget.setObjectName("gridHeader")
-        grid_header_widget.setLayout(grid_header)
+        self._filtro_linha_filtros = _FiltroLinhaFiltros(self)
+        category_row_widget.installEventFilter(self._filtro_linha_filtros)
 
         grid_container = QWidget()
         grid_container.setObjectName("assetWorkspace")
@@ -500,7 +528,6 @@ class MainWindow(QMainWindow):
         grid_layout.addWidget(page_row_widget)
         grid_layout.addWidget(path_row_widget)
         grid_layout.addWidget(category_row_widget)
-        grid_layout.addWidget(grid_header_widget)
         grid_layout.addWidget(self._breadcrumb_divider(horizontal=True))
         self.empty_state_widget = self._build_empty_library_widget()
         grid_layout.addWidget(self.empty_state_widget)
@@ -727,6 +754,24 @@ class MainWindow(QMainWindow):
         # Na raiz da biblioteca o escopo some (D5): o controle de tamanho
         # segue na mesma linha. Em pasta, ou sem biblioteca, ele aparece.
         self.list_scope.setVisible(not (self._has_library and not dir_prefix))
+
+    def _ajustar_controle_miniaturas(self, largura: int) -> None:
+        """Escolhe o que cabe na linha de filtros, nesta ordem: rótulo e valor
+        "N px" somem primeiro; depois o slider encolhe até 80 px; abaixo disso ele
+        some. Quem some fica com tooltip e nome acessível. Nada disso entra no
+        mínimo da janela (widgets com política Ignored)."""
+        filtros = (self.categories, self.sort_filter, self.res_filter, self.color_filter)
+        # Espaço do bloco de miniaturas: o que sobra depois dos filtros e dos 21 px
+        # entre eles. Dentro do bloco, 7 px de margem à esquerda e 7 px entre o rótulo,
+        # o valor e o slider. Por isso o slider de 80 px pede 87 px do bloco.
+        livre = largura - sum(w.sizeHint().width() for w in filtros) - 21
+        rotulo = self.grid_size_label.sizeHint().width() + self.size_value.sizeHint().width() + 14
+        minimo = 80 + 7
+        cabe_slider = livre >= minimo
+        cabe_rotulo = livre - rotulo >= minimo
+        self.grid_size_label.setVisible(cabe_slider and cabe_rotulo)
+        self.size_value.setVisible(cabe_slider and cabe_rotulo)
+        self.size_slider.setVisible(cabe_slider)
 
     def _elide_breadcrumb(self) -> None:
         """A linha divide espaço com 3 botões de navegação, 6 de categoria,
@@ -2619,7 +2664,7 @@ class MainWindow(QMainWindow):
         Minimizar não conta: quem minimiza uma janela maximizada quer ela
         maximizada de volta, não "normal".
         """
-        from PySide6.QtCore import QEvent
+
 
         if (event.type() == QEvent.Type.WindowStateChange
                 and self.isVisible() and not self.isMinimized()):
