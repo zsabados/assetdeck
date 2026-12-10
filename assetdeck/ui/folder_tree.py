@@ -8,6 +8,8 @@ import sqlite3
 from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtWidgets import QTreeWidget, QTreeWidgetItem, QTreeWidgetItemIterator
 
+from assetdeck.ui.tree_guides import GuideTreeWidget
+
 log = logging.getLogger(__name__)
 
 _DIR_ROLE = 32  # Qt.UserRole
@@ -37,7 +39,7 @@ def list_dirs(conn: sqlite3.Connection, library_id: int | None = None) -> list[s
     return sorted(dirs)
 
 
-class FolderTree(QTreeWidget):
+class FolderTree(GuideTreeWidget):
     """Seleção de pasta emite dir_selected('' = biblioteca inteira)."""
 
     dir_selected = Signal(str)

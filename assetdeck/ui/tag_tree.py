@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 from assetdeck.db.repos import tags as tags_repo
 from assetdeck.ui import dialog_chrome, tag_icons
 from assetdeck.ui.tag_dialogs import AliasDialog, TagIconDialog
+from assetdeck.ui.tree_guides import GuideTreeWidget
 
 log = logging.getLogger(__name__)
 
@@ -27,7 +28,7 @@ _TAG_ROLE = 32  # Qt.UserRole
 MIME_ASSETS = "application/x-assetdeck-asset-ids"
 
 
-class TagTree(QTreeWidget):
+class TagTree(GuideTreeWidget):
     tag_selected = Signal(object)          # int da tag, ou None = sem filtro
     assets_dropped = Signal(int, list)     # tag_id, [asset_ids]
     structure_changed = Signal()           # criou/renomeou/excluiu/alias

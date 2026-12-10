@@ -201,6 +201,7 @@ ON_TYPE_TINT_DARK = "#DEDEE3"
 _PALETA_CLARA = {
     "bg": BG, "surface": SURFACE, "bg_tint": BG_TINT, "bg_subtle": BG_SUBTLE, "field": FIELD,
     "ascii_fg": (10, 110, 199, 0.28),
+    "border_frame": "#E6E6E6",  # linha-guia da árvore e divisórias (mockup v4)
     "accent_tint": ACCENT_TINT,
     "accent": ACCENT, "accent_hover": ACCENT_HOVER, "accent_press": ACCENT_PRESS,
     "on_accent": ON_ACCENT, "accent_text": ACCENT_TEXT, "accent_soft": ACCENT_SOFT,
@@ -216,6 +217,7 @@ _PALETA_ESCURA = {
     "bg": BG_DARK, "surface": SURFACE_DARK, "bg_tint": BG_TINT_DARK,
     "bg_subtle": "#16171B", "field": FIELD_DARK,
     "ascii_fg": (61, 169, 255, 0.30),
+    "border_frame": "#2C2D34",
     "accent_tint": "#15314D",  # card selecionado no escuro: azul sobre o fundo escuro
     "accent": ACCENT_DARK, "accent_hover": ACCENT_HOVER_DARK, "accent_press": ACCENT_PRESS_DARK,
     "on_accent": ON_ACCENT_DARK, "accent_text": ACCENT_TEXT_DARK, "accent_soft": ACCENT_SOFT_DARK,
@@ -696,7 +698,7 @@ def make_card(inner, *, titulo: str | None = None, sombra: bool = True):
     layout.setSpacing(8)
 
     if titulo:
-        rotulo = QLabel(titulo.upper())
+        rotulo = QLabel(titulo)
         rotulo.setObjectName("sectionTitle")
         layout.addWidget(rotulo)
 
