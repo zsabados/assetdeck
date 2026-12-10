@@ -54,15 +54,16 @@ BG = "#FFFFFF"          # fundo da janela: branco (Fatia 95). Era um cinza
                         # sombra e linha, tem contraste" — e têm mesmo,
                         # a borda e a sombra do card seguram sozinhas.
 SURFACE = "#FFFFFF"     # painel/card/lateral: branco flutuando sobre o fundo
-BG_TINT = "#EDEDF1"     # variação do fundo (trilho de barra de rolagem, cabeçalho)
+BG_TINT = "#EDEDF1"
+BG_SUBTLE = "#FAFAFA"    # lateral e rodapé (mockup v4)     # variação do fundo (trilho de barra de rolagem, cabeçalho)
 FIELD = "#F2F2F6"       # campo de entrada: afunda em vez de sumir no branco
 
 # Destaque AZUL (decisão do Rafael, design/DECISOES.md item 1). Texto sobre o
 # azul é escuro, não branco: branco sobre #0D99FF dá 2,99 (reprova AA).
-ACCENT = "#0D99FF"
-ACCENT_HOVER = "#2AA6FF"
-ACCENT_PRESS = "#0B8DEB"
-ON_ACCENT = "#17181B"
+ACCENT = "#0A6EC7"        # mockup v4: azul de ação, texto branco (AA: 5,3:1)
+ACCENT_HOVER = "#085AA3"
+ACCENT_PRESS = "#074E8F"
+ON_ACCENT = "#FFFFFF"
 # Texto que usa a cor de destaque em fundo NEUTRO (pastilha ativa, contador).
 # Azul sobre cinza não passa AA, então o texto ativo é tinta escura.
 ACCENT_TEXT = "#202124"
@@ -80,8 +81,8 @@ OK = "#1F8A53"          # LED do Blender conectado no rodapé (Fatia 46)
 
 POPOVER = "#FFFFFF"     # menus e popups são JANELAS separadas: sempre opacos
 BORDER = (0, 0, 0, 0.09)         # contorno de campo/botão
-BORDER_CONTROL = (0, 0, 0, 0.14)  # contorno de controle em repouso (ref border-control #DCDCDC)
-BORDER_STRONG = (0, 0, 0, 0.28)  # contorno de controle em hover e caixa de checkbox
+BORDER_CONTROL = (220, 220, 220, 1.0)  # #DCDCDC: contorno de controle em repouso (mockup v4)
+BORDER_STRONG = (184, 196, 208, 1.0)  # #B8C4D0: contorno em hover (mockup v4) e caixa de checkbox
 FOCUS = ACCENT                   # anel de foco na cor de destaque (DECISOES item 1)
 
 # Seleção monocromática: pastilha de cinza claro com o texto normal por cima.
@@ -126,7 +127,7 @@ HOVER = (0, 0, 0, 0.035)
 # parecer não responder ao mouse. Um degrau só, compartilhado, é o que faz
 # "levantado" e "afundado" quererem dizer a mesma coisa em qualquer lugar da
 # tela; por isso o nome é do ESTADO (raised/sunken), não do widget.
-SURFACE_RAISED = "#EFEFF4"
+SURFACE_RAISED = "#F0F4F8"  # hover de controle (mockup v4 usa #F7F9FB, que falha o teste de elevacao 1,07)
 SURFACE_SUNKEN = "#E4E4EB"
 
 # Fundo do card quando o asset não tem miniatura. Segue NEUTRO de propósito,
@@ -197,7 +198,7 @@ ON_TYPE_TINT_DARK = "#DEDEE3"
 # bloco inteiro conforme `variant.mode`, sem duplicar build_tokens/
 # build_palette/surface_solid em duas versões.
 _PALETA_CLARA = {
-    "bg": BG, "surface": SURFACE, "bg_tint": BG_TINT, "field": FIELD,
+    "bg": BG, "surface": SURFACE, "bg_tint": BG_TINT, "bg_subtle": BG_SUBTLE, "field": FIELD,
     "accent": ACCENT, "accent_hover": ACCENT_HOVER, "accent_press": ACCENT_PRESS,
     "on_accent": ON_ACCENT, "accent_text": ACCENT_TEXT, "accent_soft": ACCENT_SOFT,
     "title": TITLE, "text": TEXT, "text_muted": TEXT_MUTED, "text_disabled": TEXT_DISABLED,
@@ -209,7 +210,8 @@ _PALETA_CLARA = {
     "type_tint": TYPE_TINT, "on_type_tint": ON_TYPE_TINT,
 }
 _PALETA_ESCURA = {
-    "bg": BG_DARK, "surface": SURFACE_DARK, "bg_tint": BG_TINT_DARK, "field": FIELD_DARK,
+    "bg": BG_DARK, "surface": SURFACE_DARK, "bg_tint": BG_TINT_DARK,
+    "bg_subtle": "#16171B", "field": FIELD_DARK,
     "accent": ACCENT_DARK, "accent_hover": ACCENT_HOVER_DARK, "accent_press": ACCENT_PRESS_DARK,
     "on_accent": ON_ACCENT_DARK, "accent_text": ACCENT_TEXT_DARK, "accent_soft": ACCENT_SOFT_DARK,
     "title": TITLE_DARK, "text": TEXT_DARK, "text_muted": TEXT_MUTED_DARK,
@@ -487,6 +489,7 @@ def build_tokens(variant: Variant = DEFAULT) -> dict[str, str]:
     return {
         "bg": pal["bg"],
         "bg_tint": pal["bg_tint"],
+        "bg_subtle": pal["bg_subtle"],
         "bg_image": bg_image,
 
         "surface": pal["surface"],
