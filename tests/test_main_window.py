@@ -501,10 +501,13 @@ def test_size_slider_mora_ao_lado_do_titulo_da_grade(janela):
     from PySide6.QtWidgets import QStatusBar
 
     assert not isinstance(janela.size_slider.parentWidget(), QStatusBar)
-    assert janela.size_slider.parentWidget().objectName() == "gridHeader"
-    assert janela.size_value.parentWidget() is janela.size_slider.parentWidget()
-    assert janela.grid_size_label.parentWidget() is janela.size_slider.parentWidget()
-    assert janela.size_slider.width() == 190
+    # Na linha dos filtros, ao lado do tipo: bloco "gridSizeBox" dentro de typeFiltersRow.
+    bloco = janela.size_slider.parentWidget()
+    assert bloco.objectName() == "gridSizeBox"
+    assert bloco.parentWidget().objectName() == "typeFiltersRow"
+    assert janela.size_value.parentWidget() is bloco
+    assert janela.grid_size_label.parentWidget() is bloco
+    assert janela.size_slider.maximumWidth() == 190
     assert janela.size_slider.height() == 34
     assert janela.size_slider.minimum() == 96
     assert janela.size_slider.maximum() == 240
@@ -559,9 +562,10 @@ def test_as_quatro_faixas_da_biblioteca_ficam_separadas_e_alinhadas(janela, qapp
         y_categorias = linha_do(janela.categories)
         # D5: na raiz o escopo da lista está oculto; a linha da grade é
         # medida pelo rótulo "Tamanho", que segue visível na mesma faixa.
-        y_grade = linha_do(janela.grid_size_label)
+        # O controle de miniaturas agora está na linha dos filtros (mesma faixa).
+        y_grade = linha_do(janela.size_slider)
 
-        assert y_titulo < y_caminho < y_categorias < y_grade
+        assert y_titulo < y_caminho < y_categorias
         assert abs(linha_do(janela.list_count) - y_titulo) < 5
         assert abs(linha_do(janela.search_box) - y_titulo) < 5
         assert abs(linha_do(janela.rescan_btn) - y_titulo) < 5
@@ -592,10 +596,15 @@ def test_as_quatro_faixas_da_biblioteca_ficam_separadas_e_alinhadas(janela, qapp
         assert janela.sort_filter.geometry().left() > janela.categories.geometry().right()
         assert janela.res_filter.geometry().left() > janela.sort_filter.geometry().right()
         assert janela.color_filter.geometry().left() > janela.res_filter.geometry().right()
-        assert abs(linha_do(janela.size_slider) - y_grade) < 5
-        assert abs(linha_do(janela.size_value) - y_grade) < 5
-        assert janela.size_value.geometry().right() < janela.size_value.parentWidget().width()
+        assert abs(linha_do(janela.size_slider) - y_categorias) < 5
         assert janela.size_slider.geometry().right() < janela.size_slider.parentWidget().width()
+        from PySide6.QtCore import QPoint
+
+        esquerda_slider = janela.size_slider.mapTo(janela, QPoint(0, 0)).x()
+        direita_tipos = janela.categories.mapTo(janela, QPoint(janela.categories.width(), 0)).x()
+        assert esquerda_slider > direita_tipos
+        if janela.size_slider.isVisible():
+            assert janela.size_slider.width() >= 80  # abaixo disso o controle some
 
 
 def test_alca_do_slider_e_circular_e_cabe_no_widget(janela, qapp):
