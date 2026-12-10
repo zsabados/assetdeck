@@ -110,6 +110,17 @@ def _indice_idioma(cfg: dict) -> int:
     return 1 if get_effective_language(cfg) == "en" else 0
 
 
+def _icone_categoria(nome: str) -> QIcon:
+    """Ícone da lateral de Configurações nas duas cores: cinza em repouso e
+    branco quando o item está selecionado (modo Selected do QIcon). Refeito a
+    cada troca de tema, porque é pintado à mão e não passa pelo QSS."""
+    pal = theme.current_colors()
+    icone = QIcon()
+    icone.addPixmap(icons.pixmap(nome, pal["text_muted"], 15), QIcon.Mode.Normal)
+    icone.addPixmap(icons.pixmap(nome, pal["on_accent"], 15), QIcon.Mode.Selected)
+    return icone
+
+
 def _grupo(texto: str) -> QLabel:
     rot = QLabel(texto)
     rot.setObjectName("cfgGrupo")
@@ -141,12 +152,7 @@ class SettingsWindow(QDialog):
         ]
         for nome, icone, builder in self._categorias:
             item = QListWidgetItem(nome)
-            # Ícone do item ativo em branco sobre o azul (modo Selected do QIcon).
-            pal = theme.current_colors()
-            icone_q = QIcon()
-            icone_q.addPixmap(icons.pixmap(icone, pal["text_muted"], 15), QIcon.Mode.Normal)
-            icone_q.addPixmap(icons.pixmap(icone, pal["on_accent"], 15), QIcon.Mode.Selected)
-            item.setIcon(icone_q)
+            item.setIcon(_icone_categoria(icone))
             self._lista.addItem(item)
             self._paginas.addWidget(self._rolavel(builder()))
         self._lista.setCurrentRow(0)
@@ -226,11 +232,10 @@ class SettingsWindow(QDialog):
     def refresh_theme(self) -> None:
         """Reaplica os ícones da lateral na cor do modo atual (Fatia 80) —
         eles são tingidos em Python e não passam pelo QSS."""
-        cor = theme.current_colors()["text_muted"]
         for i, (_nome, icone, _b) in enumerate(self._categorias):
             item = self._lista.item(i)
             if item is not None:
-                item.setIcon(icons.icon(icone, cor, 15))
+                item.setIcon(_icone_categoria(icone))
 
     # ---- montagem ----
 
