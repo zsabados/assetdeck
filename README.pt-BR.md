@@ -19,7 +19,7 @@ Os metadados (tags, notas, avaliações, favoritos, coleções) ficam guardados 
 | Modo Claro | Modo Escuro |
 |---|---|
 | ![AssetDeck em modo claro](docs/screenshots/biblioteca-claro.png) | ![AssetDeck em modo escuro](docs/screenshots/biblioteca-escuro.png) |
-| *Grade de assets com navegação lateral, categorias, filtros e painel de detalhes preenchido inspecionando material PBR.* | *Tema escuro com alto contraste WCAG, miniaturas nítidas, tags hierárquicas e ficha técnica completa.* |
+| *Grade de assets com navegação lateral, categorias, filtros e painel de detalhes preenchido inspecionando material PBR.* | *Tema escuro com alto contraste WCAG, miniaturas nítidas, tags hierárquicas e painel de informações completo.* |
 
 ### Visualizadores 3D Integrados (OpenGL)
 
