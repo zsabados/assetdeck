@@ -3,9 +3,9 @@
 from assetdeck.ui import ascii_art
 
 
-def test_recorte_tem_6_linhas_iguais_so_com_glifos_da_arte_oficial():
+def test_recorte_tem_12_linhas_iguais_so_com_glifos_da_arte_oficial():
     linhas = ascii_art.ARTE_DENSA
-    assert len(linhas) == 6
+    assert len(linhas) == 12
     assert len({len(linha) for linha in linhas}) == 1
     texto = "".join(linhas)
     assert set(texto) <= set("+#·@ ")

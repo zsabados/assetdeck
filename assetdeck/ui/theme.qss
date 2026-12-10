@@ -140,6 +140,7 @@ QLabel#kvValue {
 QWidget#cfgRow {
     background: transparent;
     border: 1px solid transparent;
+    border-bottom: 1px solid $hairline;
     border-radius: $radius_control;
 }
 
@@ -150,6 +151,7 @@ QWidget#cfgRow:hover {
 
 QLabel#cfgTitulo {
     color: $text;
+    font-weight: 600;
 }
 
 QLabel#cfgDesc {
@@ -170,16 +172,39 @@ QLabel#cfgGrupoRisco {
     color: $danger;
 }
 
+/* Lateral das Configurações: fundo sutil da lateral principal, com divisor. */
 QWidget#settingsNavPanel {
-    background: $bg;
+    background: $bg_subtle;
     border-right: 1px solid $hairline;
 }
 
-QLabel#settingsNavTitle {
-    color: $text_muted;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1px;
+/* Blocos sólidos sobre a gravura do topo (faixa de Configurações). */
+QWidget#cfgBloco {
+    background-color: $surface;
+    border-radius: $radius_control;
+}
+
+QLabel#cfgFaixaNome {
+    color: $title;
+    font-family: $font_family_display;
+    font-size: $font_size_title;
+    font-weight: 600;
+    background: transparent;
+}
+
+QFrame#cfgFaixaFio {
+    background: $hairline;
+    border: none;
+}
+
+/* Barra de rolagem das páginas de Configurações: fina, não a larga do app. */
+QScrollBar#cfgScroll:vertical {
+    width: 8px;
+}
+
+QScrollBar#cfgScroll::handle:vertical {
+    border-radius: 4px;
+    min-height: 32px;
 }
 
 /* Lateral das categorias: usa a mesma pastilha ativa da biblioteca. */

@@ -30,14 +30,15 @@ distribuiu entre Blender e Sistema.
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QIcon, QPixmap
+from PySide6.QtCore import QRectF, QSize, Qt
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QCheckBox,
     QColorDialog,
     QComboBox,
     QDialog,
     QDoubleSpinBox,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QListWidget,
@@ -52,7 +53,7 @@ from PySide6.QtWidgets import (
 
 from assetdeck import config
 from assetdeck.ui import icons, theme
-from assetdeck.ui.ascii_art import CabecalhoAscii
+from assetdeck.ui.ascii_art import desenhar_arte
 
 # hide_preview_source (Fatia 10b): "ask" pergunta toda vez, "always"/"never"
 # lembram a escolha — ver _on_asset_preview_dropped em main_window.py.
@@ -72,6 +73,9 @@ def _amostra_de_cor(hex_color: str, tam: int = 18) -> QIcon:
     pix = QPixmap(tam, tam)
     pix.fill(QColor(hex_color))
     return QIcon(pix)
+
+
+_LARGURA_BOTAO = 150
 
 
 def _linha(titulo: str, descricao: str, controle: QWidget) -> QWidget:
@@ -100,6 +104,8 @@ def _linha(titulo: str, descricao: str, controle: QWidget) -> QWidget:
         sub.setWordWrap(True)
         textos.addWidget(sub)
     lay.addLayout(textos, 1)
+    if isinstance(controle, QPushButton):
+        controle.setFixedWidth(_LARGURA_BOTAO)  # todos os botões do painel com a mesma largura
     lay.addWidget(controle, 0, Qt.AlignmentFlag.AlignVCenter)
     return linha
 
@@ -128,10 +134,70 @@ def _grupo(texto: str) -> QLabel:
     return rot
 
 
+class _FaixaConfiguracoes(QWidget):
+    """Faixa do topo das Configurações (ref 11): a gravura ASCII inteira atrás de
+    dois blocos sólidos, um com o nome da janela (lado da lateral) e outro com o
+    título e o subtítulo da categoria (lado do conteúdo). Não rola com a página."""
+
+    ALTURA = 96
+
+    def __init__(self, largura_lateral: int) -> None:
+        super().__init__()
+        self.setFixedHeight(self.ALTURA)
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, False)
+        self._icone = QLabel()
+        self._nome = QLabel(self.tr("Configurações"))
+        self._nome.setObjectName("cfgFaixaNome")
+        self._titulo = QLabel()
+        self._titulo.setObjectName("pageTitle")
+        self._descricao = QLabel()
+        self._descricao.setObjectName("cfgDesc")
+
+        bloco_lateral = QWidget()
+        bloco_lateral.setObjectName("cfgBloco")
+        lateral = QHBoxLayout(bloco_lateral)
+        lateral.setContentsMargins(12, 0, 14, 0)
+        lateral.setSpacing(8)
+        lateral.addWidget(self._icone)
+        lateral.addWidget(self._nome)
+
+        bloco_pagina = QWidget()
+        bloco_pagina.setObjectName("cfgBloco")
+        pagina = QVBoxLayout(bloco_pagina)
+        pagina.setContentsMargins(14, 6, 14, 6)
+        pagina.setSpacing(0)
+        pagina.addWidget(self._titulo)
+        pagina.addWidget(self._descricao)
+
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(16, 0, 16, 0)
+        layout.setSpacing(16)
+        layout.addWidget(bloco_lateral, 0, Qt.AlignmentFlag.AlignVCenter)
+        layout.addWidget(bloco_pagina, 1, Qt.AlignmentFlag.AlignVCenter)
+        bloco_lateral.setFixedWidth(largura_lateral - 32)
+        self.atualizar_icone()
+
+    def atualizar_icone(self) -> None:
+        """O ícone é pintado à mão: refeito na troca de tema."""
+        self._icone.setPixmap(icons.pixmap("settings", theme.current_colors()["title"], 16))
+
+    def definir_categoria(self, titulo: str, descricao: str) -> None:
+        self._titulo.setText(titulo)
+        self._descricao.setText(descricao)
+        self._descricao.setVisible(bool(descricao))
+
+    def paintEvent(self, evento) -> None:
+        pintor = QPainter(self)
+        desenhar_arte(pintor, QRectF(self.rect()), alfa=0.45, linhas=12)
+        pintor.end()
+        super().paintEvent(evento)
+
+
 class SettingsWindow(QDialog):
     def __init__(self, mw, parent=None) -> None:
         super().__init__(parent)
         self._mw = mw
+        self._cabecalhos: list[tuple[str, str]] = []  # (título, subtítulo) de cada página
         self.setWindowTitle(self.tr("Configurações"))
         self.setModal(False)
         self.resize(780, 520)
@@ -154,26 +220,42 @@ class SettingsWindow(QDialog):
         for nome, icone, builder in self._categorias:
             item = QListWidgetItem(nome)
             item.setIcon(_icone_categoria(icone))
+            item.setSizeHint(QSize(0, 30))
             self._lista.addItem(item)
             self._paginas.addWidget(self._rolavel(builder()))
-        self._lista.setCurrentRow(0)
-        self._lista.currentRowChanged.connect(self._paginas.setCurrentIndex)
+        self._lista.currentRowChanged.connect(self._trocar_categoria)
 
-        layout = QHBoxLayout(self)
+        self._faixa = _FaixaConfiguracoes(202)
+        layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
+        layout.addWidget(self._faixa)
+        fio = QFrame()
+        fio.setObjectName("cfgFaixaFio")
+        fio.setFixedHeight(1)
+        layout.addWidget(fio)
+
+        corpo = QHBoxLayout()
+        corpo.setContentsMargins(0, 0, 0, 0)
+        corpo.setSpacing(0)
         self.nav_panel = QWidget()
         self.nav_panel.setObjectName("settingsNavPanel")
         self.nav_panel.setFixedWidth(202)
         nav_layout = QVBoxLayout(self.nav_panel)
-        nav_layout.setContentsMargins(16, 18, 12, 16)
-        nav_layout.setSpacing(12)
-        nav_title = CabecalhoAscii(self.tr("Configurações"))
-        nav_title.setObjectName("settingsNavTitle")
-        nav_layout.addWidget(nav_title)
+        nav_layout.setContentsMargins(12, 12, 12, 16)
+        nav_layout.setSpacing(0)
         nav_layout.addWidget(self._lista, 1)
-        layout.addWidget(self.nav_panel)
-        layout.addWidget(self._paginas, stretch=1)
+        corpo.addWidget(self.nav_panel)
+        corpo.addWidget(self._paginas, stretch=1)
+        layout.addLayout(corpo, 1)
+        self._lista.setCurrentRow(0)
+        self._trocar_categoria(0)
+
+    def _trocar_categoria(self, indice: int) -> None:
+        """Mostra a página e troca o título da faixa do topo."""
+        self._paginas.setCurrentIndex(indice)
+        if 0 <= indice < len(self._cabecalhos):
+            self._faixa.definir_categoria(*self._cabecalhos[indice])
 
     def showEvent(self, event) -> None:
         self.sync_from_config()
@@ -231,6 +313,7 @@ class SettingsWindow(QDialog):
                 w.blockSignals(False)
 
     def refresh_theme(self) -> None:
+        self._faixa.atualizar_icone()
         """Reaplica os ícones da lateral na cor do modo atual (Fatia 80) —
         eles são tingidos em Python e não passam pelo QSS."""
         for i, (_nome, icone, _b) in enumerate(self._categorias):
@@ -248,24 +331,17 @@ class SettingsWindow(QDialog):
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.Shape.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll.verticalScrollBar().setObjectName("cfgScroll")  # barra fina (QSS)
         scroll.setWidget(pagina)
         return scroll
 
-    @staticmethod
-    def _pagina(titulo: str, descricao: str = "") -> tuple[QWidget, QVBoxLayout]:
+    def _pagina(self, titulo: str, descricao: str = "") -> tuple[QWidget, QVBoxLayout]:
+        """Página sem título próprio: o título e o subtítulo vão para a faixa do topo."""
+        self._cabecalhos.append((titulo, descricao))
         pagina = QWidget()
         lay = QVBoxLayout(pagina)
         lay.setContentsMargins(24, 20, 24, 24)
         lay.setSpacing(6)
-        rotulo = QLabel(titulo)
-        rotulo.setObjectName("pageTitle")
-        lay.addWidget(rotulo)
-        if descricao:
-            sub = QLabel(descricao)
-            sub.setObjectName("cfgDesc")
-            sub.setWordWrap(True)
-            lay.addWidget(sub)
-        lay.addSpacing(8)
         return pagina, lay
 
     def _salvar(self, chave: str, valor) -> None:
