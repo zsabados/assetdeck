@@ -127,7 +127,7 @@ jobs:
 
       - name: Upload AppImage (Linux)
         if: runner.os == 'Linux'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: AssetDeck-x86_64.AppImage
           path: AssetDeck-x86_64.AppImage
@@ -151,7 +151,7 @@ jobs:
 
       - name: Upload installer (Windows)
         if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: AssetDeck-windows-setup.exe
           path: AssetDeck-windows-setup.exe
@@ -190,7 +190,7 @@ jobs:
           ditto -c -k --keepParent dist/AssetDeck.app AssetDeck-macos.zip
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.archive_name }}
           path: ${{ matrix.archive_name }}
