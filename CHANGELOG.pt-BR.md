@@ -9,6 +9,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-20
+
+### Alterado
+- O bloco da marca no canto da barra superior saiu; a gravura ASCII começa na borda da janela.
+- Configurações: a faixa mostra só o título "Configurações" e ficou mais baixa; os títulos de cada página saíram.
+- O botão Favoritos virou um botão pequeno, só com o ícone, no pé da lateral, ao lado de Configurações. As listas de pastas, tags e coleções ganham a altura liberada.
+- O painel de detalhes pode ser alargado até 400 px (era 280 px).
+
+### Corrigido
+- Os nomes dos tipos de asset no popup de filtros e duas dicas de filtro estão traduzidos em inglês.
+- As bolinhas de cor no popup do filtro de cor não encostam mais na borda do popup.
+
 ## [0.2.0] - 2026-12-10
 
 ### Alterado

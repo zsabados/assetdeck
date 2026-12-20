@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-20
+
+### Changed
+- The corner brand block in the top bar is gone; the ASCII art starts at the window edge.
+- Settings: the banner shows only the "Settings" title and is shorter; the per-page titles are gone.
+- The Favorites button is now a small icon-only button at the bottom of the sidebar, next to Settings. The folder, tag and collection lists get the freed height.
+- The details panel can be widened up to 400 px (was 280 px).
+
+### Fixed
+- Asset type names in the filter popup and two filter tooltips are translated in English.
+- The color dots in the Color filter popup no longer touch the popup edge.
+
 ## [0.2.0] - 2026-12-10
 
 ### Changed
