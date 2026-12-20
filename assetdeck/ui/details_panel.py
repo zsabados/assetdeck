@@ -6,7 +6,7 @@ import logging
 import sqlite3
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt, QUrl, Signal
+from PySide6.QtCore import QEvent, QSize, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QFormLayout,
@@ -294,10 +294,13 @@ class DetailsPanel(QWidget):
         self.preview = QLabel(self.tr("Selecione um asset"))
         self.preview.setObjectName("previewTile")
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        # Ignored na horizontal: o pixmap não impõe largura mínima ao painel (era
+        # a causa do corte quando o painel estreitava depois de a imagem crescer).
         self.preview.setSizePolicy(
-            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
+            QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed
         )
         self.preview.setFixedHeight(PREVIEW_ALTURA_PADRAO)
+        self.preview.installEventFilter(self)
         self._alca_preview = _AlcaPreview(self.preview)
         self._alca_preview.altura_pedida.connect(self.definir_altura_preview)
         bloco_preview = QVBoxLayout()
@@ -660,7 +663,16 @@ class DetailsPanel(QWidget):
 
     def resizeEvent(self, event) -> None:  # noqa: N802
         super().resizeEvent(event)
+        # Painel mais estreito: a altura da imagem acompanha o novo teto (a largura).
+        self.definir_altura_preview(self.preview.height())
         self._refresh_preview_pixmap()
+
+    def eventFilter(self, obj, evento) -> bool:  # noqa: N802
+        # A imagem é escalada pela área que tem AGORA: o pixmap antigo não pode
+        # ficar com a largura de quando o painel era maior.
+        if obj is self.preview and evento.type() == QEvent.Type.Resize:
+            self._refresh_preview_pixmap()
+        return super().eventFilter(obj, evento)
 
     def definir_leitura_de_originais(self, ligada: bool) -> None:
         self._ler_originais = ligada

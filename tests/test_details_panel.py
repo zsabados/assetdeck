@@ -75,7 +75,7 @@ def test_a_moldura_da_miniatura_ocupa_o_painel_mesmo_vazia(painel):
 
     assert painel.preview.objectName() == "previewTile"
     assert painel.preview.minimumHeight() == 156
-    assert painel.preview.sizePolicy().horizontalPolicy() == QSizePolicy.Policy.Expanding
+    assert painel.preview.sizePolicy().horizontalPolicy() == QSizePolicy.Policy.Ignored
     assert painel.preview.parentWidget().parentWidget() is painel._overview_row  # bloco da imagem + alça
 
 
@@ -354,3 +354,38 @@ def test_arrastar_a_alca_aumenta_e_duplo_clique_volta(painel, qapp):
     assert painel.altura_preview() > PREVIEW_ALTURA_PADRAO
     QTest.mouseDClick(alca, Qt.MouseButton.LeftButton, pos=centro)
     assert painel.altura_preview() == PREVIEW_ALTURA_PADRAO
+
+
+def test_estreitar_o_painel_depois_de_esticar_a_imagem_nao_corta(painel, qapp):
+    """Estica a imagem, alarga o painel e estreita de novo: a imagem e o resto
+    tem de caber na largura nova sem mexer na alça."""
+    from assetdeck.ui.details_panel import PREVIEW_ALTURA_PADRAO
+
+    painel.resize(420, 900)
+    painel.show()
+    qapp.processEvents()
+    painel.definir_altura_preview(10_000)
+    qapp.processEvents()
+    painel.resize(600, 900)
+    qapp.processEvents()
+    painel.resize(230, 900)
+    qapp.processEvents()
+
+    assert painel.preview.width() <= painel.width()
+    assert painel.altura_preview() <= painel.width()
+    assert painel.altura_preview() >= PREVIEW_ALTURA_PADRAO
+    assert painel.preview.minimumSizeHint().width() <= painel.width()
+
+
+def test_restaurar_altura_maior_que_o_painel_permite_e_troca_de_asset_nao_corta(painel, qapp):
+    from PySide6.QtGui import QPixmap
+
+    painel.resize(230, 900)
+    painel.show()
+    qapp.processEvents()
+    painel.definir_altura_preview(316)  # altura salva de uma sessão com painel largo
+    assert painel.altura_preview() <= painel.width()
+    painel.show_asset(_row("textura.png"), QPixmap(800, 400))  # imagem larga
+    qapp.processEvents()
+    assert painel.preview.width() <= painel.width()
+    assert painel.altura_preview() <= painel.width()
