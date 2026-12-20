@@ -166,3 +166,28 @@ def test_restaurar_layout_nao_e_afetado_pelo_estado_salvo(biblioteca, qapp):
     w2._restaurar_layout()
     assert w2._left_splitter.sizes() != [10, 10, 10, 10]
     w2.close()
+
+
+def test_altura_do_preview_e_mantida_e_valor_invalido_cai_no_padrao(biblioteca, qapp):
+    from assetdeck.ui.details_panel import PREVIEW_ALTURA_PADRAO
+
+    w = _abrir(biblioteca)
+    w.show()
+    qapp.processEvents()
+    w.details.definir_altura_preview(PREVIEW_ALTURA_PADRAO + 60)
+    w.close()  # dispara closeEvent -> _save_ui_state()
+
+    w2 = _abrir(biblioteca)
+    w2.show()
+    qapp.processEvents()
+    assert w2.details.altura_preview() == PREVIEW_ALTURA_PADRAO + 60
+    w2.close()
+
+    cfg = config.load_config()
+    cfg["ui_state"]["details_preview_height"] = "lixo"
+    config.save_config(cfg)
+    w3 = _abrir(biblioteca)
+    w3.show()
+    qapp.processEvents()
+    assert w3.details.altura_preview() == PREVIEW_ALTURA_PADRAO
+    w3.close()

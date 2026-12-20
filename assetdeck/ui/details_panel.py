@@ -7,7 +7,7 @@ import sqlite3
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, QUrl, Signal
-from PySide6.QtGui import QDesktopServices, QIcon, QPixmap
+from PySide6.QtGui import QColor, QDesktopServices, QIcon, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
@@ -26,6 +26,12 @@ log = logging.getLogger(__name__)
 
 # Largura da coluna de rótulos da ficha técnica (redesign D6, ref 07).
 KV_LABEL_WIDTH = 88
+
+# Imagem do preview: altura de hoje e o quanto a alça pode somar (nunca passa da
+# largura do painel). Ver `DetailsPanel.definir_altura_preview`.
+PREVIEW_ALTURA_PADRAO = 156
+PREVIEW_ACRESCIMO_MAX = 160
+ALTURA_ALCA_PREVIEW = 9
 
 
 def human_size(n: int) -> str:
@@ -190,6 +196,67 @@ class _Secao(QWidget):
             self.alternada.emit()
 
 
+class _AlcaPreview(QWidget):
+    """Alça discreta sob a imagem do preview: arrastar muda a altura, duplo clique
+    volta ao padrão. Um traço centralizado; realça no hover."""
+
+    altura_pedida = Signal(int)
+
+    def __init__(self, preview: QWidget) -> None:
+        super().__init__()
+        self._preview = preview
+        self._y0 = 0.0
+        self._h0 = 0
+        self._arrastando = False
+        self._sob_mouse = False
+        self.setFixedHeight(ALTURA_ALCA_PREVIEW)
+        self.setCursor(Qt.CursorShape.SizeVerCursor)
+        self.setToolTip(self.tr("Arraste para aumentar a imagem. Duplo clique volta ao padrão."))
+        self.setAccessibleName(self.tr("Altura da imagem de preview"))
+        self.setMouseTracking(True)
+
+    def paintEvent(self, evento) -> None:  # noqa: N802
+        pintor = QPainter(self)
+        pintor.setRenderHint(QPainter.RenderHint.Antialiasing)
+        pal = theme.current_colors()
+        valor = pal["text_muted"] if self._sob_mouse else pal["border_control"]
+        if isinstance(valor, str):
+            cor = QColor(valor)
+        else:  # token RGBA (tupla) do tema
+            r, g, b, alfa = valor
+            cor = QColor(int(r), int(g), int(b), round(alfa * 255))
+        pintor.setPen(QPen(cor, 2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        meio = self.width() / 2
+        y = self.height() / 2
+        pintor.drawLine(int(meio - 12), int(y), int(meio + 12), int(y))
+        pintor.end()
+
+    def enterEvent(self, evento) -> None:  # noqa: N802
+        self._sob_mouse = True
+        self.update()
+
+    def leaveEvent(self, evento) -> None:  # noqa: N802
+        self._sob_mouse = False
+        self.update()
+
+    def mousePressEvent(self, evento) -> None:  # noqa: N802
+        if evento.button() == Qt.MouseButton.LeftButton:
+            self._arrastando = True
+            self._y0 = evento.globalPosition().y()
+            self._h0 = self._preview.height()
+
+    def mouseMoveEvent(self, evento) -> None:  # noqa: N802
+        if self._arrastando:
+            self.altura_pedida.emit(int(self._h0 + evento.globalPosition().y() - self._y0))
+
+    def mouseReleaseEvent(self, evento) -> None:  # noqa: N802
+        self._arrastando = False
+
+    def mouseDoubleClickEvent(self, evento) -> None:  # noqa: N802
+        self._arrastando = False
+        self.altura_pedida.emit(PREVIEW_ALTURA_PADRAO)
+
+
 class DetailsPanel(QWidget):
     notes_saved = Signal(int, str)        # asset_id, texto da nota
     tag_toggled = Signal(int, int, bool)  # asset_id, tag_id, marcado?
@@ -230,7 +297,16 @@ class DetailsPanel(QWidget):
         self.preview.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
         )
-        self.preview.setFixedHeight(156)
+        self.preview.setFixedHeight(PREVIEW_ALTURA_PADRAO)
+        self._alca_preview = _AlcaPreview(self.preview)
+        self._alca_preview.altura_pedida.connect(self.definir_altura_preview)
+        bloco_preview = QVBoxLayout()
+        bloco_preview.setContentsMargins(0, 0, 0, 0)
+        bloco_preview.setSpacing(0)
+        bloco_preview.addWidget(self.preview)
+        bloco_preview.addWidget(self._alca_preview)
+        bloco_preview_widget = QWidget()
+        bloco_preview_widget.setLayout(bloco_preview)
 
         # Elidido à DIREITA: o começo do nome é o que identifica o asset.
         self.name = _RotuloElidido(Qt.TextElideMode.ElideRight)
@@ -263,7 +339,7 @@ class DetailsPanel(QWidget):
         overview = QVBoxLayout()
         overview.setContentsMargins(0, 0, 0, 0)
         overview.setSpacing(9)
-        overview.addWidget(self.preview)
+        overview.addWidget(bloco_preview_widget)
         overview.addWidget(overview_text_widget)
         self._overview_row = QWidget()
         self._overview_row.setLayout(overview)
@@ -547,6 +623,29 @@ class DetailsPanel(QWidget):
         self.f_path.setText(
             f"{row['rel_path']}  ⚠ " + self.tr("ARQUIVO SUMIDO") if sumido else row["rel_path"])
         self._set_buttons(not sumido, path)
+
+    def altura_preview(self) -> int:
+        """Altura atual da imagem do preview (para guardar no estado da UI)."""
+        return self.preview.height()
+
+    def definir_altura_preview(self, altura) -> None:
+        """Muda a altura da imagem, limitada entre o padrão e o teto. Teto = padrão
+        + 160 px e nunca mais que a largura do painel quando ele está na tela.
+        Valor que não é número cai no padrão."""
+        try:
+            altura = int(altura)
+        except (TypeError, ValueError):
+            altura = PREVIEW_ALTURA_PADRAO
+        teto = PREVIEW_ALTURA_PADRAO + PREVIEW_ACRESCIMO_MAX
+        if self.isVisible():
+            teto = min(teto, self.width())
+        teto = max(PREVIEW_ALTURA_PADRAO, teto)
+        self.preview.setFixedHeight(min(max(altura, PREVIEW_ALTURA_PADRAO), teto))
+        # Pede o relayout da linha e do painel: sem isso o bloco de baixo fica
+        # com a altura antiga até o próximo layout.
+        self._overview_row.updateGeometry()
+        self.updateGeometry()
+        self._refresh_preview_pixmap()
 
     def _refresh_preview_pixmap(self) -> None:
         if self._preview_source.isNull():

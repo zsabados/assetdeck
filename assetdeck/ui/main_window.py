@@ -512,6 +512,11 @@ class MainWindow(QMainWindow):
         category_row.addWidget(self.color_filter)
         category_row_widget = QWidget()
         category_row_widget.setObjectName("typeFiltersRow")
+        self.typeFiltersRow = category_row_widget
+        # Tipo marcado ganha o rótulo com o nome: a linha pode ter que esconder o
+        # slider de miniaturas para caber (ver `_ajustar_controle_miniaturas`).
+        self.categories.changed.connect(
+            lambda: self._ajustar_controle_miniaturas(self.typeFiltersRow.width()))
         category_row_widget.setLayout(category_row)
         self._filtro_linha_filtros = _FiltroLinhaFiltros(self)
         category_row_widget.installEventFilter(self._filtro_linha_filtros)
@@ -2724,6 +2729,8 @@ class MainWindow(QMainWindow):
             # Seções do painel de detalhes abertas/fechadas (Fatia 79) —
             # fechar uma seção só ajuda se ela continuar fechada amanhã.
             "details_sections": self.details.secoes_expandidas(),
+            # Altura da imagem do preview (alça no painel de detalhes).
+            "details_preview_height": self.details.altura_preview(),
             "filters": self._current_filters_dict(),
         }
         config.save_config(cfg)
@@ -2782,6 +2789,10 @@ class MainWindow(QMainWindow):
         secoes = estado.get("details_sections")
         if secoes:
             self.details.restaurar_secoes(secoes)
+
+        # Valor inválido cai no padrão dentro de `definir_altura_preview`.
+        if "details_preview_height" in estado:
+            self.details.definir_altura_preview(estado["details_preview_height"])
 
         filtros = estado.get("filters")
         if filtros:

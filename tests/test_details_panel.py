@@ -76,7 +76,7 @@ def test_a_moldura_da_miniatura_ocupa_o_painel_mesmo_vazia(painel):
     assert painel.preview.objectName() == "previewTile"
     assert painel.preview.minimumHeight() == 156
     assert painel.preview.sizePolicy().horizontalPolicy() == QSizePolicy.Policy.Expanding
-    assert painel.preview.parentWidget() is painel._overview_row
+    assert painel.preview.parentWidget().parentWidget() is painel._overview_row  # bloco da imagem + alça
 
 
 def test_preview_acompanha_a_largura_do_inspetor(painel, qapp):
@@ -321,3 +321,36 @@ def test_propriedade_longa_nao_corta_a_borda_do_painel(painel, qapp):
         visivel = scroll.viewport().width()
         assert exigido <= visivel, f"conteúdo exige {exigido}px numa área de {visivel}px (painel {largura})"
     painel.close()
+
+
+def test_alca_do_preview_muda_a_altura_dentro_dos_limites(painel):
+    from assetdeck.ui.details_panel import PREVIEW_ACRESCIMO_MAX, PREVIEW_ALTURA_PADRAO
+
+    assert painel.altura_preview() == PREVIEW_ALTURA_PADRAO
+    painel.definir_altura_preview(PREVIEW_ALTURA_PADRAO + 40)
+    assert painel.altura_preview() == PREVIEW_ALTURA_PADRAO + 40
+    painel.definir_altura_preview(10_000)  # acima do teto: corta
+    assert painel.altura_preview() <= PREVIEW_ALTURA_PADRAO + PREVIEW_ACRESCIMO_MAX
+    painel.definir_altura_preview(10)  # abaixo do padrão: não encolhe
+    assert painel.altura_preview() == PREVIEW_ALTURA_PADRAO
+    painel.definir_altura_preview("lixo")  # valor inválido cai no padrão
+    assert painel.altura_preview() == PREVIEW_ALTURA_PADRAO
+
+
+def test_arrastar_a_alca_aumenta_e_duplo_clique_volta(painel, qapp):
+    from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtTest import QTest
+
+    from assetdeck.ui.details_panel import PREVIEW_ALTURA_PADRAO
+
+    alca = painel._alca_preview
+    painel.resize(400, 900)
+    painel.show()
+    qapp.processEvents()
+    centro = QPoint(alca.width() // 2, alca.height() // 2)
+    QTest.mousePress(alca, Qt.MouseButton.LeftButton, pos=centro)
+    QTest.mouseMove(alca, centro + QPoint(0, 30))
+    QTest.mouseRelease(alca, Qt.MouseButton.LeftButton, pos=centro + QPoint(0, 30))
+    assert painel.altura_preview() > PREVIEW_ALTURA_PADRAO
+    QTest.mouseDClick(alca, Qt.MouseButton.LeftButton, pos=centro)
+    assert painel.altura_preview() == PREVIEW_ALTURA_PADRAO
