@@ -179,15 +179,16 @@ QWidget#settingsNavPanel {
 }
 
 /* Blocos sólidos sobre a gravura do topo (faixa de Configurações). */
+/* Pílula do título, igual às da barra superior (ver theme.ALTURA_PILULA). */
 QWidget#cfgBloco {
     background-color: $surface;
+    border: 1px solid $border_control;
     border-radius: $radius_control;
 }
 
 QLabel#cfgFaixaNome {
-    color: $title;
-    font-family: $font_family_display;
-    font-size: $font_size_title;
+    color: $text_muted;
+    font-size: $font_size_small;
     font-weight: 600;
     background: transparent;
 }
@@ -384,7 +385,17 @@ QFrame#sidebarRule, QFrame#topContextDivider {
     border: none;
 }
 
-QToolButton#sidebarNavItem, QToolButton#sidebarSettings {
+/* Configurações no pé da lateral: secundário, 32 px (ver theme.ALTURA_CONTROLE). */
+QToolButton#sidebarSettings {
+    padding: 0 10px;
+    border: 1px solid $border_control;
+    border-radius: $radius_control;
+    background: transparent;
+    text-align: left;
+    color: $text;
+}
+
+QToolButton#sidebarNavItem {
     min-height: 34px;
     padding: 0 9px;
     border: 1px solid transparent;
@@ -394,10 +405,15 @@ QToolButton#sidebarNavItem, QToolButton#sidebarSettings {
     color: $text_muted;
 }
 
-QToolButton#sidebarNavItem:hover, QToolButton#sidebarSettings:hover {
+QToolButton#sidebarNavItem:hover {
     background: $surface_raised;
     border-color: $border;
     color: $text;
+}
+
+QToolButton#sidebarSettings:hover {
+    background-color: $surface_raised;
+    border-color: $border_strong;
 }
 
 /* Item ativo da lateral: azul cheio com texto branco (mockup v4, DECISOES). */
@@ -413,6 +429,10 @@ QToolButton#sidebarSettings:pressed, QToolButton#sidebarNavItem:pressed {
 }
 
 /* Atalho de ícone do pé da lateral (Favoritos): quadrado pequeno, marcado em azul. */
+QToolButton#sidebarFavorite, QToolButton#ghost[soIcone="true"] {
+    padding: 0;
+}
+
 QToolButton#sidebarFavorite {
     background: transparent;
     border: 1px solid $border_control;
@@ -712,13 +732,18 @@ QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QDoubleSpinBox, QDateEdit {
     background-color: $surface;
     border: 1px solid $border_control;
     border-radius: $radius_control;
-    padding: $pad_m;
+    padding: 6px $pad_m;   /* 6 + texto + 6 + borda = 32 px, a altura de controle */
     color: $text;
     selection-background-color: $accent;
     selection-color: $on_accent;
 }
 
 QLineEdit:hover, QPlainTextEdit:hover, QTextEdit:hover,
+/* O contador tem o campo de texto dentro (21 px): 4 + 21 + 5 + 2 de borda = 32 px. */
+QSpinBox, QDoubleSpinBox {
+    padding: 4px $pad_m 5px;
+}
+
 QSpinBox:hover, QDoubleSpinBox:hover, QDateEdit:hover {
     border: 1px solid $border_strong;
 }
@@ -984,7 +1009,19 @@ QWidget#typeSegment QToolButton#toolbarCategory:pressed {
 QWidget#typeSegment QToolButton#toolbarCategory:checked {
     background-color: $accent_soft;
     border: none;
-    border-radius: 0;
+}
+
+/* Pontas do grupo: o raio do contorno do grupo, por dentro da borda (ver
+ * CategoryBar, margem de 1 px). Vem DEPOIS de todas as regras acima: com a
+ * mesma especificidade, a última vence e o `:checked` não apaga o raio. */
+QWidget#typeSegment QToolButton#toolbarCategory[posicao="primeiro"] {
+    border-top-left-radius: $radius_control;
+    border-bottom-left-radius: $radius_control;
+}
+
+QWidget#typeSegment QToolButton#toolbarCategory[posicao="ultimo"] {
+    border-top-right-radius: $radius_control;
+    border-bottom-right-radius: $radius_control;
 }
 
 QToolButton#toolbarFilter::menu-indicator {
@@ -1287,7 +1324,7 @@ QComboBox {
     background-color: $surface;
     border: 1px solid $border_control;
     border-radius: $radius_control;
-    padding: $pad_m $pad_l;
+    padding: 6px $pad_l;   /* 6 + texto + 6 + borda = 32 px, a altura de controle */
     color: $text;
 }
 

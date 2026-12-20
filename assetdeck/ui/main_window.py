@@ -76,10 +76,7 @@ from assetdeck.ui.category_bar import CategoryBar
 
 log = logging.getLogger(__name__)
 
-# Altura da faixa de cima (marca à esquerda, biblioteca e modo à direita).
-# É a faixa INTEIRA que aparece na tela: desde a Fatia 95 o layout central
-# não tem mais margem em cima, então não existe "meio espaço" fora dela.
-ALTURA_FAIXA_TOPO = 42
+# Altura da faixa de cima (biblioteca e modo à direita): ver theme.ALTURA_FAIXA_TOPO.
 
 # Largura padrão do painel de detalhes (redesign D6, ref 07). Era 244.
 PAINEL_DETALHES_LARGURA = 264
@@ -341,7 +338,6 @@ class MainWindow(QMainWindow):
         left = self.sidebar
         self._left_default_sizes = [300, 150, 150, 140]
         self.sidebar.splitter.setSizes(self._left_default_sizes)
-        left.setMinimumWidth(max(196, self.sidebar.minimumWidth()))
         left.setMaximumWidth(280)
         # Segue exposto com o nome antigo: é o splitter DAS SEÇÕES, que
         # `_restaurar_layout` redimensiona e o teste de layout confere.
@@ -377,12 +373,15 @@ class MainWindow(QMainWindow):
         self.favorite_nav = QToolButton()
         self.favorite_nav.setObjectName("sidebarFavorite")
         self.favorite_nav.setIcon(_icone_favorito())
-        self.favorite_nav.setIconSize(QSize(16, 16))
-        self.favorite_nav.setFixedSize(34, 34)
+        self.favorite_nav.setIconSize(QSize(theme.TAM_ICONE_CONTROLE, theme.TAM_ICONE_CONTROLE))
+        self.favorite_nav.setFixedSize(theme.ALTURA_CONTROLE, theme.ALTURA_CONTROLE)
         self.favorite_nav.setCheckable(True)
+        self.favorite_nav.setProperty("soIcone", True)
         self.favorite_nav.setToolTip(self.tr("Favoritos"))
         self.favorite_nav.setAccessibleName(self.tr("Favoritos"))
         self.sidebar.add_footer_action(self.favorite_nav)
+        # Piso da lateral: 196, ou o que o rodapé (Favoritos + Configurações) exige.
+        self.sidebar.setMinimumWidth(max(196, self.sidebar.minimumWidth()))
 
         # Caminho navegável acima da grade (Fatia 28, estilo Connecter): a
         # única pista de "onde estou" antes disso era o item selecionado na
@@ -421,7 +420,7 @@ class MainWindow(QMainWindow):
         # (Ignored) — `_ajustar_controle_miniaturas` esconde o controle quando não há 80 px.
         self.size_slider.setMaximumWidth(190)
         self.size_slider.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
-        self.size_slider.setFixedHeight(34)
+        self.size_slider.setFixedHeight(theme.ALTURA_CONTROLE)
         self.size_slider.setToolTip(
             self.tr("Tamanho das miniaturas: %1–%2 px. Use as setas para ajustar de 1 em 1.")
             .arg(asset_grid.MIN_ICON).arg(asset_grid.MAX_ICON)
@@ -824,7 +823,9 @@ class MainWindow(QMainWindow):
         b.setObjectName("ghost")  # sem moldura (Fatia 43) — pedido do Rafael,
         # os botões de voltar/avançar/subir estavam pesados demais na tela
         b.setIcon(icons.icon(icone, theme.current_colors()["text_muted"]))
-        b.setIconSize(QSize(16, 16))
+        b.setIconSize(QSize(theme.TAM_ICONE_CONTROLE, theme.TAM_ICONE_CONTROLE))
+        b.setFixedSize(theme.ALTURA_CONTROLE, theme.ALTURA_CONTROLE)
+        b.setProperty("soIcone", True)  # QSS: sem padding, o ícone usa o quadrado todo
         b.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
         b.setToolTip(dica)
         b.clicked.connect(slot)
@@ -1005,7 +1006,7 @@ class MainWindow(QMainWindow):
         # layout central, então marca e seletor ficam no meio do espaço que
         # aparece na tela. 42 é MENOR que os 51 de antes (37 de barra + 14 de
         # margem) — o Rafael pediu pra diminuir o espaço superior.
-        barra.setFixedHeight(ALTURA_FAIXA_TOPO)
+        barra.setFixedHeight(theme.ALTURA_FAIXA_TOPO)
 
 
         # À direita vai o que NÃO aparece em nenhum outro lugar da tela:
@@ -1023,13 +1024,13 @@ class MainWindow(QMainWindow):
         # interno passa a ter o que centralizar. (O canto ESQUERDO, com a
         # marca, o Qt já centraliza sozinho — as duas pontas não recebem o
         # mesmo tratamento.)
-        contexto.setFixedHeight(ALTURA_FAIXA_TOPO)
+        contexto.setFixedHeight(theme.ALTURA_FAIXA_TOPO)
         contexto_layout = QHBoxLayout(contexto)
         contexto_layout.setContentsMargins(0, 0, 12, 0)
         contexto_layout.setSpacing(10)
         self.library_switcher = LibrarySwitcher(self._conn, self._library_id)
         self.library_switcher.switch_requested.connect(self._on_switch_library)
-        self.library_switcher.setFixedHeight(25)  # mesma altura da pílula de status
+        self.library_switcher.setFixedHeight(theme.ALTURA_PILULA)  # mesma altura da pílula de status
         self.brand_context = QLabel()
         self.brand_context.setObjectName("brandContext")
         contexto_divider = QFrame()
@@ -1038,7 +1039,7 @@ class MainWindow(QMainWindow):
         # LED e texto do Blender dentro da mesma pílula (ref 03).
         pilula_blender = QFrame()
         pilula_blender.setObjectName("topBlenderPill")
-        pilula_blender.setFixedHeight(25)
+        pilula_blender.setFixedHeight(theme.ALTURA_PILULA)
         pilula_layout = QHBoxLayout(pilula_blender)
         pilula_layout.setContentsMargins(10, 0, 10, 0)
         pilula_layout.setSpacing(6)
@@ -2068,7 +2069,7 @@ class MainWindow(QMainWindow):
         self._bridge_led = StatusLed()
         self.bridge_status = QLabel()
         self.bridge_status.setObjectName("topBlenderStatus")
-        self.bridge_status.setFixedHeight(25)   # pílula da barra superior (ref 03)
+        self.bridge_status.setFixedHeight(theme.ALTURA_PILULA)   # pílula da barra superior (ref 03)
 
         # RenderController roda o Blender headless por conta própria — não
         # depende da ponte estar ligada. Bug achado nesta fatia ao mover os

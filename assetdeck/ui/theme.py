@@ -40,6 +40,18 @@ else:
 
 QSS_FILE = _UI_DIR / "theme.qss"
 
+# Escala de medidas da interface (0.2.2). Hierarquia dos botões, do mais forte
+# ao mais fraco, todos na MESMA altura de controle:
+#   primário    -> azul cheio, texto branco (no máximo um por tela)
+#   secundário  -> borda de controle, texto e ícone opcional
+#   só ícone    -> quadrado ALTURA_CONTROLE, ícone TAM_ICONE_CONTROLE
+# Pílulas da barra superior (ALTURA_PILULA) e a faixa de cima (ALTURA_FAIXA_TOPO)
+# são a escala própria da barra: não entram nos botões de conteúdo.
+ALTURA_CONTROLE = 32
+TAM_ICONE_CONTROLE = 16
+ALTURA_PILULA = 25
+ALTURA_FAIXA_TOPO = 42
+
 # --------------------------------------------------------------------------
 # Paleta base
 # --------------------------------------------------------------------------

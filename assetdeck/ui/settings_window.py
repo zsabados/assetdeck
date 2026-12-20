@@ -138,9 +138,9 @@ class _FaixaConfiguracoes(QWidget):
     """Faixa do topo das Configurações: a gravura ASCII na largura toda, com o
     nome da janela num bloco sólido sobre a coluna da lateral. Fixa (não rola)."""
 
-    ALTURA = 52
+    ALTURA = theme.ALTURA_FAIXA_TOPO
 
-    def __init__(self, largura_lateral: int, titulo: str) -> None:
+    def __init__(self, titulo: str) -> None:
         super().__init__()
         self.setFixedHeight(self.ALTURA)
         self._icone = QLabel()
@@ -149,9 +149,10 @@ class _FaixaConfiguracoes(QWidget):
 
         bloco = QWidget()
         bloco.setObjectName("cfgBloco")
+        bloco.setFixedHeight(theme.ALTURA_PILULA)
         lay = QHBoxLayout(bloco)
-        lay.setContentsMargins(12, 0, 14, 0)
-        lay.setSpacing(8)
+        lay.setContentsMargins(8, 0, 10, 0)
+        lay.setSpacing(6)
         lay.addWidget(self._icone)
         lay.addWidget(self._nome)
 
@@ -160,16 +161,15 @@ class _FaixaConfiguracoes(QWidget):
         layout.setSpacing(0)
         layout.addWidget(bloco, 0, Qt.AlignmentFlag.AlignVCenter)
         layout.addStretch(1)
-        bloco.setFixedWidth(largura_lateral - 32)
         self.atualizar_icone()
 
     def atualizar_icone(self) -> None:
         """O ícone é pintado à mão: refeito na troca de tema."""
-        self._icone.setPixmap(icons.pixmap("settings", theme.current_colors()["title"], 16))
+        self._icone.setPixmap(icons.pixmap("settings", theme.current_colors()["text_muted"], theme.TAM_ICONE_CONTROLE))
 
     def paintEvent(self, evento) -> None:
         pintor = QPainter(self)
-        desenhar_arte(pintor, QRectF(self.rect()), alfa=0.45, linhas=6)
+        desenhar_arte(pintor, QRectF(self.rect()))  # mesma gravura da barra superior
         pintor.end()
         super().paintEvent(evento)
 
@@ -205,7 +205,7 @@ class SettingsWindow(QDialog):
             self._paginas.addWidget(self._rolavel(builder()))
         self._lista.currentRowChanged.connect(self._trocar_categoria)
 
-        self._faixa = _FaixaConfiguracoes(202, self.tr("Configurações"))
+        self._faixa = _FaixaConfiguracoes(self.tr("Configurações"))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)

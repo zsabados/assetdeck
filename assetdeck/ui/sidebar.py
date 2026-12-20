@@ -358,6 +358,7 @@ class Sidebar(QWidget):
         self.rail.settings_btn.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed
         )
+        self.rail.settings_btn.setFixedHeight(theme.ALTURA_CONTROLE)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(18, 20, 14, 6)
@@ -386,7 +387,7 @@ class Sidebar(QWidget):
         folga = margens.left() + margens.right() + 2
         largura_rapida = max(
             self.heading.sizeHint().width(),
-            self.rail.settings_btn.sizeHint().width(),
+            self._rodape.sizeHint().width(),  # Favoritos + Configurações, com o texto traduzido
             maior,
         )
         return largura_rapida + folga
@@ -394,6 +395,7 @@ class Sidebar(QWidget):
     def add_footer_action(self, widget: QWidget) -> None:
         """Insere um atalho de ícone no pé da lateral, à esquerda de Configurações."""
         self._rodape.insertWidget(0, widget)
+        self.setMinimumWidth(self._largura_minima())  # o rodapé agora conta na largura
 
     # ---- contagem ----
 
