@@ -9,6 +9,20 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-21
+
+### Adicionado
+- Painel de detalhes: arraste a alça sob a imagem de prévia para deixá-la mais alta (até 160 px a mais, nunca mais larga que o painel). Duplo clique volta ao padrão. A altura fica salva.
+
+### Alterado
+- Os controles seguem uma escala só: botões e campos de 32 px, ícones de 16 px, pílulas de 25 px na barra superior. Os botões Favoritos e Configurações no pé da lateral, e os de voltar, avançar e subir, seguem a mesma escala.
+- A faixa de Configurações tem a mesma altura da barra superior, com o título numa pílula pequena.
+
+### Corrigido
+- Os botões das pontas do filtro de tipo mantêm a borda do grupo ao passar o mouse e ao ficar marcados.
+- O tipo "Documentos" marcado não é mais cortado a 1280 px.
+- A imagem de prévia e as informações abaixo acompanham a largura do painel ao estreitá-lo.
+
 ## [0.2.1] - 2026-12-20
 
 ### Alterado

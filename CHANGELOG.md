@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-21
+
+### Added
+- Details panel: drag the handle under the preview image to make it taller (up to 160 px more, never wider than the panel). Double-click restores the default. The height is saved.
+
+### Changed
+- Controls follow one scale: 32 px buttons and fields, 16 px icons, 25 px pills in the top bar. The Favorites and Settings buttons in the sidebar footer, and the back, forward and up buttons, now match it.
+- The Settings banner has the same height as the top bar, with the title in a small pill.
+
+### Fixed
+- The edge buttons of the asset type filter keep the group border on hover and when checked.
+- The checked "Documents" type no longer gets cut off at 1280 px.
+- The preview image and the information below it follow the panel width when you narrow the panel.
+
 ## [0.2.1] - 2026-12-20
 
 ### Changed
