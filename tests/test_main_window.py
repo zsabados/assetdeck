@@ -508,7 +508,7 @@ def test_size_slider_mora_ao_lado_do_titulo_da_grade(janela):
     assert janela.size_value.parentWidget() is bloco
     assert janela.grid_size_label.parentWidget() is bloco
     assert janela.size_slider.maximumWidth() == 190
-    assert janela.size_slider.height() == 34
+    assert janela.size_slider.height() == 32  # altura de controle (theme.ALTURA_CONTROLE)
     assert janela.size_slider.minimum() == 96
     assert janela.size_slider.maximum() == 240
     assert janela.size_slider.singleStep() == 1

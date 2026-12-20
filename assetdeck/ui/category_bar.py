@@ -187,13 +187,18 @@ class CategoryBar(QWidget):
         self.setObjectName("typeSegment")
         self.setFixedHeight(32)  # mesma altura dos filtros da barra (mockup v4)
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        # 1 px de margem: os botões ficam DENTRO da borda do grupo, então o
+        # fundo de hover/marcado não apaga o contorno nem os cantos.
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setContentsMargins(1, 1, 1, 1)
         layout.setSpacing(0)
         self.buttons: dict[str, CategoryButton] = {}
-        for categoria in CATEGORIES:
+        for i, categoria in enumerate(CATEGORIES):
             b = CategoryButton(categoria)
             b.changed.connect(self.changed)
+            # Só as pontas arredondam (QSS `[posicao]`): o miolo fica reto.
+            posicao = "primeiro" if i == 0 else "ultimo" if i == len(CATEGORIES) - 1 else ""
+            b.setProperty("posicao", posicao)
             layout.addWidget(b)
             self.buttons[categoria.key] = b
 
