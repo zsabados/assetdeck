@@ -351,7 +351,7 @@ class MainWindow(QMainWindow):
         # precisa de embrulho extra, então o min/max width fica nele direto.
         self.details = DetailsPanel(self._library_root or Path(""))
         self.details.setMinimumWidth(224)
-        self.details.setMaximumWidth(280)
+        self.details.setMaximumWidth(400)  # teto do painel de detalhes (era 280)
         # SEM sombra (Fatia 76) — o Rafael viu "a sombra do painel de detalhes
         # parece estar vazando, tente deixar que nem no grid de assets". Era o
         # único dos três painéis com `apply_card_shadow`: a lateral e a grade
@@ -373,18 +373,16 @@ class MainWindow(QMainWindow):
             lambda recado: self.statusBar().showMessage(recado))
         self.details.check_textures_requested.connect(self._check_textures)
 
+        # Atalho só de ícone no pé da lateral, ao lado de Configurações.
         self.favorite_nav = QToolButton()
-        self.favorite_nav.setObjectName("sidebarNavItem")
-        self.favorite_nav.setText(self.tr("Favoritos"))
+        self.favorite_nav.setObjectName("sidebarFavorite")
         self.favorite_nav.setIcon(_icone_favorito())
         self.favorite_nav.setIconSize(QSize(16, 16))
-        self.favorite_nav.setToolButtonStyle(
-            Qt.ToolButtonStyle.ToolButtonTextBesideIcon
-        )
+        self.favorite_nav.setFixedSize(34, 34)
         self.favorite_nav.setCheckable(True)
-        self.favorite_nav.setToolTip(self.tr("Mostrar apenas assets favoritos"))
+        self.favorite_nav.setToolTip(self.tr("Favoritos"))
         self.favorite_nav.setAccessibleName(self.tr("Favoritos"))
-        self.sidebar.add_quick_action(self.favorite_nav)
+        self.sidebar.add_footer_action(self.favorite_nav)
 
         # Caminho navegável acima da grade (Fatia 28, estilo Connecter): a
         # única pista de "onde estou" antes disso era o item selecionado na
@@ -1009,42 +1007,6 @@ class MainWindow(QMainWindow):
         # margem) — o Rafael pediu pra diminuir o espaço superior.
         barra.setFixedHeight(ALTURA_FAIXA_TOPO)
 
-        # Só o símbolo (ref 03): bloco de 40 px com divisor de 1 px à direita.
-        # O nome AssetDeck fica no tooltip e no nome acessível.
-        marca = QWidget()
-        marca.setFixedSize(41, ALTURA_FAIXA_TOPO)
-        marca.setToolTip(self.tr("AssetDeck"))
-        marca.setAccessibleName("AssetDeck")
-        marca_layout = QHBoxLayout(marca)
-        marca_layout.setContentsMargins(0, 0, 0, 0)
-        marca_layout.setSpacing(0)
-        simbolo = QWidget()
-        simbolo.setObjectName("brandMark")
-        simbolo.setFixedSize(23, 23)
-        simbolo_layout = QGridLayout(simbolo)
-        simbolo_layout.setContentsMargins(0, 0, 0, 0)
-        simbolo_layout.setHorizontalSpacing(3)
-        simbolo_layout.setVerticalSpacing(3)
-        for linha, coluna in ((0, 0), (0, 1), (1, 0), (1, 1)):
-            glifo = QFrame(simbolo)
-            glifo.setObjectName("brandGlyph")
-            glifo.setFixedSize(10, 10)
-            simbolo_layout.addWidget(glifo, linha, coluna)
-        divisor = QFrame()
-        divisor.setObjectName("topContextDivider")
-        divisor.setFixedSize(1, ALTURA_FAIXA_TOPO)
-        marca_layout.addSpacing(9)
-        marca_layout.addWidget(simbolo, 0, Qt.AlignmentFlag.AlignVCenter)
-        marca_layout.addSpacing(8)
-        marca_layout.addWidget(divisor)  # divisor fica na borda direita do bloco (40 px)
-
-        # A referência em `self` é OBRIGATÓRIA. A documentação do Qt diz que a
-        # barra assume a posse do corner widget, mas o PySide não transfere a
-        # posse aqui: sem uma referência do lado Python, `marca` é coletado
-        # quando esta função retorna e o canto volta a ficar vazio. Medido —
-        # o widget aparecia logo depois do `setCornerWidget` e sumia depois.
-        self._brand_widget = marca
-        barra.setCornerWidget(marca, Qt.Corner.TopLeftCorner)
 
         # À direita vai o que NÃO aparece em nenhum outro lugar da tela:
         # biblioteca ativa (Fatia 70: virou seletor de verdade — o banco
@@ -1104,7 +1066,7 @@ class MainWindow(QMainWindow):
         barra.setCornerWidget(contexto, Qt.Corner.TopRightCorner)
         # Decorativa, fora do layout: não mexe na largura mínima (mockup v4).
         from assetdeck.ui.ascii_strip import AsciiStrip
-        self._ascii_strip = AsciiStrip(barra, marca)
+        self._ascii_strip = AsciiStrip(barra)
         self._update_brand_context()
 
     def _update_brand_context(self) -> None:

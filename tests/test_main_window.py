@@ -531,19 +531,14 @@ def test_feedback_do_slider_respeita_reducao_de_movimento(janela):
     assert janela.size_value.text() == f"{janela.size_slider.value()} px"
 
 
-def test_marca_assetdeck_e_so_o_simbolo_com_nome_em_tooltip(janela):
-    """Barra superior sem rótulo: só o símbolo, o nome fica no tooltip e no nome acessível."""
-    from PySide6.QtWidgets import QFrame, QLabel, QWidget
+def test_barra_superior_sem_bloco_de_marca_e_gravura_da_borda_esquerda(janela):
+    """Sem o símbolo do canto: a gravura começa na borda esquerda da barra."""
+    from PySide6.QtWidgets import QWidget
 
-    simbolo = janela.findChild(QWidget, "brandMark")
-    marca = simbolo.parentWidget()
-
-    assert simbolo is not None
-    assert len(simbolo.findChildren(QFrame, "brandGlyph")) == 4
-    assert marca.toolTip() == "AssetDeck"
-    assert marca.accessibleName() == "AssetDeck"
-    assert marca.width() == 41
-    assert marca.findChildren(QLabel) == []
+    assert janela.findChild(QWidget, "brandMark") is None
+    faixa = janela._ascii_strip
+    assert faixa.geometry().left() == 0
+    assert faixa.geometry().width() == janela.menuBar().width()
 
 
 def test_as_quatro_faixas_da_biblioteca_ficam_separadas_e_alinhadas(janela, qapp):
@@ -675,7 +670,7 @@ def test_a_marca_e_o_contexto_ficam_na_faixa_dos_menus(janela, qapp):
     esquerda = barra.cornerWidget(_Qt.Corner.TopLeftCorner)
     direita = barra.cornerWidget(_Qt.Corner.TopRightCorner)
 
-    assert esquerda is not None, "a marca não está na faixa dos menus"
+    assert esquerda is None, "a faixa não tem mais bloco de marca no canto"
     assert direita is janela._contexto_widget
     assert janela.library_switcher.parent() is direita
     assert janela.brand_context.parent() is direita

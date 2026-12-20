@@ -1,7 +1,6 @@
 """Faixa de ASCII da barra superior (mockup v4, ref 03).
 
-Ocupa da marca (canto esquerdo) até a borda direita da barra, ATRÁS dos
-controles da direita (`lower()`): as pílulas têm fundo quase opaco e cobrem a
+Ocupa toda a largura da barra, ATRÁS dos controles da direita (`lower()`): as pílulas têm fundo quase opaco e cobrem a
 gravura. Não entra em layout nenhum, então não muda a largura mínima da janela.
 `WA_TransparentForMouseEvents` a deixa invisível para o mouse. Some sozinha
 quando sobra pouco espaço.
@@ -21,11 +20,10 @@ _MIN_LARGURA = 80    # abaixo disso a faixa só atrapalha: esconde
 class AsciiStrip(QWidget):
     """Gravura de 6 linhas posicionada à mão sobre a barra de menus."""
 
-    def __init__(self, barra: QMenuBar, marca: QWidget) -> None:
+    def __init__(self, barra: QMenuBar) -> None:
         super().__init__(barra)
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         self._barra = barra
-        self._marca = marca
         self._filtro = _Reposiciona(self)
         barra.installEventFilter(self._filtro)
         self._reposicionar()
@@ -37,12 +35,11 @@ class AsciiStrip(QWidget):
         pintor.end()
 
     def _reposicionar(self) -> None:
-        esquerda = self._marca.width()  # marca tem largura fixa (41 px)
-        largura = self._barra.width() - esquerda
+        largura = self._barra.width()
         if largura < _MIN_LARGURA:
             self.hide()
             return
-        self.setGeometry(esquerda, 0, largura, self._barra.height())
+        self.setGeometry(0, 0, largura, self._barra.height())
         self.show()
         self.lower()
 
