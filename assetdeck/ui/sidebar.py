@@ -346,14 +346,6 @@ class Sidebar(QWidget):
         self.heading.setObjectName("sidebarHeading")
         if library_path:
             self.heading.setToolTip(library_path)
-        self.quick_actions = QWidget()
-        self._quick_layout = QVBoxLayout(self.quick_actions)
-        self._quick_layout.setContentsMargins(0, 0, 0, 0)
-        self._quick_layout.setSpacing(3)
-        self._quick_actions_added = False
-        self.quick_actions.setSizePolicy(
-            QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed
-        )
         self._divider = QFrame()
         self._divider.setObjectName("sidebarRule")
         self._divider.setFixedHeight(1)
@@ -371,11 +363,16 @@ class Sidebar(QWidget):
         layout.setContentsMargins(18, 20, 14, 6)
         layout.setSpacing(10)
         layout.addWidget(self.heading)
-        layout.addWidget(self.quick_actions)
         layout.addWidget(self._divider)
         layout.addWidget(self.splitter, stretch=100)
         layout.addStretch(1)
-        layout.addWidget(self.rail.settings_btn)
+        # Pé da lateral: Configurações (texto + ícone) e, à esquerda dela, os
+        # atalhos de ícone só (`add_footer_action`).
+        self._rodape = QHBoxLayout()
+        self._rodape.setContentsMargins(0, 0, 0, 0)
+        self._rodape.setSpacing(6)
+        self._rodape.addWidget(self.rail.settings_btn, 1)
+        layout.addLayout(self._rodape)
 
         self.setMinimumWidth(self._largura_minima())
 
@@ -394,12 +391,9 @@ class Sidebar(QWidget):
         )
         return largura_rapida + folga
 
-    def add_quick_action(self, widget: QWidget) -> None:
-        """Insere um atalho nomeado entre o título e as seções da lateral."""
-        self._quick_layout.addWidget(widget)
-        if not self._quick_actions_added:
-            self.quick_actions.setVisible(True)
-            self._quick_actions_added = True
+    def add_footer_action(self, widget: QWidget) -> None:
+        """Insere um atalho de ícone no pé da lateral, à esquerda de Configurações."""
+        self._rodape.insertWidget(0, widget)
 
     # ---- contagem ----
 

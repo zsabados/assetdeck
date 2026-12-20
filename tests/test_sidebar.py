@@ -204,7 +204,8 @@ def test_configuracoes_fica_ancorado_no_fim_com_margem(lateral):
     layout = lateral.layout()
     margens = layout.contentsMargins()
 
-    assert layout.itemAt(layout.count() - 1).widget() is lateral.rail.settings_btn
+    rodape = layout.itemAt(layout.count() - 1).layout()
+    assert rodape.itemAt(rodape.count() - 1).widget() is lateral.rail.settings_btn
     assert margens.bottom() == 6
 
 
@@ -262,7 +263,7 @@ def test_secoes_recolhidas_ficam_no_topo_da_lateral(lateral, qapp):
     assert primeira.geometry().top() < lateral.height() // 2
     assert segunda.geometry().top() < lateral.height() // 2
     assert lateral.heading.geometry().top() < lateral.height() // 4
-    assert lateral.quick_actions.geometry().top() < lateral.height() // 3
+    assert lateral.rail.settings_btn.geometry().top() > lateral.height() * 2 // 3
     assert lateral.rail.settings_btn.geometry().bottom() >= lateral.height() - 8
     lateral.close()
 

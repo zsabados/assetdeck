@@ -412,6 +412,28 @@ QToolButton#sidebarSettings:pressed, QToolButton#sidebarNavItem:pressed {
     background: $surface_sunken;
 }
 
+/* Atalho de ícone do pé da lateral (Favoritos): quadrado pequeno, marcado em azul. */
+QToolButton#sidebarFavorite {
+    background: transparent;
+    border: 1px solid $border_control;
+    border-radius: $radius_control;
+}
+
+QToolButton#sidebarFavorite:hover {
+    background-color: $surface_raised;
+    border-color: $border_strong;
+}
+
+QToolButton#sidebarFavorite:checked {
+    background-color: $accent;
+    border-color: $accent;
+}
+
+QToolButton#sidebarFavorite:pressed {
+    background-color: $surface_raised;
+    border-color: $border_strong;
+}
+
 QToolButton#railButton {
     background: transparent;
     border: 1px solid transparent;
@@ -1487,14 +1509,6 @@ QMenuBar {
     border-bottom: 1px solid $hairline;
 }
 
-/* Marca e contexto ocupam os cantos da MESMA faixa dos menus (Fatia 50) —
- * ver `MainWindow._setup_brand_bar` para por que as abas do mockup ficaram
- * de fora. O símbolo de quatro módulos substitui o ponto genérico do
- * protótipo anterior e mantém o nome AssetDeck como marca principal. */
-QFrame#brandGlyph {
-    background-color: $accent;
-    border-radius: $radius_brand_tile;
-}
 
 /* Contexto (biblioteca aberta e modo) é apoio: apagado de propósito, para não
  * competir com os menus, que são o que se clica nesta faixa. */
@@ -1557,7 +1571,7 @@ QMenu::separator {
 
 QMenu#filterPopup {
     min-width: 190px;
-    padding: 6px 0;
+    padding: 6px 8px;   /* respiro lateral: os quadradinhos de cor encostavam na borda */
 }
 
 QMenu#filterPopup::item {
