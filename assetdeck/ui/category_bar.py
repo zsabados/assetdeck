@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
 
 from assetdeck.db.repos import assets as assets_repo
 from assetdeck.ui import icons, theme
-from assetdeck.ui.categories import CATEGORIES, Category
+from assetdeck.ui.categories import CATEGORIES, Category, nome_categoria
 
 
 class CategoryButton(QToolButton):
@@ -165,7 +165,7 @@ class CategoryButton(QToolButton):
         exts = self.selected_extensions()
         detalhe = (", ".join(f".{e}" for e in exts) if exts
                    else self.tr("todas as extensões"))
-        cat_nome = self.tr(self.categoria.label)
+        cat_nome = nome_categoria(self.categoria.key)
         self.setToolTip(self.tr("%1 — %2 assets (%3)").arg(cat_nome).arg(self._total).arg(detalhe))
 
         if self.isChecked():

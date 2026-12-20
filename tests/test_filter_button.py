@@ -114,6 +114,7 @@ def test_hover_dos_filtros_ocupa_a_largura_do_popup(qapp):
     qapp.processEvents()
     geometria = botao._menu.actionGeometry(botao._acoes[0][0])
 
-    assert geometria.left() <= 2
-    assert geometria.width() >= botao._menu.width() - 4
+    # padding lateral do popup (8px) afasta o hover da borda; o item ocupa o resto
+    assert geometria.left() <= 10
+    assert geometria.width() >= botao._menu.width() - 20
     botao._menu.close()

@@ -29,22 +29,6 @@ CATEGORIES: tuple[Category, ...] = (
 
 BY_KEY: dict[str, Category] = {c.key: c for c in CATEGORIES}
 
-TYPE_LABELS: dict[str, str] = {
-    "model": "Modelo 3D",
-    "scene": "Cena 3D",
-    "pbr_set": "Material PBR",
-    "other": "Outro material",
-    "texture": "Textura",
-    "cutout": "Recorte",
-    "hdri": "HDRI",
-    "vector": "Vetor",
-    "reference": "Referência",
-    "psd": "Photoshop",
-    "ies": "Perfil IES",
-    "lut": "LUT",
-}
-
-
 def category_of(asset_type: str) -> Category | None:
     """Em qual categoria este asset_type cai (None se for tipo desconhecido)."""
     for c in CATEGORIES:
@@ -53,9 +37,43 @@ def category_of(asset_type: str) -> Category | None:
     return None
 
 
-def type_label_of(asset_type: str) -> str:
-    """Rótulo de tela mais específico que a categoria de filtro."""
+def nome_categoria(key: str) -> str:
+    """Nome traduzido da categoria. Strings literais: o lupdate só acha o que está
+    escrito direto no `translate`, não o que vem de variável."""
     from PySide6.QtCore import QCoreApplication
 
-    raw = TYPE_LABELS.get(asset_type, asset_type)
-    return QCoreApplication.translate("Categories", raw)
+    nomes = {
+        "modelos": QCoreApplication.translate("Categories", "Modelos"),
+        "materiais": QCoreApplication.translate("Categories", "Materiais"),
+        "imagens": QCoreApplication.translate("Categories", "Imagens"),
+        "hdris": QCoreApplication.translate("Categories", "HDRIs"),
+        "vetores": QCoreApplication.translate("Categories", "Vetores"),
+        "documentos": QCoreApplication.translate("Categories", "Documentos"),
+    }
+    return nomes.get(key, key)
+
+
+def _nome_tipo(asset_type: str) -> str:
+    """Nome traduzido de cada tipo cru do schema (literais para o lupdate)."""
+    from PySide6.QtCore import QCoreApplication
+
+    nomes = {
+        "model": QCoreApplication.translate("Categories", "Modelo 3D"),
+        "scene": QCoreApplication.translate("Categories", "Cena 3D"),
+        "pbr_set": QCoreApplication.translate("Categories", "Material PBR"),
+        "other": QCoreApplication.translate("Categories", "Outro material"),
+        "texture": QCoreApplication.translate("Categories", "Textura"),
+        "cutout": QCoreApplication.translate("Categories", "Recorte"),
+        "hdri": QCoreApplication.translate("Categories", "HDRI"),
+        "vector": QCoreApplication.translate("Categories", "Vetor"),
+        "reference": QCoreApplication.translate("Categories", "Referência"),
+        "psd": QCoreApplication.translate("Categories", "Photoshop"),
+        "ies": QCoreApplication.translate("Categories", "Perfil IES"),
+        "lut": QCoreApplication.translate("Categories", "LUT"),
+    }
+    return nomes.get(asset_type, asset_type)
+
+
+def type_label_of(asset_type: str) -> str:
+    """Rótulo de tela mais específico que a categoria de filtro."""
+    return _nome_tipo(asset_type)
